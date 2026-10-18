@@ -11,7 +11,7 @@ import { useLanguage } from '../context/LanguageContext'
  * URL du blog externe.
  * Vous pouvez modifier cette constante directement ou définir VITE_BLOG_URL dans le fichier .env
  */
-const BLOG_EXTERNAL_URL = import.meta.env.VITE_BLOG_URL || 'https://blog.robomed.org'
+const BLOG_EXTERNAL_URL = import.meta.env.VITE_BLOG_URL || 'https://robomed-blog.vercel.app'
 
 export default function Blog() {
   const { t } = useLanguage()
