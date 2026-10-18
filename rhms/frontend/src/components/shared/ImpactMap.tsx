@@ -33,7 +33,7 @@ export const impactLocations: ImpactLocation[] = [
     description: "Forage moderne équipé d'une pompe solaire et d'un réservoir de 5 000L alimentant plus de 450 familles du quartier défavorisé.",
     beneficiaries: 2800,
     statLabel: 'Litres/jour : 15 000L',
-    image: 'https://images.unsplash.com/photo-1541888946425-d0fbb1861593?w=800&q=80',
+    image: 'https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?w=800&q=80',
     x: 52,
     y: 58,
     status: 'completed',
