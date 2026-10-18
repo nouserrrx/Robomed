@@ -2,8 +2,8 @@ import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Heart, CreditCard, CheckCircle2, ShieldCheck,
-  Sparkles, FileText, Droplets, BookOpen, Stethoscope,
-  Award, Lock, ArrowRight, HelpCircle, Download, Smartphone, Building, RefreshCw
+  Sparkles, FileText,
+  Lock, ArrowRight, Download, Smartphone, Building, RefreshCw
 } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -19,10 +19,15 @@ import { useAuth } from '../context/AuthContext'
 const presetAmountsEUR = [10, 25, 50, 100, 250, 500]
 const presetAmountsFCFA = [1000, 2500, 5000, 10000, 25000, 50000]
 
+const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
+
 const donSchema = z.object({
   prenom: z.string().min(2, 'Le prénom doit contenir au moins 2 caractères'),
   nom: z.string().min(2, 'Le nom doit contenir au moins 2 caractères'),
-  email: z.string().email('Adresse email invalide'),
+  email: z
+    .string()
+    .min(1, "L'adresse e-mail est obligatoire")
+    .regex(EMAIL_REGEX, "Format d'e-mail invalide (ex: contact@exemple.com)"),
   telephone: z.string().optional(),
 })
 
@@ -40,6 +45,8 @@ export default function Don() {
   const [paymentMethod, setPaymentMethod] = useState<'card' | 'mobile' | 'bank'>('card')
   const [submitted, setSubmitted] = useState(false)
   const [simulatedCardNumber, setSimulatedCardNumber] = useState('')
+  const [cardExpiry, setCardExpiry] = useState('')
+  const [cardCvc, setCardCvc] = useState('')
   const [simulatedMobileOperator, setSimulatedMobileOperator] = useState<'airtel' | 'moov' | 'wave'>('airtel')
   const [lastSubmission, setLastSubmission] = useState<{
     ref: string
@@ -59,6 +66,26 @@ export default function Don() {
     setAmount(newCurrency === 'FCFA' ? 5000 : 50)
   }
 
+  // Handlers pour bloquer les lettres et formater strictement les champs bancaires
+  const handleCardNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const digitsOnly = e.target.value.replace(/\D/g, '').slice(0, 16)
+    const formatted = digitsOnly.match(/.{1,4}/g)?.join(' ') || digitsOnly
+    setSimulatedCardNumber(formatted)
+  }
+
+  const handleExpiryChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const digitsOnly = e.target.value.replace(/\D/g, '').slice(0, 4)
+    if (digitsOnly.length > 2) {
+      setCardExpiry(`${digitsOnly.slice(0, 2)}/${digitsOnly.slice(2)}`)
+    } else {
+      setCardExpiry(digitsOnly)
+    }
+  }
+
+  const handleCvcChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setCardCvc(e.target.value.replace(/\D/g, '').slice(0, 4))
+  }
+
   useEffect(() => {
     campaignsAPI.getAll().then(res => {
       const list = Array.isArray(res) ? res : (res?.results || [])
@@ -72,14 +99,18 @@ export default function Don() {
     }).catch(() => {})
   }, [])
 
-  const { register, handleSubmit, formState: { errors, isSubmitting }, reset } = useForm<DonForm>({
+  const { register, handleSubmit, watch, formState: { errors, isSubmitting }, reset } = useForm<DonForm>({
     resolver: zodResolver(donSchema),
+    mode: 'onChange',
     defaultValues: {
       prenom: user?.name?.split(' ')[0] || '',
       nom: user?.name?.split(' ').slice(1).join(' ') || '',
       email: user?.email || '',
     }
   })
+
+  const currentEmail = watch('email')
+  const isEmailValid = EMAIL_REGEX.test(currentEmail || '')
 
   const onSubmit = async (data: DonForm) => {
     const ref = `RBM-${Date.now().toString().slice(-8)}`
@@ -106,7 +137,7 @@ export default function Don() {
 
     try {
       await api.post('/donations/', payload)
-    } catch (_e) {
+    } catch {
       // Fallback si l'API est indisponible
     } finally {
       setSubmitted(true)
@@ -506,12 +537,26 @@ export default function Don() {
                       placeholder="4532 •••• •••• 8921"
                       maxLength={19}
                       value={simulatedCardNumber}
-                      onChange={(e) => setSimulatedCardNumber(e.target.value)}
+                      onChange={handleCardNumberChange}
                       className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 font-mono text-sm"
                     />
                     <div className="grid grid-cols-2 gap-3">
-                      <input type="text" placeholder="MM/AA" maxLength={5} className="px-3.5 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-xs font-mono" />
-                      <input type="password" placeholder="CVC (3 chiffres)" maxLength={4} className="px-3.5 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-xs font-mono" />
+                      <input
+                        type="text"
+                        placeholder="MM/AA"
+                        maxLength={5}
+                        value={cardExpiry}
+                        onChange={handleExpiryChange}
+                        className="px-3.5 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-xs font-mono"
+                      />
+                      <input
+                        type="password"
+                        placeholder="CVC (3 ou 4 chiffres)"
+                        maxLength={4}
+                        value={cardCvc}
+                        onChange={handleCvcChange}
+                        className="px-3.5 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-xs font-mono"
+                      />
                     </div>
                   </div>
                 )}
@@ -556,7 +601,10 @@ export default function Don() {
                       <Building className="w-4 h-4" /> Virement Bancaire & Virement Interac (Canada)
                     </p>
                     <p className="text-[11px] text-blue-700 dark:text-blue-300">
-                      Pour le Canada, envoyez votre virement Interac à <strong>don@robomed.org</strong> (Dépôt direct sans question de sécurité). Le reçu fiscal officiel vous sera transmis instantanément.
+                      Pour le Canada, envoyez votre virement Interac à <strong>robomedx@gmail.com</strong> (Dépôt direct sans question de sécurité). Le reçu fiscal officiel vous sera transmis instantanément.
+                    </p>
+                    <p className="text-[11px] text-blue-700 dark:text-blue-300">
+                      🇨🇦 Contact et coordination Canada : <strong>+1 (514) 819-4823</strong>
                     </p>
                   </div>
                 )}
@@ -580,7 +628,27 @@ export default function Don() {
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <Input label={t('email')} type="email" placeholder={t('emailPlaceholder')} error={errors.email?.message} {...register('email')} />
+                    <div>
+                      <div className="flex items-center justify-between mb-1">
+                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                          {t('email')}
+                        </label>
+                        {isEmailValid && (
+                          <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 rounded-full flex items-center gap-1 border border-emerald-200 dark:border-emerald-800">
+                            ✓ E-mail valide
+                          </span>
+                        )}
+                      </div>
+                      <input
+                        type="email"
+                        placeholder={t('emailPlaceholder')}
+                        className={`w-full px-4 py-2.5 rounded-lg border transition-colors duration-200 outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary ${
+                          errors.email ? 'border-red-500 focus:ring-red-500/50' : 'border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100'
+                        }`}
+                        {...register('email')}
+                      />
+                      {errors.email && <p className="mt-1 text-sm text-red-500">{errors.email.message}</p>}
+                    </div>
                     <Input label={t('phone')} type="tel" placeholder={t('phonePlaceholder')} error={errors.telephone?.message} {...register('telephone')} />
                   </div>
 

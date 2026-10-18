@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { Plus, Search, Filter, Trash2, Edit3, MapPin, Loader2, AlertCircle, RefreshCw, ListTodo, CheckCircle2 } from 'lucide-react'
+import { Plus, Search, Filter, Trash2, Edit3, MapPin, Loader2, AlertCircle, RefreshCw, ListTodo } from 'lucide-react'
 import { useToast } from '../../context/ToastContext'
 import { projectsAPI, missionsAPI } from '../../services/api'
 

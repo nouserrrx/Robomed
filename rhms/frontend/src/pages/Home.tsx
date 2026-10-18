@@ -5,13 +5,13 @@ import {
   Heart, ArrowRight, Users, Globe,
   Apple, HeartPulse, Droplet, BookOpen, Leaf,
   GraduationCap, Sparkles, MapPin, CheckCircle2,
-  Quote, Cpu, Shield, Award, ChevronRight, ShieldCheck, Download
+  Quote, Cpu, ChevronRight, ShieldCheck
 } from 'lucide-react'
 import Button from '../components/ui/Button'
 import { useLanguage } from '../context/LanguageContext'
 import { api } from '../services/api'
 import ImpactMap from '../components/shared/ImpactMap'
-import Skeleton, { CardSkeleton } from '../components/ui/Skeleton'
+import { CardSkeleton } from '../components/ui/Skeleton'
 
 export default function Home() {
   const { t, language } = useLanguage()

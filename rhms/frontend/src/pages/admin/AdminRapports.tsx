@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react'
 import {
-  FileText, Download, FileSpreadsheet, Activity,
-  CheckCircle2, Clock, Loader2, Sparkles,
-  BarChart3, ShieldCheck, Heart, Users, Package, RefreshCw
+  FileText, Download, FileSpreadsheet,
+  CheckCircle2, Loader2,
+  ShieldCheck, Heart, Users, Package, RefreshCw
 } from 'lucide-react'
 import { reportsAPI, statsAPI } from '../../services/api'
 import { useToast } from '../../context/ToastContext'

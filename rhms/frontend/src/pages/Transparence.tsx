@@ -1,15 +1,11 @@
-import { useState } from 'react'
-import { motion } from 'framer-motion'
 import {
-  ShieldCheck, FileText, Download, PieChart, Users,
-  CheckCircle2, ArrowRight, Award, Lock, Sparkles, Building, Heart
+  ShieldCheck, Download,
+  CheckCircle2, ArrowRight, Award, Building
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import Button from '../components/ui/Button'
-import { generateTaxReceiptPDF } from '../utils/taxReceiptPdf'
 
 export default function Transparence() {
-  const [activeTab, setActiveTab] = useState<'budget' | 'governance' | 'ethics'>('budget')
 
   const budgetBreakdown = [
     { label: 'Projets Humanitaires Terrain (Puits, Écoles, Soins)', percentage: 87, color: '#10B981', amount: '87 000 € / 100 000 €' },
@@ -69,7 +65,7 @@ export default function Transparence() {
           <li>5% aux coûts administratifs et serveurs.</li>
         </ul>
         <h3>2. Certification de l'Équipe Fondatrice</h3>
-        <p>Document officiel établi par l'organisation étudiante RoBomed (Canada 🇨🇦 & Tchad 🇹🇩).</p>
+        <p>Document officiel établi par l'organisation de jeunesse RoBomed (Canada 🇨🇦 & Tchad 🇹🇩).</p>
       </body>
       </html>
     `)
@@ -89,7 +85,7 @@ export default function Transparence() {
             Chaque centime, chaque action vérifiable en toute clarté.
           </h1>
           <p className="text-white/70 text-sm sm:text-base max-w-2xl mx-auto mt-3 leading-relaxed">
-            Fondée le 22 Avril 2025 par 8 étudiants engagés, RoBomed fait de la transparence financière le socle absolu de son action humanitaire entre le Canada 🇨🇦 et le Tchad 🇹🇩.
+            Fondée le 22 Avril 2025 par 8 jeunes engagés, RoBomed fait de la transparence financière le socle absolu de son action humanitaire entre le Canada 🇨🇦 et le Tchad 🇹🇩.
           </p>
         </div>
 
@@ -215,7 +211,7 @@ export default function Transparence() {
                 <div className="flex items-start gap-3">
                   <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
                   <div className="text-xs text-white/80 leading-relaxed">
-                    <strong>Gestion 100% bénévole :</strong> Aucun dirigeant ou étudiant fondateur ne perçoit de rémunération.
+                    <strong>Gestion 100% bénévole :</strong> Aucun dirigeant ou jeune fondateur ne perçoit de rémunération.
                   </div>
                 </div>
                 <div className="flex items-start gap-3">

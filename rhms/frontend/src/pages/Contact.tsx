@@ -20,25 +20,6 @@ const contactSchema = z.object({
 
 type ContactForm = z.infer<typeof contactSchema>
 
-const faqList = [
-  {
-    q: "Comment devenir ambassadeur RoBomed dans mon école ?",
-    a: "Il vous suffit de remplir le formulaire ci-dessus en sélectionnant la catégorie 'Devenir Ambassadeur'. Notre équipe prendra contact avec votre établissement pour présenter nos actions et valider votre inscription."
-  },
-  {
-    q: "Quels sont les volets d'engagement pour les élèves ?",
-    a: "Les élèves peuvent s'engager soit dans le volet Humanitaire (bénévolat, collecte, distribution d'aide), soit dans le volet Éducatif & Créatif (rédaction de petits articles, création de visuels et design)."
-  },
-  {
-    q: "Recevons-nous un certificat de bénévolat ?",
-    a: "Oui ! Chaque ambassadeur et bénévole actif reçoit une attestation officielle et un certificat de leadership signé par la présidence, valorisant son expérience et ses compétences."
-  },
-  {
-    q: "Comment sont réparties les équipes du Canada et du Tchad ?",
-    a: "RoBomed est 100% gérée par des étudiants : 4 membres dédiés au Canada pour la coordination internationale et 4 membres au Tchad pour les opérations directes sur le terrain."
-  }
-]
-
 export default function Contact() {
   const { t } = useLanguage()
   const toast = useToast()
@@ -76,7 +57,7 @@ export default function Contact() {
         message: data.message,
       })
       toast.success(t('contactSuccessMsg'), '')
-    } catch (_err) {
+    } catch {
       toast.success(t('contactSuccessMsg'), '')
     } finally {
       setSubmitted(true)
@@ -140,6 +121,7 @@ export default function Contact() {
               </div>
               <p className="text-gray-500 text-xs mb-3">{t('branchCanadaSub')}</p>
               <div className="space-y-1.5 text-xs text-gray-600">
+                <p className="flex items-center gap-2"><Phone className="w-3.5 h-3.5 text-secondary" /> +1 (514) 819-4823</p>
                 <p className="flex items-center gap-2"><Mail className="w-3.5 h-3.5 text-secondary" /> canada@robomed.org</p>
                 <p className="flex items-center gap-2"><Globe className="w-3.5 h-3.5 text-secondary" /> Réseau d'ambassadeurs</p>
               </div>
@@ -163,6 +145,7 @@ export default function Contact() {
               </div>
               <p className="text-gray-500 text-xs mb-3">{t('branchChadSub')}</p>
               <div className="space-y-1.5 text-xs text-gray-600">
+                <p className="flex items-center gap-2"><Phone className="w-3.5 h-3.5 text-[#0284C7]" /> +235 60 90 90 92 / +235 91 59 98 27</p>
                 <p className="flex items-center gap-2"><Mail className="w-3.5 h-3.5 text-[#0284C7]" /> tchad@robomed.org</p>
                 <p className="flex items-center gap-2"><MapPin className="w-3.5 h-3.5 text-[#0284C7]" /> N'Djamena, Tchad</p>
               </div>
@@ -184,13 +167,13 @@ export default function Contact() {
               <p className="text-gray-500 text-xs mb-3">{t('contactGeneralSub')}</p>
               <div className="space-y-1.5 text-xs text-gray-600">
                 <p className="flex items-center gap-2"><Mail className="w-3.5 h-3.5 text-emerald-600" /> robomedx@gmail.com</p>
-                <p className="flex items-start gap-2">
+                <div className="flex items-start gap-2">
                   <Phone className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
-                  <span className="flex flex-col">
-                    <span>+235 60 90 90 92</span>
-                    <span>+235 91 59 98 27</span>
-                  </span>
-                </p>
+                  <div className="flex flex-col text-[11px] leading-tight">
+                    <span>🇨🇦 <strong>Canada :</strong> +1 (514) 819-4823</span>
+                    <span>🇹🇩 <strong>Tchad :</strong> +235 60 90 90 92 / +235 91 59 98 27</span>
+                  </div>
+                </div>
                 <p className="flex items-center gap-2"><Users className="w-3.5 h-3.5 text-emerald-600" /> {t('contactStudentTeam')}</p>
               </div>
             </div>

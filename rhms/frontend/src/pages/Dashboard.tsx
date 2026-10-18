@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { 
   Users, Heart, GraduationCap, Mail,
   TrendingUp, CheckCircle, RefreshCw, 
-  Search, ExternalLink, ShieldCheck, Sparkles, LayoutGrid
+  Search, ExternalLink, ShieldCheck, Sparkles
 } from 'lucide-react'
 import Button from '../components/ui/Button'
 import { api } from '../services/api'
@@ -426,7 +426,7 @@ export default function Dashboard() {
               <div className="flex items-center justify-between mb-6">
                 <div>
                   <h2 className="text-xl font-bold text-gray-900">Équipe RoBomed (8 Membres)</h2>
-                  <p className="text-gray-500 text-xs mt-1">100% Étudiant · Fondée le 22 Avril 2025</p>
+                  <p className="text-gray-500 text-xs mt-1">100% Portée par la Jeunesse · Fondée le 22 Avril 2025</p>
                 </div>
                 <div className="flex gap-2">
                   <span className="px-3 py-1 bg-red-50 text-red-700 text-xs font-bold rounded-full border border-red-100">🇨🇦 Canada · 4</span>

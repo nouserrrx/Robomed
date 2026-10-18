@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Mail, Search, RefreshCw, Eye, Trash2, CheckCircle2, Clock, X, Send, Download } from 'lucide-react'
+import { Mail, Search, RefreshCw, Eye, Trash2, X, Send, Download } from 'lucide-react'
 import { exportToCSV } from '../../utils/exportCsv'
 import { useToast } from '../../context/ToastContext'
 import { api } from '../../services/api'
@@ -40,7 +40,7 @@ export default function AdminMessages() {
         const fetched = Array.isArray(r.data) ? r.data : r.data.results ?? []
         setMsgs(fetched)
       }
-    } catch (e) {
+    } catch {
       // Keep empty if API error
     } finally {
       setLoading(false)
@@ -69,7 +69,7 @@ export default function AdminMessages() {
     setMsgs(msgs.map(m => (m.id === id ? { ...m, lu: !currentLu } : m)))
     try {
       await api.patch(`/contacts/${id}/`, { lu: !currentLu })
-    } catch (e) {
+    } catch {
       setMsgs(msgs.map(m => (m.id === id ? { ...m, lu: currentLu } : m)))
     }
   }

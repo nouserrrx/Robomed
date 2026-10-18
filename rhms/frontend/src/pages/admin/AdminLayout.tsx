@@ -10,6 +10,7 @@ import {
 import { useAuth } from '../../context/AuthContext'
 import { useTheme } from '../../context/ThemeContext'
 import LogoSVG from '../../components/shared/LogoSVG'
+import OfflineStatusBanner from '../../components/shared/OfflineStatusBanner'
 
 const navItems = [
   { to: '/admin',               label: 'Vue d\'ensemble',     icon: LayoutDashboard, exact: true },
@@ -388,6 +389,7 @@ export default function AdminLayout() {
 
         {/* Page content */}
         <main className="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#f8fafc]">
+          <OfflineStatusBanner />
           <Outlet />
         </main>
       </div>

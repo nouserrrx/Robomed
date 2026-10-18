@@ -22,6 +22,13 @@ import {
 import { exportToCSV } from '../../utils/exportCsv'
 import { beneficiariesAPI } from '../../services/api'
 import { useToast } from '../../context/ToastContext'
+import {
+  isOnline,
+  enqueueOfflineAction,
+  cacheDataForOffline,
+  getCachedDataForOffline,
+  subscribeToSync,
+} from '../../utils/offlineSync'
 
 interface Beneficiaire {
   id: number
@@ -70,11 +77,22 @@ export default function AdminBeneficiaires() {
       if (data) {
         const list = Array.isArray(data) ? data : (data.results || [])
         setBeneficiaires(list)
+        cacheDataForOffline('beneficiaires', list)
       } else {
-        toastError('Chargement impossible', 'Vérifiez la connexion au serveur.')
+        const cached = getCachedDataForOffline<Beneficiaire[]>('beneficiaires')
+        if (cached && cached.length > 0) {
+          setBeneficiaires(cached)
+        } else {
+          toastError('Chargement impossible', 'Vérifiez la connexion au serveur.')
+        }
       }
     } catch {
-      toastError('Erreur', 'Impossible de charger la liste des bénéficiaires.')
+      const cached = getCachedDataForOffline<Beneficiaire[]>('beneficiaires')
+      if (cached && cached.length > 0) {
+        setBeneficiaires(cached)
+      } else {
+        toastError('Erreur', 'Impossible de charger la liste des bénéficiaires.')
+      }
     } finally {
       setLoading(false)
     }
@@ -82,6 +100,12 @@ export default function AdminBeneficiaires() {
 
   useEffect(() => {
     fetchBeneficiaires()
+    const unsubscribe = subscribeToSync(() => {
+      if (isOnline()) {
+        fetchBeneficiaires()
+      }
+    })
+    return () => unsubscribe()
   }, [fetchBeneficiaires])
 
   const openCreateModal = () => {
@@ -126,6 +150,31 @@ export default function AdminBeneficiaires() {
       statut: formStatut,
     }
 
+    // Si l'opérateur est hors-ligne sur le terrain, mise en file locale immédiate
+    if (!isOnline()) {
+      if (editingBen) {
+        enqueueOfflineAction('BENEFICIAIRE_UPDATE', { id: editingBen.id, ...payload })
+        setBeneficiaires((prev) =>
+          prev.map((b) => (b.id === editingBen.id ? { ...b, ...payload } : b))
+        )
+      } else {
+        enqueueOfflineAction('BENEFICIAIRE_CREATE', payload)
+        const optimisticBen: Beneficiaire = {
+          id: -Date.now(),
+          ...payload,
+          date_enregistrement: new Date().toISOString(),
+        }
+        setBeneficiaires((prev) => [optimisticBen, ...prev])
+      }
+      success(
+        'Enregistré en mode hors-ligne',
+        `${payload.prenom} ${payload.nom} a été stocké localement. Il sera synchronisé dès le retour du réseau.`
+      )
+      setIsModalOpen(false)
+      setSaving(false)
+      return
+    }
+
     try {
       if (editingBen) {
         await beneficiariesAPI.update(editingBen.id, payload)
@@ -137,6 +186,26 @@ export default function AdminBeneficiaires() {
       setIsModalOpen(false)
       await fetchBeneficiaires()
     } catch (err: any) {
+      // Si la requête réseau échoue (coupure soudaine sur le terrain)
+      if (!isOnline() || !err.response) {
+        if (editingBen) {
+          enqueueOfflineAction('BENEFICIAIRE_UPDATE', { id: editingBen.id, ...payload })
+        } else {
+          enqueueOfflineAction('BENEFICIAIRE_CREATE', payload)
+          const optimisticBen: Beneficiaire = {
+            id: -Date.now(),
+            ...payload,
+            date_enregistrement: new Date().toISOString(),
+          }
+          setBeneficiaires((prev) => [optimisticBen, ...prev])
+        }
+        success(
+          'Enregistré hors-ligne (secours)',
+          'Coupure réseau détectée. Vos données sont conservées localement.'
+        )
+        setIsModalOpen(false)
+        return
+      }
       console.error('Erreur sauvegarde bénéficiaire:', err)
       const detail = err?.response?.data
         ? typeof err.response.data === 'string'

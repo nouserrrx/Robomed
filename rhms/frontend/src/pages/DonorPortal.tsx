@@ -1,14 +1,12 @@
 import { useState, useEffect } from 'react'
-import { motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import {
-  Heart, Download, Calendar, ShieldCheck, CheckCircle2,
-  TrendingUp, FileText, ArrowRight, Droplet, BookOpen, HeartPulse,
-  Sparkles, RefreshCw, User, Mail, DollarSign, Award
+  Heart, Download, ShieldCheck, CheckCircle2,
+  ArrowRight, Droplet, HeartPulse,
+  DollarSign, Award
 } from 'lucide-react'
 import Button from '../components/ui/Button'
 import { useAuth } from '../context/AuthContext'
-import { useLanguage } from '../context/LanguageContext'
 import { generateTaxReceiptPDF } from '../utils/taxReceiptPdf'
 import { api } from '../services/api'
 import Skeleton from '../components/ui/Skeleton'
@@ -26,10 +24,8 @@ interface DonationRecord {
 
 export default function DonorPortal() {
   const { user } = useAuth()
-  const { t } = useLanguage()
   const [donations, setDonations] = useState<DonationRecord[]>([])
   const [loading, setLoading] = useState(true)
-  const [filterYear, setFilterYear] = useState('all')
 
   useEffect(() => {
     // Fetch real donations or fallback to representative records
@@ -49,64 +45,11 @@ export default function DonorPortal() {
           }))
           setDonations(mapped)
         } else {
-          // Default mock demonstration for visitor
-          setDonations([
-            {
-              id: 1,
-              reference: 'RBM-89234102',
-              montant: 100,
-              currency: '€',
-              project: "Puits d'eau potable Tchad",
-              date_don: '2025-11-14T10:30:00Z',
-              statut: 'confirme',
-              recurrent: true,
-            },
-            {
-              id: 2,
-              reference: 'RBM-84319208',
-              montant: 50,
-              currency: '€',
-              project: 'Soins palliatifs & Fleurs crochet Canada',
-              date_don: '2025-09-02T14:15:00Z',
-              statut: 'confirme',
-              recurrent: false,
-            },
-            {
-              id: 3,
-              reference: 'RBM-77612390',
-              montant: 25000,
-              currency: 'FCFA',
-              project: 'Fournitures scolaires Tchad',
-              date_don: '2025-06-20T09:00:00Z',
-              statut: 'confirme',
-              recurrent: false,
-            },
-          ])
+          setDonations([])
         }
       })
       .catch(() => {
-        setDonations([
-          {
-            id: 1,
-            reference: 'RBM-89234102',
-            montant: 100,
-            currency: '€',
-            project: "Puits d'eau potable Tchad",
-            date_don: '2025-11-14T10:30:00Z',
-            statut: 'confirme',
-            recurrent: true,
-          },
-          {
-            id: 2,
-            reference: 'RBM-84319208',
-            montant: 50,
-            currency: '€',
-            project: 'Soins palliatifs & Fleurs crochet Canada',
-            date_don: '2025-09-02T14:15:00Z',
-            statut: 'confirme',
-            recurrent: false,
-          },
-        ])
+        setDonations([])
       })
       .finally(() => setLoading(false))
   }, [])
@@ -212,10 +155,10 @@ export default function DonorPortal() {
               </div>
             </div>
             <div className="text-3xl font-black text-blue-600 dark:text-blue-400">
-              {taxDeductionEUR > 0 ? `${taxDeductionEUR} €` : '99 €'}
+              {taxDeductionEUR > 0 ? `${taxDeductionEUR} €` : '0 €'}
             </div>
             <div className="text-xs text-gray-500 dark:text-gray-400 font-medium">
-              Coût réel net après impôt : <strong>{totalDonatedEUR - taxDeductionEUR} €</strong>
+              Coût réel net après impôt : <strong>{totalDonatedEUR > 0 ? `${totalDonatedEUR - taxDeductionEUR} €` : '0 €'}</strong>
             </div>
           </div>
 
@@ -228,10 +171,10 @@ export default function DonorPortal() {
               </div>
             </div>
             <div className="text-3xl font-black text-gray-900 dark:text-white">
-              6 000 L
+              {totalDonatedEUR > 0 ? `${Math.round(totalDonatedEUR * 40)} L` : '0 L'}
             </div>
             <div className="text-xs text-gray-500 dark:text-gray-400 font-medium">
-              Eau propre fournie à 40 villageois au Tchad
+              Eau propre fournie aux villageois au Tchad
             </div>
           </div>
 
@@ -244,7 +187,7 @@ export default function DonorPortal() {
               </div>
             </div>
             <div className="text-3xl font-black text-gray-900 dark:text-white">
-              8 Kits
+              {totalDonatedEUR > 0 ? `${Math.max(1, Math.round(totalDonatedEUR / 15))} Kits` : '0 Kit'}
             </div>
             <div className="text-xs text-gray-500 dark:text-gray-400 font-medium">
               Remis aux enfants en oncologie (Montréal)
@@ -270,6 +213,23 @@ export default function DonorPortal() {
               <Skeleton className="h-12 w-full" />
               <Skeleton className="h-12 w-full" />
               <Skeleton className="h-12 w-full" />
+            </div>
+          ) : donations.length === 0 ? (
+            <div className="text-center py-16 px-6 bg-slate-50/50 dark:bg-gray-850/40">
+              <div className="w-16 h-16 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-secondary flex items-center justify-center mx-auto mb-4 border border-emerald-100 dark:border-emerald-800">
+                <Heart className="w-8 h-8 fill-secondary/20" />
+              </div>
+              <h3 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white mb-2 font-serif">
+                Aucun don enregistré pour le moment
+              </h3>
+              <p className="text-gray-500 dark:text-gray-400 text-xs sm:text-sm max-w-md mx-auto mb-6 leading-relaxed">
+                Vous n'avez pas encore effectué de don avec ce compte. Dès votre premier versement solidaire, vos reçus fiscaux officiels (avec déduction fiscale de 66%) seront automatiquement générés et téléchargeables ici.
+              </p>
+              <Link to="/faire-un-don">
+                <Button variant="secondary" size="md" className="gap-2 shadow-lg shadow-secondary/20">
+                  <Heart className="w-4 h-4 fill-white" /> Faire mon premier don
+                </Button>
+              </Link>
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -334,7 +294,7 @@ export default function DonorPortal() {
                 Merci de rendre chaque goutte d'eau et chaque sourire possibles !
               </h3>
               <p className="text-white/80 text-sm max-w-2xl">
-                Grâce à votre soutien continu, nos 8 étudiants fondateurs poursuivent leurs missions sur le terrain sans aucun intermédiaire commercial.
+                Grâce à votre soutien continu, nos 8 jeunes fondateurs poursuivent leurs missions sur le terrain sans aucun intermédiaire commercial.
               </p>
             </div>
             <Link to="/transparence">

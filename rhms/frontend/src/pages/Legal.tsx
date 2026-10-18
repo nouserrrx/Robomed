@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ShieldCheck, Lock, FileText, Globe, CheckCircle2 } from 'lucide-react'
+import { ShieldCheck } from 'lucide-react'
 
 export default function Legal() {
   const [activeSection, setActiveSection] = useState<'mentions' | 'privacy' | 'dons'>('mentions')
@@ -64,7 +64,7 @@ export default function Legal() {
             <div className="space-y-6">
               <h2 className="text-xl font-bold text-gray-900 dark:text-white">1. Éditeur de la Plateforme</h2>
               <p>
-                Le site web et système de gestion <strong>RoBomed (RHMS)</strong> est édité par l’organisation étudiante humanitaire internationale <strong>RoBomed</strong>, fondée le 22 Avril 2025.
+                Le site web et système de gestion <strong>RoBomed (RHMS)</strong> est édité par l’organisation humanitaire de jeunesse internationale <strong>RoBomed</strong>, fondée le 22 Avril 2025.
               </p>
               <ul className="list-disc pl-5 space-y-1 text-xs sm:text-sm">
                 <li><strong>Siège Canada :</strong> Montréal (Québec), Canada.</li>

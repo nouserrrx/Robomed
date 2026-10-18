@@ -55,7 +55,7 @@ export function generateTaxReceiptPDF(data: TaxReceiptData) {
       <div class="header">
         <div>
           <div class="logo">RoBomed <span>Humanitaire</span></div>
-          <div class="subtitle">Organisation Étudiante Humanitaire Binational (🇨🇦 Canada & 🇹🇩 Tchad)</div>
+          <div class="subtitle">Organisation Humanitaire de Jeunesse Binationale (🇨🇦 Canada & 🇹🇩 Tchad)</div>
         </div>
         <div style="text-align: right; font-size: 12px; color: #64748b;">
           <strong>Date du reçu :</strong> ${receiptDate}
@@ -99,7 +99,7 @@ export function generateTaxReceiptPDF(data: TaxReceiptData) {
       </div>
 
       <div class="footer">
-        RoBomed — Organisation d'engagement étudiant binational créée le 22 Avril 2025. Contact : robomedx@gmail.com
+        RoBomed — Organisation humanitaire de jeunesse binationale créée le 22 Avril 2025. Contact : robomedx@gmail.com
       </div>
     </body>
     </html>

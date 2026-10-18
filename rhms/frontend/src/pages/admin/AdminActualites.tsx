@@ -59,6 +59,7 @@ export default function AdminActualites() {
 
   useEffect(() => {
     fetchActualites()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const resetForm = () => {

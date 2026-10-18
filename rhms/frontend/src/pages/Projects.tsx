@@ -1,41 +1,20 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import {
   Heart, MapPin, Users, UserCheck, Search, SlidersHorizontal,
-  Clock, CheckCircle, CalendarClock, HeartPulse, Droplet, BookOpen, Apple, Leaf, ChevronDown
+  Clock, CheckCircle, CalendarClock, HeartPulse, Droplet, BookOpen, Apple, ChevronDown
 } from 'lucide-react'
 import Button from '../components/ui/Button'
 import { projects } from '../data/projects'
 import { useLanguage } from '../context/LanguageContext'
-
-const filters = [
-  { value: 'all', label: 'Tous les projets', icon: null },
-  { value: 'en-cours', label: 'En cours', icon: Clock },
-  { value: 'termine', label: 'Terminés', icon: CheckCircle },
-  { value: 'a-venir', label: 'À venir', icon: CalendarClock },
-]
-
-const catFilters = [
-  { value: 'Santé', icon: HeartPulse },
-  { value: 'Eau & Assainissement', icon: Droplet },
-  { value: 'Éducation', icon: BookOpen },
-  { value: 'Aide alimentaire', icon: Apple },
-]
+import { projectsAPI } from '../services/api'
 
 const statusColors: Record<string, { bg: string; text: string }> = {
   'en-cours': { bg: 'bg-secondary', text: 'text-white' },
   'termine': { bg: 'bg-gray-500', text: 'text-white' },
   'a-venir': { bg: 'bg-amber-500', text: 'text-white' },
 }
-const statusLabels: Record<string, string> = {
-  'en-cours': 'En cours',
-  'termine': 'Terminé',
-  'a-venir': 'À venir',
-}
-
-import { useEffect } from 'react'
-import { projectsAPI } from '../services/api'
 
 export default function Projects() {
   const { language, t } = useLanguage()

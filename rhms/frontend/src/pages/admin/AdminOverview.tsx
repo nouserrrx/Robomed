@@ -37,7 +37,6 @@ function DonutChart({ segments }: { segments: { value: number; color: string; la
           <circle cx={cx} cy={cy} r={r} fill="none" stroke="#f1f5f9" strokeWidth={strokeWidth} />
           {segments.map((seg) => {
             const pct = seg.value / total
-            const offset = circumference - pct * circumference
             const rotation = (cumulative / total) * 360
             cumulative += seg.value
             return (

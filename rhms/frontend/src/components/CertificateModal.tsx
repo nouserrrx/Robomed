@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { Award, Download, Printer, X, CheckCircle2, ShieldAlert } from 'lucide-react'
+import { Award, Printer, X, CheckCircle2 } from 'lucide-react'
 
 interface CertificateModalProps {
   isOpen: boolean

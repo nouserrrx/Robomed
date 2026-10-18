@@ -55,6 +55,17 @@ export const authAPI = {
       return null
     }
   },
+  requestPasswordReset: async (email: string) => {
+    const res = await api.post('/accounts/password-reset/', { email })
+    return res.data
+  },
+  confirmPasswordReset: async (token: string, newPassword: string) => {
+    const res = await api.post('/accounts/password-reset/confirm/', {
+      token,
+      new_password: newPassword,
+    })
+    return res.data
+  },
 }
 
 export const usersAPI = {
@@ -149,6 +160,63 @@ export const projectsAPI = {
   },
 }
 
+export const missionsAPI = {
+  getAll: async () => {
+    try {
+      const res = await api.get('/projects/missions/')
+      return res.data
+    } catch (err) {
+      console.warn('API projects/missions/ indisponible:', err)
+      return null
+    }
+  },
+  create: async (data: any) => {
+    const res = await api.post('/projects/missions/', data)
+    return res.data
+  },
+  update: async (id: number, data: any) => {
+    const res = await api.patch(`/projects/missions/${id}/`, data)
+    return res.data
+  },
+  delete: async (id: number) => {
+    const res = await api.delete(`/projects/missions/${id}/`)
+    return res.data
+  },
+  apply: async (id: number, data?: any) => {
+    const res = await api.post(`/projects/missions/${id}/apply/`, data || {})
+    return res.data
+  },
+}
+
+export const candidaturesAPI = {
+  getAll: async () => {
+    try {
+      const res = await api.get('/projects/candidatures/')
+      return res.data
+    } catch (err) {
+      console.warn('API projects/candidatures/ indisponible:', err)
+      return null
+    }
+  },
+  create: async (data: any) => {
+    const res = await api.post('/projects/candidatures/', data)
+    return res.data
+  },
+  validate: async (id: number, notes?: string) => {
+    const res = await api.post(`/projects/candidatures/${id}/validate/`, { notes })
+    return res.data
+  },
+  reject: async (id: number, notes?: string) => {
+    const res = await api.post(`/projects/candidatures/${id}/reject/`, { notes })
+    return res.data
+  },
+  complete: async (id: number, heures: number) => {
+    const res = await api.post(`/projects/candidatures/${id}/complete/`, { heures })
+    return res.data
+  },
+  getAttestationUrl: (id: number) => `${API_BASE_URL}/projects/candidatures/${id}/attestation/`,
+}
+
 export const donationsAPI = {
   getAll: async () => {
     try {
@@ -217,6 +285,19 @@ export const stocksAPI = {
   },
   delete: async (id: number) => {
     const res = await api.delete(`/stocks/${id}/`)
+    return res.data
+  },
+  getMovements: async () => {
+    try {
+      const res = await api.get('/stocks/mouvements/')
+      return res.data
+    } catch (err) {
+      console.warn('API stocks/mouvements/ indisponible:', err)
+      return null
+    }
+  },
+  createMovement: async (data: any) => {
+    const res = await api.post('/stocks/mouvements/', data)
     return res.data
   },
 }
@@ -373,34 +454,6 @@ export const volunteersAPI = {
   },
   reject: async (id: number) => {
     const res = await api.post(`/volunteers/${id}/reject/`)
-    return res.data
-  },
-}
-
-export const missionsAPI = {
-  getAll: async () => {
-    try {
-      const res = await api.get('/projects/missions/')
-      return res.data
-    } catch (err) {
-      console.warn('API projects/missions/ indisponible:', err)
-      return null
-    }
-  },
-  create: async (data: any) => {
-    const res = await api.post('/projects/missions/', data)
-    return res.data
-  },
-  update: async (id: number, data: any) => {
-    const res = await api.patch(`/projects/missions/${id}/`, data)
-    return res.data
-  },
-  delete: async (id: number) => {
-    const res = await api.delete(`/projects/missions/${id}/`)
-    return res.data
-  },
-  apply: async (id: number) => {
-    const res = await api.post(`/projects/missions/${id}/apply/`)
     return res.data
   },
 }

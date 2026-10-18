@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Mail, Phone, MapPin, Send, Heart, Globe, Sparkles } from 'lucide-react'
+import { Mail, Phone, MapPin, Send, Globe, Sparkles } from 'lucide-react'
 import Button from '../ui/Button'
 import LogoSVG from '../shared/LogoSVG'
 import { useLanguage } from '../../context/LanguageContext'
@@ -169,9 +169,12 @@ export default function Footer() {
                 <MapPin className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                 <span>N'Djaména, Tchad & Montréal, Canada</span>
               </li>
-              <li className="flex items-center gap-2.5">
-                <Phone className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>+235 60 90 90 92 / +235 91 59 98 27</span>
+              <li className="flex items-start gap-2.5">
+                <Phone className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                <div className="flex flex-col gap-0.5 text-xs">
+                  <span>🇨🇦 <strong>Canada :</strong> +1 (514) 819-4823</span>
+                  <span>🇹🇩 <strong>Tchad :</strong> +235 60 90 90 92 / +235 91 59 98 27</span>
+                </div>
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail className="w-4 h-4 text-emerald-400 shrink-0" />

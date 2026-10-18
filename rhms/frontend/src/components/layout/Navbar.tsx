@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Menu, X, Heart, Sun, Moon, ChevronDown, User, Sparkles } from 'lucide-react'
+import { Menu, X, Heart, Sun, Moon, ChevronDown, User } from 'lucide-react'
 import Button from '../ui/Button'
 import LogoSVG from '../shared/LogoSVG'
 import { useTheme } from '../../context/ThemeContext'
@@ -30,13 +30,13 @@ export default function Navbar() {
 
   const links = [
     { to: '/', label: t('home') },
-    { to: '/a-propos', label: t('about') },
     { to: '/nos-actions', label: t('actions') },
     { to: '/projets', label: t('projects') },
     { to: '/transparence', label: t('transparencyNav') },
     { to: '/actualites', label: t('news') },
     { to: '/galerie', label: t('gallery') },
     { to: '/contact', label: t('contact') },
+    { to: '/a-propos', label: t('about') },
   ]
 
   const languages: { id: Language; flag: string; label: string }[] = [

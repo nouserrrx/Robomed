@@ -5,7 +5,7 @@ import { useToast } from '../../context/ToastContext'
 import { api } from '../../services/api'
 import {
   User, Mail, Phone, MapPin, Shield, Edit3,
-  Lock, Eye, EyeOff, CheckCircle2, LogOut, Camera, Upload
+  Lock, Eye, EyeOff, LogOut, Camera, Upload
 } from 'lucide-react'
 
 export default function AdminProfil() {

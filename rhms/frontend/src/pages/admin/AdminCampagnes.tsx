@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react'
 import {
-  Heart, Plus, Search, Filter, Trash2, Edit3,
-  Download, RefreshCw, Loader2, AlertCircle,
-  TrendingUp, Calendar, CheckCircle2, Clock
+  Heart, Plus, Search, Trash2, Edit3,
+  Download, RefreshCw, Loader2,
+  Calendar, CheckCircle2
 } from 'lucide-react'
 import { exportToCSV } from '../../utils/exportCsv'
 import { campaignsAPI, projectsAPI } from '../../services/api'
@@ -68,7 +68,7 @@ export default function AdminCampagnes() {
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [toastError])
 
   useEffect(() => {
     loadData()

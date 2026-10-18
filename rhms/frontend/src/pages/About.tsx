@@ -17,7 +17,6 @@ import {
   Shield, 
   PieChart, 
   Settings, 
-  Award,
   Sparkles,
   Cpu
 } from 'lucide-react'
@@ -56,36 +55,43 @@ const pageTranslations = {
     timeline: [
       {
         year: '22 Avril 2025',
-        title: 'Fondation étudiante',
-        description: 'Création de RoBomed par 8 étudiants engagés, 4 au Canada et 4 au Tchad, pour un impact direct.',
+        title: 'Fondation de la Jeunesse',
+        description: 'Création de RoBomed par 8 jeunes engagés, 4 au Canada et 4 au Tchad, pour un impact direct et transparent.',
         color: '#16A34A',
         bg: '#DCFCE7'
       },
       {
-        year: 'Soins palliatifs',
-        title: 'Fleurs & Lettres',
-        description: 'Confection artisanale de fleurs en crochet et rédaction de messages de réconfort pour les patients.',
-        color: '#DC2626',
-        bg: '#FEE2E2'
-      },
-      {
-        year: 'Soutien Pédiatrique',
-        title: 'Sourires aux enfants',
-        description: 'Distribution de friandises et lettres chaleureuses aux enfants luttant contre le cancer.',
-        color: '#0284C7',
-        bg: '#DBEAFE'
-      },
-      {
-        year: 'Ventes Solidaires',
-        title: 'Gâteaux, biscuits & livres',
-        description: 'Organisation de kermesses et ventes pour collecter les fonds nécessaires à nos projets.',
+        year: 'Mai – Juin 2025',
+        title: 'Ventes Solidaires & Mobilisation',
+        description: 'Organisation de kermesses et ventes solidaires (gâteaux, pâtisseries & livres) pour amorcer nos premiers financements.',
         color: '#7C3AED',
         bg: '#EDE9FE'
       },
       {
-        year: 'Infrastructures au Tchad',
-        title: 'Puits & Fournitures',
-        description: "Financement réussi d'un puits d'eau potable et distribution de matériel scolaire sur le terrain.",
+        year: 'Juillet – Août 2025',
+        title: 'Fleurs & Lettres en Soins Palliatifs',
+        description: 'Confection manuelle de plus de 450 fleurs en crochet et rédaction de lettres de réconfort aux patients hospitalisés.',
+        color: '#DC2626',
+        bg: '#FEE2E2'
+      },
+      {
+        year: 'Septembre – Octobre 2025',
+        title: 'Rentrée Solidaire au Tchad',
+        description: "Distribution de kits scolaires complets, cartables et manuels aux écoliers défavorisés des zones rurales.",
+        color: '#D97706',
+        bg: '#FEF3C7'
+      },
+      {
+        year: 'Novembre – Décembre 2025',
+        title: 'Sourires aux Enfants Hospitalisés',
+        description: "Distribution de friandises, peluches et messages d'espoir aux enfants luttant contre le cancer en oncologie pédiatrique.",
+        color: '#0284C7',
+        bg: '#DBEAFE'
+      },
+      {
+        year: 'Début 2026',
+        title: 'Forage Solaire & Eau Potable',
+        description: "Financement réussi et mise en service d'un forage d'eau potable avec pompe solaire pour les familles vulnérables à Mandélia.",
         color: '#0B4F9C',
         bg: '#DBEAFE'
       },
@@ -158,36 +164,43 @@ const pageTranslations = {
     timeline: [
       {
         year: 'April 22, 2025',
-        title: 'Student Foundation',
-        description: 'Creation of RoBomed by 8 committed students, 4 in Canada and 4 in Chad, for direct impact.',
+        title: 'Youth Foundation',
+        description: 'Creation of RoBomed by 8 committed youth leaders, 4 in Canada and 4 in Chad, for direct transparent impact.',
         color: '#16A34A',
         bg: '#DCFCE7'
       },
       {
-        year: 'Palliative Care',
-        title: 'Flowers & Letters',
-        description: 'Handmade crochet flowers and comfort letters written by students for palliative patients.',
-        color: '#DC2626',
-        bg: '#FEE2E2'
-      },
-      {
-        year: 'Pediatric Support',
-        title: 'Sourires aux enfants',
-        description: 'Distribution of treats and warm letters to children fighting cancer.',
-        color: '#0284C7',
-        bg: '#DBEAFE'
-      },
-      {
-        year: 'Solidarity Sales',
-        title: 'Cakes, Cookies & Books',
-        description: 'Organization of bake sales and book sales to raise the funds necessary for our projects.',
+        year: 'May – June 2025',
+        title: 'Solidarity Sales & Mobilization',
+        description: 'Organization of charity bake sales and book fairs to gather initial project funding.',
         color: '#7C3AED',
         bg: '#EDE9FE'
       },
       {
-        year: 'Chad Infrastructure',
-        title: 'Wells & Supplies',
-        description: 'Successful financing of a drinking water well and school materials distribution on the ground.',
+        year: 'July – August 2025',
+        title: 'Palliative Care Comfort',
+        description: 'Handmade crochet flowers (450+) and heartfelt comfort letters delivered to hospitalized patients.',
+        color: '#DC2626',
+        bg: '#FEE2E2'
+      },
+      {
+        year: 'Sept – October 2025',
+        title: 'Back-to-School Aid in Chad',
+        description: 'Distribution of complete school kits, backpacks, and supplies to underprivileged rural students.',
+        color: '#D97706',
+        bg: '#FEF3C7'
+      },
+      {
+        year: 'Nov – December 2025',
+        title: 'Pediatric Oncology Smiles',
+        description: 'Distribution of sweets, stuffed animals, and hope messages to children fighting cancer.',
+        color: '#0284C7',
+        bg: '#DBEAFE'
+      },
+      {
+        year: 'Early 2026',
+        title: 'Solar Well & Clean Water',
+        description: 'Successful funding and launch of a solar pump drinking water well for families in Mandélia.',
         color: '#0B4F9C',
         bg: '#DBEAFE'
       },
@@ -259,36 +272,43 @@ const pageTranslations = {
     timeline: [
       {
         year: '٢٢ أبريل ٢٠٢٥',
-        title: 'تأسيس طلابي',
-        description: 'تأسيس روبوميد من قبل ٨ طلاب ملتزمين، ٤ في كندا و٤ في تشاد، لإحداث تأثير مباشر.',
+        title: 'تأسيس القيادة الشبابية',
+        description: 'تأسيس روبوميد من قبل ٨ شباب ملتزمين، ٤ في كندا و٤ في تشاد، لإحداث تأثير مباشر وشفاف.',
         color: '#16A34A',
         bg: '#DCFCE7'
       },
       {
-        year: 'الرعاية التلطيفية',
-        title: 'الزهور والرسائل',
-        description: 'صناعة يدوية لزهور الكروشيه وكتابة رسائل دعم لمرضى الرعاية التلطيفية.',
-        color: '#DC2626',
-        bg: '#FEE2E2'
-      },
-      {
-        year: 'دعم الأطفال',
-        title: 'سعادة للأطفال',
-        description: 'توزيع الحلوى والرسائل الدافئة على الأطفال المصابين بالسرطان.',
-        color: '#0284C7',
-        bg: '#DBEAFE'
-      },
-      {
-        year: 'المبيعات التضامنية',
-        title: 'كعك، بسكويت وكتب',
-        description: 'تنظيم المبيعات الخيرية لجمع الأموال اللازمة لمشاريعنا.',
+        year: 'مايو – يونيو ٢٠٢٥',
+        title: 'المبيعات التضامنية والتعبئة',
+        description: 'تنظيم معارض خيرية ومبيعات تضامنية لجمع التمويل الأولي للمشاريع.',
         color: '#7C3AED',
         bg: '#EDE9FE'
       },
       {
-        year: 'البنية التحتية في تشاد',
-        title: 'الآبار والمستلزمات',
-        description: 'تمويل ناجح لبئر مياه شرب وتوزيع المستلزمات المدرسية على الأرض.',
+        year: 'يوليو – أغسطس ٢٠٢٥',
+        title: 'زهور ورسائل الرعاية التلطيفية',
+        description: 'صناعة يدوية لأكثر من ٤٥٠ زهرة كروشيه ورسائل مواساة للمرضى في المستشفيات بكندا.',
+        color: '#DC2626',
+        bg: '#FEE2E2'
+      },
+      {
+        year: 'سبتمبر – أكتوبر ٢٠٢٥',
+        title: 'العودة المدرسية التضامنية بتشاد',
+        description: 'توزيع حقائب مدرسية ومستلزمات متكاملة للتلاميذ في المناطق الريفية الهشة.',
+        color: '#D97706',
+        bg: '#FEF3C7'
+      },
+      {
+        year: 'نوفمبر – ديسمبر ٢٠٢٥',
+        title: 'رسم البسمة على أطفال المستشفيات',
+        description: 'توزيع هدايا وحلويات ورسائل تشجيعية للأطفال الذين يحاربون السرطان.',
+        color: '#0284C7',
+        bg: '#DBEAFE'
+      },
+      {
+        year: 'بداية ٢٠٢٦',
+        title: 'حفر بئر شمسية للمياه الصالحة للشرب',
+        description: 'تمويل وافتتاح بئر مياه شرب تعمل بالطاقة الشمسية لخدمة العائلات في مانديليا.',
         color: '#0B4F9C',
         bg: '#DBEAFE'
       },

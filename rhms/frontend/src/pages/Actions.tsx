@@ -20,13 +20,6 @@ const actionPhotos = [
   'https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=600&q=80',
 ]
 
-const impactChiffres = [
-  { icon: Users, value: 56, suffix: '+', label: 'Projets réalisés', color: '#16A34A', bg: '#DCFCE7' },
-  { icon: Heart, value: 6425000, suffix: '+', label: 'FCFA collectés', color: '#DC2626', bg: '#FEE2E2' },
-  { icon: UserCheck, value: 12, suffix: '', label: 'Localités impactées', color: '#0B4F9C', bg: '#DBEAFE' },
-  { icon: Users, value: 320, suffix: '+', label: 'Bénévoles actifs', color: '#D97706', bg: '#FEF3C7' },
-]
-
 export default function Actions() {
   const { language, t } = useLanguage()
 

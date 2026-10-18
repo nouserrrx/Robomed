@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Image, Video, Plus, Trash2, Search, Filter, RefreshCw, Upload, Eye, ExternalLink, Film, CheckCircle2, PenLine } from 'lucide-react'
+import { Image, Video, Plus, Trash2, Search, Filter, RefreshCw, Upload, ExternalLink, CheckCircle2, PenLine } from 'lucide-react'
 import { galleryAPI } from '../../services/api'
 import { useToast } from '../../context/ToastContext'
 
@@ -51,6 +51,7 @@ export default function AdminGalerie() {
 
   useEffect(() => {
     fetchMedias()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {

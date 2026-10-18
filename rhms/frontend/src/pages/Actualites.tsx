@@ -2,8 +2,8 @@ import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import {
-  Heart, Search, SlidersHorizontal, Calendar, Eye, MessageCircle,
-  ArrowRight, ChevronLeft, ChevronRight, Send, RefreshCw, FileText
+  Heart, Search, Calendar, Eye,
+  ArrowRight, Send, RefreshCw, FileText
 } from 'lucide-react'
 import Button from '../components/ui/Button'
 import { useLanguage } from '../context/LanguageContext'

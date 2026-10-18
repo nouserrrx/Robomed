@@ -17,7 +17,7 @@ interface MediaItem {
 }
 
 export default function Galerie() {
-  const { language, t } = useLanguage()
+  const { t } = useLanguage()
   const [activeType, setActiveType] = useState<string>('all')
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL')
   const [searchQuery, setSearchQuery] = useState('')

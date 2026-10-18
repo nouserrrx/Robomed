@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { 
   ShieldAlert, ShieldCheck, AlertTriangle, AlertOctagon, Info, 
-  Trash2, RefreshCw, Search, Filter, CheckCircle2, Globe 
+  RefreshCw, Search, Filter, CheckCircle2, Globe 
 } from 'lucide-react'
 import { logsAPI } from '../../services/api'
 import { useToast } from '../../context/ToastContext'
@@ -33,7 +33,7 @@ export default function AdminLogs() {
       } else {
         toast.error('Erreur', 'Impossible de récupérer l\'historique des incidents.')
       }
-    } catch (error) {
+    } catch {
       toast.error('Erreur', 'Une erreur est survenue lors du chargement des logs.')
     } finally {
       setLoading(false)
@@ -42,6 +42,7 @@ export default function AdminLogs() {
 
   useEffect(() => {
     fetchLogs()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // Calculate statistics

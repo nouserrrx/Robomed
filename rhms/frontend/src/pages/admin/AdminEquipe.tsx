@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { Plus, Search, Filter, Trash2, Edit3, Mail, UserPlus, ShieldCheck, Award, Upload } from 'lucide-react'
+import { Search, Filter, Trash2, Edit3, Mail, UserPlus, Award, Upload } from 'lucide-react'
 import CertificateModal from '../../components/CertificateModal'
 import { useToast } from '../../context/ToastContext'
 import { loadTeamMembers, saveTeamMembers, type TeamMember } from '../../data/team'
@@ -492,9 +492,10 @@ export default function AdminEquipe() {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-secondary text-white text-xs font-bold rounded-xl hover:bg-emerald-600 transition-colors"
+                  disabled={saving}
+                  className="px-4 py-2 bg-secondary text-white text-xs font-bold rounded-xl hover:bg-emerald-600 transition-colors disabled:opacity-50"
                 >
-                  {editingMember ? 'Enregistrer' : 'Ajouter'}
+                  {saving ? 'Enregistrement...' : editingMember ? 'Enregistrer' : 'Ajouter'}
                 </button>
               </div>
             </form>

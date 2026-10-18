@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { MapPin, Droplets, Heart, BookOpen, Sparkles, X, ArrowRight, CheckCircle2, Globe, Users } from 'lucide-react'
+import { MapPin, Droplets, Heart, BookOpen, Sparkles, X, ArrowRight, CheckCircle2, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import Button from '../ui/Button'
-import { useLanguage } from '../../context/LanguageContext'
 
 export interface ImpactLocation {
   id: string
@@ -96,7 +95,7 @@ export const impactLocations: ImpactLocation[] = [
     country: 'canada',
     type: 'health',
     title: 'Fleurs au Crochet & Lettres en Soins Palliatifs',
-    description: 'Confection manuelle par nos bénévoles étudiants de plus de 450 fleurs au crochet et cartes poétiques pour adoucir le quotidien des patients.',
+    description: 'Confection manuelle par nos jeunes bénévoles de plus de 450 fleurs au crochet et cartes poétiques pour adoucir le quotidien des patients.',
     beneficiaries: 450,
     statLabel: 'Fleurs & lettres : 450+',
     image: 'https://images.unsplash.com/photo-1513151233558-d860c5398176?w=800&q=80',
@@ -111,7 +110,7 @@ export const impactLocations: ImpactLocation[] = [
     region: 'Ontario / Québec',
     country: 'canada',
     type: 'education',
-    title: 'Ventes Solidaires & Mobilisation Étudiante',
+    title: 'Ventes Solidaires & Mobilisation de la Jeunesse',
     description: 'Ateliers de sensibilisation et vente de pâtisseries et créations artisanales dont 100% des bénéfices financent les puits au Tchad.',
     beneficiaries: 1500,
     statLabel: 'Fonds collectés : 6 500 $CAD',
@@ -124,7 +123,6 @@ export const impactLocations: ImpactLocation[] = [
 ]
 
 export default function ImpactMap() {
-  const { t } = useLanguage()
   const [selectedCountry, setSelectedCountry] = useState<'all' | 'tchad' | 'canada'>('all')
   const [selectedType, setSelectedType] = useState<'all' | 'water' | 'health' | 'education' | 'food'>('all')
   const [activePin, setActivePin] = useState<ImpactLocation | null>(null)
