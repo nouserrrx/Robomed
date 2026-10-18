@@ -348,7 +348,7 @@ export const ar: Record<string, string> = {
   "impactCanadaBranchBadge": "🇨🇦 فرع كندا — مونتريال وكيبك",
   "impactCanadaTitle": "الرعاية التلطيفية وأورام الأطفال",
   "impactCanadaText": "في كندا، نقدم دفقاً دافئاً من الدعم لمرضى الرعاية التلطيفية والأطفال المقيمين في أقسام أورام الأطفال. يوزع متطوعونا زهور الكروشيه المصنوعة يدوياً والحلوى ورسائل المواساة التي كتبها السفراء الطلاب.",
-  "impactCanadaStat1Label": "سفراء طلاب",
+  "impactCanadaStat1Label": "سفراء شباب",
   "impactCanadaStat2Label": "زهور ورسائل",
   "impactCanadaStat3Label": "مستشفيات تمت زيارتها",
   "filterAllDomains": "جميع المجالات",
@@ -364,7 +364,7 @@ export const ar: Record<string, string> = {
   "pillar1Title": "التقييم الميداني المباشر",
   "pillar1Desc": "تحديد الاحتياجات مباشرة مع شيوخ ولجان القرى بدون أي تعقيد إداري أو وسطاء.",
   "pillar2Title": "100% شباب وتطوع",
-  "pillar2Desc": "مبادرة يقودها طلاب وخريجون شباب في كندا وتشاد، مما يقلص النفقات الإدارية إلى الحد الأدنى.",
+  "pillar2Desc": "مبادرة يقودها بكل شغف شباب متطوعون وقادة واعدون في كندا وتشاد، مما يقلص النفقات الإدارية إلى الحد الأدنى.",
   "pillar3Title": "طاقة شمسية واستدامة",
   "pillar3Desc": "مضخات مياه شمسية متطورة وتدريب لجان محلية لإدارة وصيانة المشروعات لعقود قادمة.",
   "pillar4Title": "شفافية وتتبع كامل",
@@ -373,6 +373,7 @@ export const ar: Record<string, string> = {
   "mapSectionTitle": "خريطة انتشار مبادراتنا",
   "mapSectionSub": "استكشف في الوقت الفعلي المجتمعات المستفيدة من مشاريعنا في تشاد وكندا.",
   "actionCardHighlights": "أبرز المبادرات المنجزة:",
-  "donateForDomain": "دعم هذا المجال"
+  "donateForDomain": "دعم هذا المجال",
+  "loadMoreProjects": "عرض المزيد من المشاريع"
 }
 export default ar

@@ -348,7 +348,7 @@ export const fr: Record<string, string> = {
   "impactCanadaBranchBadge": "🇨🇦 Branche Canada — Montréal & Québec",
   "impactCanadaTitle": "Soins Palliatifs & Oncologie Pédiatrique",
   "impactCanadaText": "Au Canada, nous offrons un accompagnement chaleureux aux patients en soins palliatifs et aux enfants hospitalisés en oncologie pédiatrique. Nos bénévoles distribuent des fleurs faites en crochet, des friandises et des lettres de réconfort écrites par les élèves ambassadeurs.",
-  "impactCanadaStat1Label": "Élèves ambassadeurs",
+  "impactCanadaStat1Label": "Jeunes ambassadeurs",
   "impactCanadaStat2Label": "Fleurs & Lettres",
   "impactCanadaStat3Label": "Hôpitaux visités",
   "filterAllDomains": "Tous les domaines",
@@ -364,7 +364,7 @@ export const fr: Record<string, string> = {
   "pillar1Title": "Diagnostic de Terrain Direct",
   "pillar1Desc": "Identification directe avec les chefs de village et sages locaux afin de cibler les besoins prioritaires sans lourdeur administrative.",
   "pillar2Title": "100% Jeunesse & Bénévolat",
-  "pillar2Desc": "Fondée et animée par des étudiants et jeunes diplômés canadiens et tchadiens, éliminant les intermédiaires coûteux.",
+  "pillar2Desc": "Fondée et animée avec ferveur par la jeunesse engagée canadienne et tchadienne, éliminant les intermédiaires coûteux.",
   "pillar3Title": "Énergie Solaire & Pérennité",
   "pillar3Desc": "Pompes d'eau solaires durables et formation systématique de comités villageois assurant la maintenance pérenne.",
   "pillar4Title": "Traçabilité & Transparence Totale",
@@ -373,6 +373,7 @@ export const fr: Record<string, string> = {
   "mapSectionTitle": "Carte de nos Déploiements",
   "mapSectionSub": "Découvrez en temps réel les localités transformées par nos actions conjointes au Tchad et au Canada.",
   "actionCardHighlights": "Actions concrètes menées :",
-  "donateForDomain": "Soutenir ce domaine"
+  "donateForDomain": "Soutenir ce domaine",
+  "loadMoreProjects": "Afficher plus de projets"
 }
 export default fr

@@ -75,7 +75,7 @@ export default function Actions() {
       icon: Users,
       color: '#0284C7',
       title: t('pillar2Title') || '100% Jeunesse & Bénévolat',
-      desc: t('pillar2Desc') || 'Fondée et animée par des étudiants et jeunes diplômés canadiens et tchadiens, éliminant les frais administratifs superflus.',
+      desc: t('pillar2Desc') || 'Fondée et portée avec ferveur par la jeunesse engagée canadienne, tchadienne et internationale, éliminant les frais administratifs superflus.',
     },
     {
       step: '03',

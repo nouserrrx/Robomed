@@ -348,7 +348,7 @@ export const en: Record<string, string> = {
   "impactCanadaBranchBadge": "🇨🇦 Canada Branch — Montreal & Quebec",
   "impactCanadaTitle": "Palliative Care & Pediatric Oncology",
   "impactCanadaText": "In Canada, we offer warm support to palliative care patients and children hospitalized in pediatric oncology. Our volunteers distribute handmade crochet flowers, treats, and comfort letters written by student ambassadors.",
-  "impactCanadaStat1Label": "Student ambassadors",
+  "impactCanadaStat1Label": "Youth ambassadors",
   "impactCanadaStat2Label": "Flowers & Letters",
   "impactCanadaStat3Label": "Hospitals visited",
   "filterAllDomains": "All Domains",
@@ -364,7 +364,7 @@ export const en: Record<string, string> = {
   "pillar1Title": "Direct Field Assessment",
   "pillar1Desc": "Direct collaboration with local village chiefs and community elders to identify priority needs without bureaucracy.",
   "pillar2Title": "100% Youth & Volunteer-Driven",
-  "pillar2Desc": "Founded and run by Canadian and Chadian students and young graduates, cutting overhead to the bare minimum.",
+  "pillar2Desc": "Founded and driven with passion by dedicated youth and young leaders in Canada and Chad, cutting overhead to the bare minimum.",
   "pillar3Title": "Solar Energy & Sustainability",
   "pillar3Desc": "Durable solar water pumps and systematic training of village management committees for decades-long autonomy.",
   "pillar4Title": "Full Traceability & Transparency",
@@ -373,6 +373,7 @@ export const en: Record<string, string> = {
   "mapSectionTitle": "Field Deployment Map",
   "mapSectionSub": "Explore in real time the communities transformed by our joint humanitarian actions in Chad and Canada.",
   "actionCardHighlights": "Concrete initiatives conducted:",
-  "donateForDomain": "Support this cause"
+  "donateForDomain": "Support this cause",
+  "loadMoreProjects": "Load more projects"
 }
 export default en

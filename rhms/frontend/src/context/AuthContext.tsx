@@ -2,9 +2,11 @@ import { createContext, useContext, useState, useEffect, type ReactNode } from '
 import { authAPI } from '../services/api'
 
 interface User {
+  id?: number
   name: string
   email: string
   role: string
+  is_superuser?: boolean
 }
 
 interface AuthContextType {

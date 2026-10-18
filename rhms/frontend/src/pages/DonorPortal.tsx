@@ -28,15 +28,31 @@ export default function DonorPortal() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    // Fetch real donations or fallback to representative records
-    api.get('/donations/')
+    if (!user) {
+      setDonations([])
+      setLoading(false)
+      return
+    }
+
+    // Fetch personal donations for the logged in user
+    api.get('/donations/?my=true')
       .then((res) => {
         const data = Array.isArray(res.data) ? res.data : (res.data?.results || [])
-        if (data.length > 0) {
-          const mapped = data.map((d: any, idx: number) => ({
+        // Filter strictly by current user's email or user id
+        const userDons = data.filter((d: any) => {
+          if (d.donateur && d.donateur === user.id) return true
+          if (user.email && (
+            (d.donateur_email && d.donateur_email.toLowerCase() === user.email.toLowerCase()) ||
+            (d.message && d.message.toLowerCase().includes(user.email.toLowerCase()))
+          )) return true
+          return false
+        })
+
+        if (userDons.length > 0) {
+          const mapped = userDons.map((d: any, idx: number) => ({
             id: d.id || idx + 1,
-            reference: d.reference || `RBM-2025-${1000 + idx}`,
-            montant: parseFloat(d.montant) || 50,
+            reference: d.reference || `RBM-${d.id || idx + 1}`,
+            montant: parseFloat(d.montant) || 0,
             currency: d.montant > 500 ? 'FCFA' : '€',
             project: d.campagne_titre || d.message?.split('—')[1]?.trim() || "Puits d'eau potable Tchad",
             date_don: d.date_don || new Date().toISOString(),
@@ -52,7 +68,7 @@ export default function DonorPortal() {
         setDonations([])
       })
       .finally(() => setLoading(false))
-  }, [])
+  }, [user])
 
   const totalDonatedEUR = donations
     .filter((d) => d.currency === '€' || !d.currency)
@@ -78,13 +94,14 @@ export default function DonorPortal() {
   }
 
   const handleDownloadAnnualCertificate = () => {
+    if (totalDonatedEUR <= 0) return
     generateTaxReceiptPDF({
       reference: `RBM-ANNUEL-2025-${Date.now().toString().slice(-4)}`,
       donorName: user?.name || 'Donateur Solidaire RoBomed',
       donorEmail: user?.email || 'donateur@robomed.org',
-      amount: totalDonatedEUR || 150,
+      amount: totalDonatedEUR,
       currency: '€',
-      project: 'Attestation Fiscale Fiscale Annuelle Consolidée (2025)',
+      project: 'Attestation Fiscale Annuelle Consolidée (2025)',
       date: new Date().toISOString(),
     })
   }
@@ -111,17 +128,19 @@ export default function DonorPortal() {
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              <Button
-                variant="secondary"
-                size="md"
-                onClick={handleDownloadAnnualCertificate}
-                className="gap-2 shadow-lg shadow-emerald-500/20"
-              >
-                <Download className="w-4 h-4" /> Reçu Annuel Consolidé (PDF)
-              </Button>
+              {donations.length > 0 && (
+                <Button
+                  variant="secondary"
+                  size="md"
+                  onClick={handleDownloadAnnualCertificate}
+                  className="gap-2 shadow-lg shadow-emerald-500/20"
+                >
+                  <Download className="w-4 h-4" /> Reçu Annuel Consolidé (PDF)
+                </Button>
+              )}
               <Link to="/faire-un-don">
-                <Button variant="outline" size="md" className="text-white border-white/30 hover:bg-white/10 gap-2">
-                  <Heart className="w-4 h-4 text-emerald-400" /> Nouveau Don
+                <Button variant="secondary" size="md" className="gap-2 shadow-lg shadow-emerald-500/20">
+                  <Heart className="w-4 h-4 text-white fill-white" /> Faire un Don
                 </Button>
               </Link>
             </div>
@@ -139,7 +158,7 @@ export default function DonorPortal() {
               </div>
             </div>
             <div className="text-3xl font-black text-gray-900 dark:text-white">
-              {totalDonatedEUR > 0 ? `${totalDonatedEUR.toLocaleString('fr-FR')} €` : '150 €'}
+              {totalDonatedEUR > 0 ? `${totalDonatedEUR.toLocaleString('fr-FR')} €` : '0 €'}
             </div>
             <div className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
               <CheckCircle2 className="w-3.5 h-3.5" /> 100% alloué aux projets terrain

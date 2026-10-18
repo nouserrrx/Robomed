@@ -22,6 +22,11 @@ export default function Projects() {
   const [searchQuery, setSearchQuery] = useState('')
   const [projectList, setProjectList] = useState(projects)
   const [_loading, setLoading] = useState(false)
+  const [visibleCount, setVisibleCount] = useState(6)
+
+  useEffect(() => {
+    setVisibleCount(6)
+  }, [activeFilter, searchQuery])
 
   const filters = [
     { value: 'all', label: t('allProjectsFilter'), icon: null },
@@ -193,7 +198,7 @@ export default function Projects() {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-                {filtered.map((project, index) => {
+                {filtered.slice(0, visibleCount).map((project, index) => {
                   const langKey = (language === 'en' ? 'en' : language === 'ar' ? 'ar' : 'fr') as 'fr' | 'en' | 'ar'
                   const s = statusColors[project.statut] || statusColors['en-cours']
                   const titre = typeof project.titre === 'object' ? (project.titre[langKey] || project.titre.fr) : project.titre
@@ -263,6 +268,21 @@ export default function Projects() {
                   )
                 })}
               </div>
+
+              {filtered.length > visibleCount && (
+                <div className="text-center mt-10">
+                  <button
+                    onClick={() => setVisibleCount((prev) => prev + 6)}
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-gray-700 font-extrabold text-xs shadow-sm hover:shadow-md hover:bg-gray-50 dark:hover:bg-gray-750 transition-all cursor-pointer group"
+                  >
+                    <span>{t('loadMoreProjects') || 'Afficher plus de projets'}</span>
+                    <ChevronDown className="w-4 h-4 text-secondary group-hover:translate-y-0.5 transition-transform" />
+                  </button>
+                  <p className="text-[11px] text-gray-400 mt-2">
+                    Affichage de {Math.min(visibleCount, filtered.length)} sur {filtered.length} projets
+                  </p>
+                </div>
+              )}
 
               {filtered.length === 0 && (
                 <p className="text-center text-gray-500 mt-8 text-sm">{t('noProjectFound')}</p>

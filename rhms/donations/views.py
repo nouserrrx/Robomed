@@ -30,10 +30,12 @@ class DonViewSet(ModelViewSet):
         user = self.request.user
         if not user or not user.is_authenticated:
             return Don.objects.none()
-        if user.role in ['administrateur', 'coordinateur'] or user.is_superuser or user.is_staff:
+        my_only = self.request.query_params.get('my') == 'true' or self.request.query_params.get('personal') == 'true'
+        if not my_only and (user.role in ['administrateur', 'coordinateur'] or user.is_superuser or user.is_staff):
             return Don.objects.all().order_by('-date_don')
         # Un donateur ne voit que ses propres dons
-        return Don.objects.filter(donateur=user).order_by('-date_don')
+        from django.db.models import Q
+        return Don.objects.filter(Q(donateur=user) | Q(message__icontains=user.email)).order_by('-date_don')
 
     def perform_create(self, serializer):
         user = self.request.user if (self.request.user and self.request.user.is_authenticated) else None

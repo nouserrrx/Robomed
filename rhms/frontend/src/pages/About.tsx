@@ -13,7 +13,8 @@ import {
   GraduationCap, 
   UserCheck, 
   Sparkles,
-  Cpu
+  Cpu,
+  Calendar
 } from 'lucide-react'
 import Counter from '../components/shared/Counter'
 import Button from '../components/ui/Button'
@@ -82,7 +83,7 @@ const pageTranslations = {
         bg: '#DBEAFE'
       },
       {
-        year: 'Début 2026',
+        year: 'Janvier – Mars 2026',
         title: 'Forage Solaire & Eau Potable',
         description: "Financement réussi et mise en service d'un forage d'eau potable avec pompe solaire pour les familles vulnérables à Mandélia.",
         color: '#0B4F9C',
@@ -191,7 +192,7 @@ const pageTranslations = {
         bg: '#DBEAFE'
       },
       {
-        year: 'Early 2026',
+        year: 'January – March 2026',
         title: 'Solar Well & Clean Water',
         description: 'Successful funding and launch of a solar pump drinking water well for families in Mandélia.',
         color: '#0B4F9C',
@@ -299,7 +300,7 @@ const pageTranslations = {
         bg: '#DBEAFE'
       },
       {
-        year: 'بداية ٢٠٢٦',
+        year: 'يناير – مارس ٢٠٢٦',
         title: 'حفر بئر شمسية للمياه الصالحة للشرب',
         description: 'تمويل وافتتاح بئر مياه شرب تعمل بالطاقة الشمسية لخدمة العائلات في مانديليا.',
         color: '#0B4F9C',
@@ -719,8 +720,9 @@ export default function About() {
                           }`}
                           style={{ backgroundColor: item.color }}
                         />
-                        <span className="text-xs font-bold px-2.5 py-1 rounded-full inline-block mb-3" style={{ backgroundColor: item.bg, color: item.color }}>
-                          {item.year}
+                        <span className="text-xs font-bold px-3 py-1 rounded-full inline-flex items-center gap-1.5 mb-3 border border-current/10 shadow-xs" style={{ backgroundColor: item.bg, color: item.color }}>
+                          <Calendar className="w-3.5 h-3.5 shrink-0" />
+                          <span>{item.year}</span>
                         </span>
                         <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2 font-serif" style={{ color: item.color }}>
                           {item.title}

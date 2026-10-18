@@ -67,6 +67,19 @@ export default function Don() {
   }
 
   // Handlers pour bloquer les lettres et formater strictement les champs bancaires
+  const handleNumericKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if ([
+      'Backspace', 'Delete', 'Tab', 'Escape', 'Enter',
+      'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown',
+      'Home', 'End'
+    ].includes(e.key) || (e.ctrlKey || e.metaKey)) {
+      return
+    }
+    if (!/^\d$/.test(e.key)) {
+      e.preventDefault()
+    }
+  }
+
   const handleCardNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const digitsOnly = e.target.value.replace(/\D/g, '').slice(0, 16)
     const formatted = digitsOnly.match(/.{1,4}/g)?.join(' ') || digitsOnly
@@ -534,30 +547,46 @@ export default function Don() {
                     </div>
                     <input
                       type="text"
+                      inputMode="numeric"
+                      pattern="[0-9 ]*"
                       placeholder="4532 •••• •••• 8921"
                       maxLength={19}
                       value={simulatedCardNumber}
+                      onKeyDown={handleNumericKeyDown}
                       onChange={handleCardNumberChange}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 font-mono text-sm"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 font-mono text-sm tracking-wider"
                     />
                     <div className="grid grid-cols-2 gap-3">
                       <input
                         type="text"
+                        inputMode="numeric"
                         placeholder="MM/AA"
                         maxLength={5}
                         value={cardExpiry}
+                        onKeyDown={(e) => {
+                          if ([
+                            'Backspace', 'Delete', 'Tab', 'Escape', 'Enter',
+                            'ArrowLeft', 'ArrowRight'
+                          ].includes(e.key) || (e.ctrlKey || e.metaKey)) return
+                          if (!/[\d/]/.test(e.key)) e.preventDefault()
+                        }}
                         onChange={handleExpiryChange}
                         className="px-3.5 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-xs font-mono"
                       />
                       <input
                         type="password"
+                        inputMode="numeric"
                         placeholder="CVC (3 ou 4 chiffres)"
                         maxLength={4}
                         value={cardCvc}
+                        onKeyDown={handleNumericKeyDown}
                         onChange={handleCvcChange}
                         className="px-3.5 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-xs font-mono"
                       />
                     </div>
+                    <p className="text-[11px] text-gray-400 italic">
+                      Conformité bancaire : seuls les chiffres et séparateurs sont acceptés.
+                    </p>
                   </div>
                 )}
 
@@ -633,21 +662,37 @@ export default function Don() {
                         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
                           {t('email')}
                         </label>
-                        {isEmailValid && (
+                        {isEmailValid ? (
                           <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 rounded-full flex items-center gap-1 border border-emerald-200 dark:border-emerald-800">
                             ✓ E-mail valide
                           </span>
-                        )}
+                        ) : currentEmail ? (
+                          <span className="text-[11px] font-semibold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/50 px-2 py-0.5 rounded-full flex items-center gap-1 border border-amber-200 dark:border-amber-800">
+                            ⚠ Syntaxe incomplète
+                          </span>
+                        ) : null}
                       </div>
                       <input
                         type="email"
                         placeholder={t('emailPlaceholder')}
-                        className={`w-full px-4 py-2.5 rounded-lg border transition-colors duration-200 outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary ${
-                          errors.email ? 'border-red-500 focus:ring-red-500/50' : 'border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100'
+                        className={`w-full px-4 py-2.5 rounded-lg border transition-colors duration-200 outline-none focus:ring-2 ${
+                          errors.email
+                            ? 'border-red-500 focus:ring-red-500/50 bg-red-50/20'
+                            : isEmailValid
+                            ? 'border-emerald-500 dark:border-emerald-600 focus:ring-emerald-500/50 bg-emerald-50/10'
+                            : currentEmail
+                            ? 'border-amber-400 dark:border-amber-500 focus:ring-amber-500/50'
+                            : 'border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100'
                         }`}
                         {...register('email')}
                       />
-                      {errors.email && <p className="mt-1 text-sm text-red-500">{errors.email.message}</p>}
+                      {errors.email ? (
+                        <p className="mt-1 text-sm text-red-500">{errors.email.message}</p>
+                      ) : currentEmail && !isEmailValid ? (
+                        <p className="mt-1 text-xs text-amber-600 dark:text-amber-400 font-medium">
+                          Syntaxe attendue : ex. contact@domaine.com (reçu fiscal envoyé ici)
+                        </p>
+                      ) : null}
                     </div>
                     <Input label={t('phone')} type="tel" placeholder={t('phonePlaceholder')} error={errors.telephone?.message} {...register('telephone')} />
                   </div>
@@ -655,7 +700,7 @@ export default function Don() {
                   {/* Submit Button */}
                   <button
                     type="submit"
-                    disabled={isSubmitting}
+                    disabled={isSubmitting || (!!currentEmail && !isEmailValid)}
                     className="w-full py-4 px-6 rounded-2xl bg-secondary hover:bg-secondary-dark text-white font-extrabold text-base shadow-xl shadow-secondary/25 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                   >
                     {isSubmitting ? (
