@@ -50,3 +50,57 @@ class AccountsAuthTests(TestCase):
         new_u = CustomUser.objects.get(username='new_candidate')
         self.assertFalse(new_u.is_approved)
         self.assertNotEqual(new_u.role, 'administrateur')
+
+    def test_password_reset_request_valid_email(self):
+        from django.core import mail
+        res = self.client.post('/api/accounts/password-reset/', {
+            'email': 'admin@robomed.org'
+        })
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertIn('message', res.data)
+        # Check that email was sent to django test outbox
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn('admin@robomed.org', mail.outbox[0].to)
+        self.assertIn('jeton', mail.outbox[0].body)
+
+    def test_password_reset_request_nonexistent_email_safe(self):
+        from django.core import mail
+        res = self.client.post('/api/accounts/password-reset/', {
+            'email': 'unknown_person@fake.com'
+        })
+        # Must return 200 to prevent email enumeration attacks
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_password_reset_confirm_flow(self):
+        from accounts.views import reset_signer
+        # Generate valid token using the view's signer
+        token = reset_signer.sign(f"{self.admin_user.pk}:{self.admin_user.password[-12:]}")
+
+        # Confirm with new password
+        res = self.client.post('/api/accounts/password-reset/confirm/', {
+            'token': token,
+            'new_password': 'BrandNewPassword999!'
+        })
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+
+        # Verify login works with new password
+        login_res = self.client.post('/api/accounts/login/', {
+            'email': 'admin@robomed.org',
+            'password': 'BrandNewPassword999!'
+        })
+        self.assertEqual(login_res.status_code, status.HTTP_200_OK)
+
+        # Verify token is single-use and fails when re-attempted
+        reuse_res = self.client.post('/api/accounts/password-reset/confirm/', {
+            'token': token,
+            'new_password': 'AnotherPassword123!'
+        })
+        self.assertEqual(reuse_res.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_password_reset_confirm_tampered_token(self):
+        res = self.client.post('/api/accounts/password-reset/confirm/', {
+            'token': 'invalid.tampered.token',
+            'new_password': 'SomePassword123!'
+        })
+        self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)

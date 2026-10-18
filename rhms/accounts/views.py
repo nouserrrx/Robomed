@@ -252,3 +252,68 @@ class TeamMemberViewSet(ModelViewSet):
         if not is_admin:
             return qs.filter(actif=True)
         return qs
+
+
+from django.core.signing import TimestampSigner, BadSignature, SignatureExpired
+reset_signer = TimestampSigner(salt='password-reset-salt')
+
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+def api_password_reset_request(request):
+    """Demande de réinitialisation de mot de passe par email."""
+    email = (request.data.get('email') or '').strip().lower()
+    if not email:
+        return Response({'error': 'Email requis.'}, status=status.HTTP_400_BAD_REQUEST)
+
+    user = CustomUser.objects.filter(email__iexact=email).first()
+    if user and user.is_active:
+        token = reset_signer.sign(f"{user.id}:{user.password[-12:]}")
+        from backend.emails import send_password_reset_email
+        send_password_reset_email(user, token)
+        IncidentLog.objects.create(
+            level='INFO',
+            source='AUTH',
+            message=f"Demande de réinitialisation de mot de passe pour {user.email}",
+            user=user
+        )
+
+    return Response({
+        'message': "Si cette adresse est associée à un compte, un email de réinitialisation vous a été envoyé."
+    })
+
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+def api_password_reset_confirm(request):
+    """Confirmation et application du nouveau mot de passe sécurisé."""
+    token = (request.data.get('token') or '').strip()
+    new_password = (request.data.get('new_password') or '').strip()
+
+    if not token or not new_password:
+        return Response({'error': 'Jeton et nouveau mot de passe requis.'}, status=status.HTTP_400_BAD_REQUEST)
+
+    if len(new_password) < 8:
+        return Response({'error': 'Le mot de passe doit comporter au moins 8 caractères.'}, status=status.HTTP_400_BAD_REQUEST)
+
+    try:
+        raw_val = reset_signer.unsign(token, max_age=3600)  # Valide 1 heure
+        user_id, pwd_sig = raw_val.split(':', 1)
+        user = CustomUser.objects.get(id=int(user_id))
+
+        if user.password[-12:] != pwd_sig:
+            return Response({'error': 'Ce jeton a déjà été utilisé ou est obsolète.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        user.set_password(new_password)
+        user.save()
+
+        IncidentLog.objects.create(
+            level='INFO',
+            source='AUTH',
+            message=f"Mot de passe réinitialisé avec succès pour {user.email}",
+            user=user
+        )
+        return Response({'message': 'Mot de passe réinitialisé avec succès. Vous pouvez maintenant vous connecter.'})
+    except (BadSignature, SignatureExpired, ValueError, CustomUser.DoesNotExist):
+        return Response({'error': 'Jeton de réinitialisation invalide ou expiré.'}, status=status.HTTP_400_BAD_REQUEST)
+

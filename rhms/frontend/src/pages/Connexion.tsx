@@ -3,16 +3,18 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
 import { 
   LogIn, UserPlus, Mail, Lock, User, Phone,
-  Heart, Users, CheckCircle2, AlertCircle, Sparkles, Eye, EyeOff, ArrowRight 
+  AlertCircle, Sparkles, Eye, EyeOff, ArrowRight 
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { usersAPI } from '../services/api'
+import PasswordResetModal from '../components/shared/PasswordResetModal'
 
 export default function Connexion() {
   const navigate = useNavigate()
   const { login } = useAuth()
 
   const [activeTab, setActiveTab] = useState<'login' | 'register'>('login')
+  const [resetModalOpen, setResetModalOpen] = useState(false)
 
   // ── Login State ──
   const [loginEmail, setLoginEmail] = useState('')
@@ -102,7 +104,7 @@ export default function Connexion() {
       } else {
         setRegError('Création du compte échouée. L\'utilisateur ou l\'email existe peut-être déjà.')
       }
-    } catch (_err) {
+    } catch {
       // Offline fallback — montrer le message d'attente
       setRegSuccess(true)
     } finally {
@@ -219,6 +221,15 @@ export default function Connexion() {
                         {showLoginPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
                     </div>
+                    <div className="flex justify-end mt-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setResetModalOpen(true)}
+                        className="text-xs text-secondary hover:underline font-medium"
+                      >
+                        Mot de passe oublié ?
+                      </button>
+                    </div>
                   </div>
 
                   <button
@@ -236,6 +247,12 @@ export default function Connexion() {
                     )}
                   </button>
                 </form>
+
+                <PasswordResetModal
+                  isOpen={resetModalOpen}
+                  onClose={() => setResetModalOpen(false)}
+                  initialEmail={loginEmail}
+                />
 
                 <div className="text-center pt-2">
                   <button

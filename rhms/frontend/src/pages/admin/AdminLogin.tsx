@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { Eye, EyeOff, Lock, Mail, AlertCircle, Shield } from 'lucide-react'
 import LogoSVG from '../../components/shared/LogoSVG'
+import PasswordResetModal from '../../components/shared/PasswordResetModal'
 
 export default function AdminLogin() {
   const { login } = useAuth()
@@ -12,6 +13,7 @@ export default function AdminLogin() {
   const [showPass, setShowPass] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [resetModalOpen, setResetModalOpen] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -99,6 +101,15 @@ export default function AdminLogin() {
                   {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
+              <div className="flex justify-end mt-1.5">
+                <button
+                  type="button"
+                  onClick={() => setResetModalOpen(true)}
+                  className="text-xs text-white/50 hover:text-emerald-400 transition-colors"
+                >
+                  Mot de passe oublié ?
+                </button>
+              </div>
             </div>
 
             <button
@@ -119,6 +130,12 @@ export default function AdminLogin() {
               )}
             </button>
           </form>
+
+          <PasswordResetModal
+            isOpen={resetModalOpen}
+            onClose={() => setResetModalOpen(false)}
+            initialEmail={email}
+          />
 
           <div className="mt-6 pt-5 border-t border-white/10 text-center">
             <a href="/" className="text-white/40 hover:text-white/70 text-xs transition-colors">

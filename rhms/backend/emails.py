@@ -113,9 +113,9 @@ def send_donation_receipt_email(don, recipient_email: str | None = None, recipie
         return False
 
 
-def send_volunteer_approval_email(benevole) -> bool:
+def send_volunteer_approval_email(benevole, activation_token: str | None = None) -> bool:
     """
-    Envoie une notification d'approbation et d'accueil officiel au bénévole.
+    Envoie une notification d'approbation et d'accueil officiel au bénévole avec jeton d'activation.
     """
     user = benevole.utilisateur
     if not user or not user.email:
@@ -123,6 +123,16 @@ def send_volunteer_approval_email(benevole) -> bool:
 
     name = f"{user.first_name} {user.last_name}".strip() or user.username
     subject = "Félicitations ! Votre candidature bénévole chez RoBomed est approuvée 🎉"
+
+    activation_html = ""
+    if activation_token:
+        activation_html = f"""
+        <div style="background-color: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 8px; padding: 15px; margin: 20px 0;">
+          <h4 style="margin: 0 0 8px 0; color: #065f46;">Activation de votre compte</h4>
+          <p style="margin: 0 0 10px 0; font-size: 14px; color: #047857;">Pour définir votre mot de passe et vous connecter, utilisez le jeton de sécurité suivant :</p>
+          <div style="background:#ffffff; font-family:monospace; padding:10px; border-radius:6px; font-weight:bold; color:#1e293b; border:1px solid #d1fae5; word-break:break-all;">{activation_token}</div>
+        </div>
+        """
 
     html_content = f"""
     <!DOCTYPE html>
@@ -133,7 +143,6 @@ def send_volunteer_approval_email(benevole) -> bool:
         .card {{ max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 12px; overflow: hidden; border: 1px solid #e2e8f0; }}
         .header {{ background: #0B2447; color: #ffffff; padding: 25px; text-align: center; }}
         .content {{ padding: 30px; font-size: 15px; line-height: 1.6; }}
-        .button {{ display: inline-block; background-color: #16A34A; color: #ffffff; text-decoration: none; font-weight: 600; padding: 12px 24px; border-radius: 8px; margin: 15px 0; }}
       </style>
     </head>
     <body>
@@ -146,6 +155,8 @@ def send_volunteer_approval_email(benevole) -> bool:
           <p>Nous avons le grand plaisir de vous informer que votre candidature au titre de <strong>Bénévole RoBomed</strong> a été officiellement <strong>validée et approuvée</strong> par notre équipe de coordination.</p>
           
           <p>Vos compétences ({benevole.competences or 'Solidarité / Terrain'}) sont un atout formidable pour nos missions humanitaires.</p>
+
+          {activation_html}
 
           <p>Vous pouvez dès à présent accéder à votre espace bénévole pour consulter les missions disponibles et participer aux actions solidaires.</p>
 
@@ -215,3 +226,58 @@ def send_contact_acknowledgement_email(contact) -> bool:
     except Exception as e:
         logger.warning("Échec d'envoi d'accusé de réception à %s : %s", contact.email, e)
         return False
+
+
+def send_password_reset_email(user, reset_token: str) -> bool:
+    """
+    Envoie un email sécurisé avec le lien ou jeton de réinitialisation de mot de passe.
+    """
+    if not user.email:
+        return False
+
+    name = f"{user.first_name} {user.last_name}".strip() or user.username
+    subject = "RoBomed — Réinitialisation de votre mot de passe"
+
+    html_content = f"""
+    <!DOCTYPE html>
+    <html>
+    <head><meta charset="utf-8">
+      <style>
+        body {{ font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f8fafc; color: #1e293b; padding: 20px; }}
+        .card {{ max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 12px; overflow: hidden; border: 1px solid #e2e8f0; }}
+        .header {{ background: #0B2447; color: #ffffff; padding: 25px; text-align: center; }}
+        .content {{ padding: 30px; font-size: 15px; line-height: 1.6; }}
+        .token-box {{ background: #f1f5f9; padding: 15px; border-radius: 8px; font-family: monospace; font-size: 14px; word-break: break-all; margin: 20px 0; border: 1px dashed #cbd5e1; text-align: center; font-weight: bold; }}
+      </style>
+    </head>
+    <body>
+      <div class="card">
+        <div class="header">
+          <h2 style="margin:0;">RoBomed RHMS — Sécurité du Compte</h2>
+        </div>
+        <div class="content">
+          <p>Bonjour <strong>{name}</strong>,</p>
+          <p>Une demande de réinitialisation de mot de passe a été effectuée pour votre compte RoBomed.</p>
+          <p>Voici votre jeton de réinitialisation sécurisé (valable 1 heure) :</p>
+          
+          <div class="token-box">{reset_token}</div>
+          
+          <p>Si vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer ce message en toute sécurité.</p>
+          <br>
+          <p>Cordialement,<br><strong>L'équipe Sécurité RoBomed</strong></p>
+        </div>
+      </div>
+    </body>
+    </html>
+    """
+
+    from_email = getattr(settings, 'DEFAULT_FROM_EMAIL', 'RoBomed <robomedx@gmail.com>')
+    try:
+        msg = EmailMultiAlternatives(subject, strip_tags(html_content), from_email, [user.email])
+        msg.attach_alternative(html_content, "text/html")
+        msg.send(fail_silently=False)
+        return True
+    except Exception as e:
+        logger.warning("Échec d'envoi d'email de réinitialisation à %s : %s", user.email, e)
+        return False
+
