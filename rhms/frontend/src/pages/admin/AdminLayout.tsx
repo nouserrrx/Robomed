@@ -100,7 +100,9 @@ export default function AdminLayout() {
           <>
             <div className="flex items-center gap-2">
               <LogoSVG className="h-7 w-auto text-white" />
-              <span className="text-[9px] bg-secondary/20 text-secondary border border-secondary/30 px-1.5 py-0.5 rounded-full font-bold">ADMIN</span>
+              <span className="text-[9px] bg-secondary/20 text-secondary border border-secondary/30 px-1.5 py-0.5 rounded-full font-bold">
+                {user?.role === 'superadmin' ? 'SUPERADMIN' : 'ADMIN'}
+              </span>
             </div>
             {/* Desktop collapse button — hidden on mobile */}
             <button
@@ -174,7 +176,9 @@ export default function AdminLayout() {
             </div>
             <div className="overflow-hidden">
               <p className="text-white text-xs font-semibold truncate">{user.name}</p>
-              <p className="text-white/35 text-[10px] truncate capitalize">{user.role}</p>
+              <p className="text-white/35 text-[10px] truncate capitalize">
+                {user.role === 'superadmin' ? 'Super Administrateur' : user.role}
+              </p>
             </div>
           </div>
         )}
@@ -348,8 +352,10 @@ export default function AdminLayout() {
                         })()}
                       </div>
                       <div className="overflow-hidden">
-                        <p className="text-sm font-bold truncate">{user?.name || 'Administrateur'}</p>
-                        <p className="text-[11px] text-white/60 capitalize">{user?.role || 'admin'}</p>
+                        <p className="text-sm font-bold truncate">{user?.name || 'Superadmin'}</p>
+                        <p className="text-[11px] text-white/60 capitalize">
+                          {user?.role === 'superadmin' ? 'Super Administrateur' : (user?.role || 'Superadmin')}
+                        </p>
                       </div>
                     </div>
                   </div>

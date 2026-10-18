@@ -23,7 +23,7 @@ export default function RequireAuth() {
   }
 
   // Vérification stricte des rôles administratifs (RBAC Frontend)
-  const isAuthorizedRole = user?.role === 'administrateur' || user?.role === 'coordinateur'
+  const isAuthorizedRole = user?.role === 'administrateur' || user?.role === 'superadmin' || user?.role === 'coordinateur'
 
   if (!isAuthorizedRole) {
     return (

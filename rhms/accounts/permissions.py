@@ -3,25 +3,25 @@ from rest_framework.permissions import BasePermission, SAFE_METHODS
 
 class IsAdmin(BasePermission):
     """
-    Autorise uniquement les utilisateurs ayant le rôle 'administrateur' ou is_superuser.
+    Autorise uniquement les utilisateurs ayant le rôle 'administrateur', 'superadmin' ou is_superuser.
     """
     def has_permission(self, request, view):
         return bool(
             request.user and
             request.user.is_authenticated and
-            (request.user.role == 'administrateur' or request.user.is_superuser or request.user.is_staff)
+            (request.user.role in ['administrateur', 'superadmin'] or request.user.is_superuser or request.user.is_staff)
         )
 
 
 class IsAdminOrCoordinator(BasePermission):
     """
-    Autorise les administrateurs et les coordinateurs de missions.
+    Autorise les administrateurs, superadmins et coordinateurs de missions.
     """
     def has_permission(self, request, view):
         return bool(
             request.user and
             request.user.is_authenticated and
-            (request.user.role in ['administrateur', 'coordinateur'] or request.user.is_superuser or request.user.is_staff)
+            (request.user.role in ['administrateur', 'superadmin', 'coordinateur'] or request.user.is_superuser or request.user.is_staff)
         )
 
 
@@ -36,7 +36,7 @@ class IsAdminOrReadOnly(BasePermission):
         return bool(
             request.user and
             request.user.is_authenticated and
-            (request.user.role in ['administrateur', 'coordinateur'] or request.user.is_superuser or request.user.is_staff)
+            (request.user.role in ['administrateur', 'superadmin', 'coordinateur'] or request.user.is_superuser or request.user.is_staff)
         )
 
 
@@ -49,7 +49,7 @@ class IsSelfOrAdmin(BasePermission):
         return bool(request.user and request.user.is_authenticated)
 
     def has_object_permission(self, request, view, obj):
-        if request.user.role == 'administrateur' or request.user.is_superuser or request.user.is_staff:
+        if request.user.role in ['administrateur', 'superadmin'] or request.user.is_superuser or request.user.is_staff:
             return True
         target_user = getattr(obj, 'user', obj)
         return target_user == request.user

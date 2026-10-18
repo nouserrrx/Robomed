@@ -39,7 +39,7 @@ class CustomUserViewSet(ModelViewSet):
         is_request_admin = bool(
             request.user and
             request.user.is_authenticated and
-            (request.user.role == 'administrateur' or request.user.is_superuser)
+            (request.user.role in ['administrateur', 'superadmin'] or request.user.is_superuser)
         )
 
         if not is_request_admin:
@@ -83,7 +83,7 @@ class CustomUserViewSet(ModelViewSet):
         is_request_admin = bool(
             request.user and
             request.user.is_authenticated and
-            (request.user.role == 'administrateur' or request.user.is_superuser)
+            (request.user.role in ['administrateur', 'superadmin'] or request.user.is_superuser)
         )
 
         # Seul un admin peut modifier le rôle, l'approbation ou les droits système
@@ -117,7 +117,7 @@ class ProfileViewSet(ModelViewSet):
         user = self.request.user
         if not user or not user.is_authenticated:
             return Profile.objects.none()
-        if user.role == 'administrateur' or user.is_superuser or user.is_staff:
+        if user.role in ['administrateur', 'superadmin'] or user.is_superuser or user.is_staff:
             return Profile.objects.all()
         return Profile.objects.filter(user=user)
 
@@ -198,7 +198,7 @@ def api_me(request):
         data = request.data.copy() if hasattr(request.data, 'copy') else dict(request.data)
         password = data.pop('password', None)
         # Protection : un utilisateur ne peut pas s'auto-promouvoir via son profil
-        if not (request.user.role == 'administrateur' or request.user.is_superuser):
+        if not (request.user.role in ['administrateur', 'superadmin'] or request.user.is_superuser):
             data.pop('role', None)
             data.pop('is_approved', None)
             data.pop('is_staff', None)
@@ -247,7 +247,7 @@ class TeamMemberViewSet(ModelViewSet):
         is_admin = bool(
             self.request.user and
             self.request.user.is_authenticated and
-            (self.request.user.role in ['administrateur', 'coordinateur'] or self.request.user.is_superuser or self.request.user.is_staff)
+            (self.request.user.role in ['administrateur', 'superadmin', 'coordinateur'] or self.request.user.is_superuser or self.request.user.is_staff)
         )
         if not is_admin:
             return qs.filter(actif=True)

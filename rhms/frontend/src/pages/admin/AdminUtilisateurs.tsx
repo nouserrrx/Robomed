@@ -9,7 +9,7 @@ interface Utilisateur {
   email: string
   first_name: string
   last_name: string
-  role: 'visiteur' | 'donateur' | 'benevole' | 'coordinateur' | 'administrateur'
+  role: 'visiteur' | 'donateur' | 'benevole' | 'coordinateur' | 'administrateur' | 'superadmin'
   phone: string
   address: string
   statut: boolean
@@ -18,6 +18,7 @@ interface Utilisateur {
 }
 
 const roleConfig: Record<string, { label: string; color: string; icon: any }> = {
+  superadmin:     { label: 'Super Administrateur', color: 'bg-amber-50 text-amber-700 border-amber-300', icon: ShieldCheck },
   administrateur: { label: 'Administrateur', color: 'bg-red-50 text-red-700 border-red-200', icon: ShieldCheck },
   coordinateur:   { label: 'Coordinateur',   color: 'bg-purple-50 text-purple-700 border-purple-200', icon: Shield },
   benevole:       { label: 'Bénévole',       color: 'bg-blue-50 text-blue-700 border-blue-200', icon: Users },
@@ -259,7 +260,7 @@ export default function AdminUtilisateurs() {
               </span>
             )}
           </button>
-          {['Tous', 'administrateur', 'coordinateur', 'benevole', 'donateur', 'visiteur'].map(r => (
+          {['Tous', 'superadmin', 'administrateur', 'coordinateur', 'benevole', 'donateur', 'visiteur'].map(r => (
             <button key={r} onClick={() => setRoleFilter(r)}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border ${
                 roleFilter === r
@@ -445,6 +446,7 @@ export default function AdminUtilisateurs() {
                     <option value="benevole">Bénévole</option>
                     <option value="coordinateur">Coordinateur</option>
                     <option value="administrateur">Administrateur</option>
+                    <option value="superadmin">Super Administrateur</option>
                   </select>
                 </div>
                 <div>

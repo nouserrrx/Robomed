@@ -58,7 +58,7 @@ export default function Connexion() {
       const saved = localStorage.getItem('robomed_user')
       const userData = saved ? JSON.parse(saved) : null
       const role = userData?.role || ''
-      if (['administrateur', 'coordinateur'].includes(role)) {
+      if (['administrateur', 'superadmin', 'coordinateur'].includes(role)) {
         navigate('/admin')
       } else {
         navigate('/')
