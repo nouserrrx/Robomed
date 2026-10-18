@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { 
   Target, 
   Eye, 
@@ -12,21 +12,14 @@ import {
   Shirt, 
   GraduationCap, 
   UserCheck, 
-  Globe, 
-  BookOpen, 
-  Shield, 
-  PieChart, 
-  Settings, 
   Sparkles,
   Cpu
 } from 'lucide-react'
 import Counter from '../components/shared/Counter'
 import Button from '../components/ui/Button'
 import { Link } from 'react-router-dom'
-import { loadTeamMembers, type TeamMember } from '../data/team'
-
 import { useLanguage } from '../context/LanguageContext'
-import { statsAPI, teamAPI } from '../services/api'
+import { statsAPI } from '../services/api'
 
 
 
@@ -362,9 +355,7 @@ const timelineIcons = [Users, Heart, GraduationCap, Shirt, Droplets]
 
 export default function About() {
   const { t, language, dir } = useLanguage()
-  const [selectedBranch, setSelectedBranch] = useState<'All' | 'Canada' | 'Tchad'>('All')
   const [realStats, setRealStats] = useState<any>(null)
-  const [teamList, setTeamList] = useState<TeamMember[]>(loadTeamMembers)
 
   useEffect(() => {
     statsAPI.getImpact()
@@ -372,45 +363,10 @@ export default function About() {
         if (data) setRealStats(data)
       })
       .catch(() => {})
-
-    teamAPI.getAll()
-      .then(data => {
-        const list = Array.isArray(data) ? data : (data?.results || [])
-        if (list.length > 0) {
-          setTeamList(list)
-        }
-      })
-      .catch(() => {})
-
-    const handleUpdate = () => {
-      teamAPI.getAll()
-        .then(data => {
-          const list = Array.isArray(data) ? data : (data?.results || [])
-          if (list.length > 0) setTeamList(list)
-          else setTeamList(loadTeamMembers())
-        })
-        .catch(() => setTeamList(loadTeamMembers()))
-    }
-
-    window.addEventListener('robomed_team_updated', handleUpdate)
-    window.addEventListener('storage', handleUpdate)
-    return () => {
-      window.removeEventListener('robomed_team_updated', handleUpdate)
-      window.removeEventListener('storage', handleUpdate)
-    }
   }, [])
 
   const currentLang = pageTranslations[language] || pageTranslations['fr']
   const isRTL = dir === 'rtl'
-
-  // Filter team dynamically based on admin team state
-  const filteredTeam = teamList.filter((member) => {
-    const isTchad = member.branch?.includes('Tchad') || member.branch?.includes('TD')
-    const branchNorm = isTchad ? 'Tchad' : 'Canada'
-    if (selectedBranch === 'All') return true
-    return branchNorm === selectedBranch
-  })
-
 
   // Setup stats data mapping with current translated labels and real DB values
   const statsData = [
@@ -422,36 +378,6 @@ export default function About() {
     { icon: GraduationCap, chiffre: realStats ? realStats.enfants : 0, suffixe: (realStats?.enfants ?? 0) > 0 ? '+' : '', color: '#1D4ED8', bg: '#DBEAFE', text: currentLang.stats[5] },
     { icon: UserCheck, chiffre: realStats ? realStats.benevoles : 0, suffixe: (realStats?.benevoles ?? 0) > 0 ? '+' : '', color: '#16A34A', bg: '#DCFCE7', text: currentLang.stats[6] },
   ]
-
-
-  const getIcon = (type: string, theme: 'green' | 'blue' | 'yellow') => {
-    const colorClass = theme === 'green' ? 'text-emerald-600 dark:text-emerald-400' : theme === 'blue' ? 'text-blue-600 dark:text-blue-400' : 'text-amber-600 dark:text-amber-400';
-    switch (type) {
-      case 'globe': return <Globe className={`w-4 h-4 ${colorClass}`} />
-      case 'book': return <BookOpen className={`w-4 h-4 ${colorClass}`} />
-      case 'shield': return <Shield className={`w-4 h-4 ${colorClass}`} />
-      case 'pie': return <PieChart className={`w-4 h-4 ${colorClass}`} />
-      case 'target': return <Target className={`w-4 h-4 ${colorClass}`} />
-      case 'settings': return <Settings className={`w-4 h-4 ${colorClass}`} />
-      default: return <Users className={`w-4 h-4 ${colorClass}`} />
-    }
-  }
-
-  const getHeaderIconBg = (theme: 'green' | 'blue' | 'yellow') => {
-    switch (theme) {
-      case 'green': return 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400'
-      case 'blue': return 'bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400'
-      case 'yellow': return 'bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400'
-    }
-  }
-
-  const getCheckColor = (theme: 'green' | 'blue' | 'yellow') => {
-    switch (theme) {
-      case 'green': return 'text-emerald-500 bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-900'
-      case 'blue': return 'text-blue-500 bg-blue-50 dark:bg-blue-950/30 border-blue-200 dark:border-blue-900'
-      case 'yellow': return 'text-amber-500 bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-900'
-    }
-  }
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-gray-900 transition-colors duration-300">
@@ -982,180 +908,7 @@ export default function About() {
         </div>
       </section>
 
-      {/* ──────────────── TEAM SECTION ──────────────── */}
-      <section className="py-20 lg:py-28 bg-slate-50 dark:bg-gray-900 transition-colors duration-300">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
-            <div className="space-y-2">
-              <span className="text-secondary text-xs uppercase tracking-widest font-bold block">
-                {currentLang.teamTitle}
-              </span>
-              <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white font-serif">
-                {currentLang.teamHeading}
-              </h2>
-              <p className="text-gray-500 dark:text-gray-400 text-sm max-w-2xl">
-                {currentLang.teamSubtitle}
-              </p>
-            </div>
-            
-            <Link to="/contact">
-              <button className="inline-flex items-center gap-2 px-5 py-2.5 border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 rounded-xl text-sm font-semibold text-gray-700 dark:text-gray-200 hover:bg-slate-50 dark:hover:bg-gray-700 transition-all shadow-sm">
-                <Users className="w-4 h-4" />
-                {currentLang.joinTeamBtn}
-              </button>
-            </Link>
-          </div>
-
-          {/* Filtering tabs */}
-          <div className="flex flex-wrap items-center gap-2 mb-10 pb-2 border-b border-gray-250/20">
-            {[
-              { id: 'All', label: currentLang.filterAll },
-              { id: 'Canada', label: currentLang.filterCanada },
-              { id: 'Tchad', label: currentLang.filterTchad }
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setSelectedBranch(tab.id as 'All' | 'Canada' | 'Tchad')}
-                className={`relative px-5 py-2.5 rounded-xl text-xs font-bold transition-all ${
-                  selectedBranch === tab.id
-                    ? 'bg-[#0B4F9C] text-white shadow-md'
-                    : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-slate-50 dark:hover:bg-gray-700 border border-gray-150 dark:border-gray-700'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-
-          {/* Members Grid with Motion layout animation */}
-          <motion.div 
-            layout
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
-          >
-            <AnimatePresence mode="popLayout">
-              {filteredTeam.map((member) => {
-                const langKey = (language === 'en' ? 'en' : language === 'ar' ? 'ar' : 'fr') as 'fr' | 'en' | 'ar'
-                const name = member.nom || member.name || 'Membre RoBomed'
-                const role = typeof member.role === 'object' ? (member.role[langKey] || member.role.fr) : (member.role || 'Membre de l\'équipe')
-                const bio = typeof member.bio === 'object' ? (member.bio[langKey] || member.bio.fr) : (member.bio || `Membre engagé au sein de l'organisation RoBomed.`)
-                
-                let missionsList: string[] = []
-                if (Array.isArray(member.missions)) {
-                  missionsList = member.missions
-                } else if (member.missions && typeof member.missions === 'object' && Array.isArray((member.missions as any)[langKey])) {
-                  missionsList = (member.missions as any)[langKey]
-                } else if (Array.isArray(member.tags) && member.tags.length > 0) {
-                  missionsList = member.tags.map(t => `Expertise : ${t}`)
-                } else {
-                  missionsList = ['Engagement terrain', 'Coordination des actions']
-                }
-
-                const isTchad = member.branch?.includes('Tchad') || member.branch?.includes('TD')
-                const branchLabel = isTchad ? '🇹🇩 TD' : '🇨🇦 CA'
-                const colorTheme = member.colorTheme || (isTchad ? 'blue' : 'yellow')
-                const iconType = member.iconType || 'shield'
-                const photoSrc = member.photo || `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=random&color=fff`
-
-                return (
-                  <motion.div
-                    key={member.id}
-                    layout
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.9 }}
-                    transition={{ duration: 0.3 }}
-                    className="bg-white dark:bg-gray-800 rounded-3xl p-6 shadow-sm hover:shadow-lg border border-gray-100 dark:border-gray-700 flex flex-col group overflow-hidden relative"
-                  >
-                    {/* Highlight bar for branch */}
-                    <div className={`absolute top-0 left-0 right-0 h-1.5 ${
-                      isTchad ? 'bg-blue-600' : 'bg-amber-500'
-                    }`} />
-                    
-                    <div>
-                      {/* Header: Role Title & Custom Icon */}
-                      <div className="flex items-center gap-3 mb-4">
-                        <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${getHeaderIconBg(colorTheme)}`}>
-                          {getIcon(iconType, colorTheme)}
-                        </div>
-                        <div>
-                          <span className="text-[9px] uppercase tracking-widest text-gray-400 dark:text-gray-500 font-bold block leading-none mb-1">
-                            {currentLang.memberRoleKey}
-                          </span>
-                          <h3 className="font-bold text-gray-900 dark:text-white text-sm leading-snug">
-                            {role}
-                          </h3>
-                        </div>
-                      </div>
-
-                      {/* Member Capsule (Avatar + Name + Flag) */}
-                      <div className="bg-slate-50 dark:bg-gray-900/50 border border-gray-100 dark:border-gray-800 rounded-2xl p-3 flex items-center justify-between gap-3 mb-4 group-hover:bg-slate-100 dark:group-hover:bg-gray-900 transition-colors">
-                        <div className="flex items-center gap-3 overflow-hidden">
-                          <img
-                            src={photoSrc}
-                            alt={name}
-                            className="w-11 h-11 rounded-full object-cover shrink-0 border-2 border-white dark:border-gray-800 shadow-sm"
-                            onError={(e) => {
-                              (e.target as HTMLImageElement).src = `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=random&color=fff`;
-                            }}
-                          />
-                          <div className="overflow-hidden">
-                            <h4 className="font-bold text-gray-900 dark:text-white text-xs leading-tight truncate">
-                              {name}
-                            </h4>
-                            <p className="text-[10px] text-gray-400 leading-none mt-1">
-                              {currentLang.responsibleDedicated}
-                            </p>
-                          </div>
-                        </div>
-                        
-                        {/* Branch Badge */}
-                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 border ${
-                          !isTchad 
-                            ? 'bg-amber-50 dark:bg-amber-950/20 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-900' 
-                            : 'bg-blue-50 dark:bg-blue-950/20 text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-900'
-                        }`}>
-                          {branchLabel}
-                        </span>
-                      </div>
-
-                      {/* Bio Description */}
-                      <p className="text-gray-600 dark:text-gray-300 text-xs leading-relaxed mb-0">
-                        {bio}
-                      </p>
-                    </div>
-
-                     {/* Missions Clés Section */}
-                     <div className="space-y-2 pt-3 border-t border-gray-100 dark:border-gray-700 mt-3">
-                      <h5 className="text-[9px] font-bold text-gray-400 dark:text-gray-500 tracking-wider">
-                        {currentLang.memberMissionKey}
-                      </h5>
-                      <ul className="space-y-2">
-                        {missionsList.map((mission, idx) => (
-                          <li key={idx} className="flex items-start gap-2.5 text-xs text-gray-600 dark:text-gray-400">
-                            <span className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 mt-0.5 border ${getCheckColor(colorTheme)}`}>
-                              <svg className="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                              </svg>
-                            </span>
-                            <span className="leading-tight text-[11px] text-gray-500 dark:text-gray-400 line-clamp-2">
-                              {mission}
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-
-                  </motion.div>
-                )
-              })}
-            </AnimatePresence>
-          </motion.div>
-
-        </div>
-      </section>
-
     </div>
   )
 }
+
