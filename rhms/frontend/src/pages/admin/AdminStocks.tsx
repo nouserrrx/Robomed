@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Package, Plus, Search, Filter, AlertTriangle, CheckCircle, Trash2, Download, RefreshCw, Loader2, PenLine } from 'lucide-react'
+import { Package, Plus, Search, AlertTriangle, CheckCircle, Trash2, Download, RefreshCw, Loader2, PenLine } from 'lucide-react'
 import { exportToCSV } from '../../utils/exportCsv'
 import { stocksAPI } from '../../services/api'
 import { useToast } from '../../context/ToastContext'
@@ -40,6 +40,8 @@ export default function AdminStocks() {
   const { success, error: toastError } = useToast()
   const [search, setSearch] = useState('')
   const [catFilter, setCatFilter] = useState('Tous')
+  const [locationFilter, setLocationFilter] = useState('Tous')
+  const [onlyAlerts, setOnlyAlerts] = useState(false)
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [editingStock, setEditingStock] = useState<StockItem | null>(null)
 
@@ -224,7 +226,13 @@ export default function AdminStocks() {
     const q = search.toLowerCase()
     const matchSearch = !q || s.nom.toLowerCase().includes(q) || s.location.toLowerCase().includes(q)
     const matchCat = catFilter === 'Tous' || s.categorie === catFilter
-    return matchSearch && matchCat
+    const matchAlert = !onlyAlerts || s.quantite <= s.seuilAlerte
+    const matchLoc =
+      locationFilter === 'Tous' ||
+      (locationFilter === 'tchad'
+        ? s.location.toLowerCase().includes('tchad') || s.location.toLowerCase().includes("djamena")
+        : s.location.toLowerCase().includes('canada') || s.location.toLowerCase().includes('montr'))
+    return matchSearch && matchCat && matchAlert && matchLoc
   })
 
   const lowStockCount = stocks.filter(s => s.quantite <= s.seuilAlerte).length
@@ -235,8 +243,8 @@ export default function AdminStocks() {
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-gray-900">Stocks & Logistique Terrain</h2>
-          <p className="text-gray-400 text-xs mt-0.5">
+          <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">Stocks & Logistique Terrain</h2>
+          <p className="text-slate-400 dark:text-slate-400 text-xs mt-0.5">
             Suivi des fournitures, matériel médical et dons en nature (Tchad & Canada)
           </p>
         </div>
@@ -251,9 +259,9 @@ export default function AdminStocks() {
               { key: 'seuilAlerte', label: 'Seuil Alerte' },
               { key: 'dateMiseAJour', label: 'Dernière Mise à Jour' },
             ])}
-            className="flex items-center gap-2 px-4 py-2.5 bg-white border border-gray-200 text-gray-700 rounded-xl text-xs font-bold hover:bg-slate-50 transition-all shadow-sm"
+            className="flex items-center gap-2 px-4 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold hover:bg-slate-50 dark:hover:bg-slate-700/60 transition-all shadow-sm cursor-pointer"
           >
-            <Download className="w-4 h-4 text-gray-500" /> Exporter en CSV
+            <Download className="w-4 h-4 text-slate-400" /> Exporter en CSV
           </button>
           <button
             onClick={() => {
@@ -264,13 +272,13 @@ export default function AdminStocks() {
               setMvtReference('')
               setIsMvtModalOpen(true)
             }}
-            className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 text-white rounded-xl text-xs font-bold hover:bg-blue-700 transition-all shadow-sm"
+            className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 text-white rounded-xl text-xs font-bold hover:bg-blue-700 transition-all shadow-sm cursor-pointer"
           >
             <RefreshCw className="w-4 h-4" /> Enregistrer un Mouvement
           </button>
           <button
             onClick={openCreateModal}
-            className="flex items-center gap-2 px-4 py-2.5 bg-secondary text-white rounded-xl text-xs font-bold hover:bg-emerald-600 transition-all shadow-sm"
+            className="flex items-center gap-2 px-4 py-2.5 bg-emerald-600 text-white rounded-xl text-xs font-bold hover:bg-emerald-700 transition-all shadow-sm cursor-pointer"
           >
             <Plus className="w-4 h-4" /> Ajouter au stock
           </button>
@@ -278,19 +286,23 @@ export default function AdminStocks() {
       </div>
 
       {/* Navigation Onglets */}
-      <div className="flex items-center gap-3 border-b border-gray-200 pb-2">
+      <div className="flex items-center gap-3 border-b border-slate-200 dark:border-slate-800 pb-2">
         <button
           onClick={() => setActiveTab('inventory')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-            activeTab === 'inventory' ? 'bg-[#0B2447] text-white shadow-sm' : 'text-gray-600 hover:bg-slate-100'
+          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            activeTab === 'inventory'
+              ? 'bg-[#0B2447] text-white shadow-sm'
+              : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
           }`}
         >
           📦 Inventaire Actuel ({stocks.length})
         </button>
         <button
           onClick={() => setActiveTab('movements')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-            activeTab === 'movements' ? 'bg-[#0B2447] text-white shadow-sm' : 'text-gray-600 hover:bg-slate-100'
+          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            activeTab === 'movements'
+              ? 'bg-[#0B2447] text-white shadow-sm'
+              : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
           }`}
         >
           📑 Traçabilité & Mouvements ({movements.length})
@@ -299,38 +311,47 @@ export default function AdminStocks() {
 
       {/* Overview stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-xl shrink-0">
+        <div className="bg-white dark:bg-slate-800/90 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-700/60 shadow-sm flex items-center gap-4">
+          <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-xl shrink-0">
             <Package className="w-6 h-6" />
           </div>
           <div>
-            <p className="text-gray-400 text-xs font-medium">Total Références</p>
-            <h3 className="text-2xl font-bold text-gray-900">{stocks.length} articles</h3>
-            <p className="text-emerald-600 text-[10px] font-semibold mt-0.5">En inventaire</p>
+            <p className="text-slate-400 text-xs font-medium">Total Références</p>
+            <h3 className="text-2xl font-extrabold text-slate-900 dark:text-white">{stocks.length} articles</h3>
+            <p className="text-emerald-600 dark:text-emerald-400 text-[10px] font-semibold mt-0.5">En inventaire</p>
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm flex items-center gap-4">
-          <div className={`w-12 h-12 rounded-2xl ${lowStockCount > 0 ? 'bg-amber-50 text-amber-600' : 'bg-blue-50 text-blue-600'} flex items-center justify-center font-bold text-xl shrink-0`}>
+        <div
+          onClick={() => setOnlyAlerts(prev => !prev)}
+          className={`bg-white dark:bg-slate-800/90 rounded-2xl p-5 border transition-all duration-200 cursor-pointer shadow-sm flex items-center gap-4 ${
+            onlyAlerts
+              ? 'ring-2 ring-amber-500 border-amber-500 dark:border-amber-500'
+              : 'border-slate-200/80 dark:border-slate-700/60 hover:shadow-md'
+          }`}
+        >
+          <div className={`w-12 h-12 rounded-2xl ${lowStockCount > 0 ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400' : 'bg-blue-500/10 text-blue-600'} flex items-center justify-center font-bold text-xl shrink-0`}>
             <AlertTriangle className="w-6 h-6" />
           </div>
           <div>
-            <p className="text-gray-400 text-xs font-medium">Alerte Réapprovisionnement</p>
-            <h3 className="text-2xl font-bold text-gray-900">{lowStockCount} article(s)</h3>
-            <p className={`${lowStockCount > 0 ? 'text-amber-600' : 'text-blue-600'} text-[10px] font-semibold mt-0.5`}>
-              {lowStockCount > 0 ? 'Stock sous le seuil d\'alerte' : 'Stock optimal'}
+            <p className="text-slate-400 text-xs font-medium flex items-center gap-1">
+              Alerte Réapprovisionnement {onlyAlerts && <span className="text-[10px] text-amber-500 font-bold">(Filtre actif)</span>}
+            </p>
+            <h3 className="text-2xl font-extrabold text-slate-900 dark:text-white">{lowStockCount} article(s)</h3>
+            <p className={`${lowStockCount > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-blue-600'} text-[10px] font-semibold mt-0.5`}>
+              {lowStockCount > 0 ? 'Cliquez pour filtrer les alertes' : 'Stock optimal'}
             </p>
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center font-bold text-xl shrink-0">
+        <div className="bg-white dark:bg-slate-800/90 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-700/60 shadow-sm flex items-center gap-4">
+          <div className="w-12 h-12 rounded-2xl bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold text-xl shrink-0">
             📍
           </div>
           <div>
-            <p className="text-gray-400 text-xs font-medium">Entrepôts & Dépôts</p>
-            <h3 className="text-2xl font-bold text-gray-900">2 Centres</h3>
-            <p className="text-purple-600 text-[10px] font-semibold mt-0.5">N'Djamena & Montréal</p>
+            <p className="text-slate-400 text-xs font-medium">Entrepôts & Dépôts</p>
+            <h3 className="text-2xl font-extrabold text-slate-900 dark:text-white">2 Centres</h3>
+            <p className="text-purple-600 dark:text-purple-400 text-[10px] font-semibold mt-0.5">N'Djamena & Montréal</p>
           </div>
         </div>
       </div>
@@ -339,29 +360,76 @@ export default function AdminStocks() {
       {activeTab === 'inventory' ? (
         <>
           {/* Filter and Search */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-gray-100 shadow-sm">
-            <div className="relative w-full sm:w-80">
-              <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 bg-white dark:bg-slate-800/90 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-700/60 shadow-sm">
+            <div className="relative w-full lg:w-72">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={search}
                 onChange={e => setSearch(e.target.value)}
                 placeholder="Rechercher par article ou entrepôt..."
-                className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-gray-200 rounded-xl text-xs outline-none focus:ring-2 focus:ring-secondary/40 focus:bg-white transition-all"
+                className="w-full pl-10 pr-4 py-2 bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 rounded-xl text-xs outline-none focus:ring-2 focus:ring-emerald-500/40 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 transition-all"
               />
             </div>
 
-            <div className="flex items-center gap-2 w-full sm:w-auto overflow-x-auto">
-              <Filter className="w-4 h-4 text-gray-400 shrink-0" />
-              <span className="text-xs text-gray-400 font-medium shrink-0">Catégorie:</span>
+            {/* Filter Pills */}
+            <div className="flex flex-wrap items-center gap-2">
+              {/* Alert Toggle */}
+              <button
+                onClick={() => setOnlyAlerts(prev => !prev)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all border flex items-center gap-1.5 shrink-0 cursor-pointer ${
+                  onlyAlerts
+                    ? 'bg-amber-500 text-white border-amber-600 shadow-sm'
+                    : 'bg-white dark:bg-slate-800 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-900/50 hover:bg-amber-50 dark:hover:bg-slate-700'
+                }`}
+              >
+                <AlertTriangle className="w-3.5 h-3.5" />
+                <span>En alerte ({lowStockCount})</span>
+              </button>
+
+              {/* Location Selector */}
+              <div className="flex items-center rounded-lg border border-slate-200 dark:border-slate-700 p-0.5 bg-slate-50 dark:bg-slate-800">
+                <button
+                  onClick={() => setLocationFilter('Tous')}
+                  className={`px-2.5 py-1 text-[11px] font-bold rounded-md transition-all cursor-pointer ${
+                    locationFilter === 'Tous'
+                      ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
+                      : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-200'
+                  }`}
+                >
+                  Tous
+                </button>
+                <button
+                  onClick={() => setLocationFilter('tchad')}
+                  className={`px-2.5 py-1 text-[11px] font-bold rounded-md transition-all cursor-pointer ${
+                    locationFilter === 'tchad'
+                      ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
+                      : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-200'
+                  }`}
+                >
+                  🇹🇩 Tchad
+                </button>
+                <button
+                  onClick={() => setLocationFilter('canada')}
+                  className={`px-2.5 py-1 text-[11px] font-bold rounded-md transition-all cursor-pointer ${
+                    locationFilter === 'canada'
+                      ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
+                      : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-200'
+                  }`}
+                >
+                  🇨🇦 Canada
+                </button>
+              </div>
+
+              {/* Categories */}
               {['Tous', 'Éducation', 'Hydratation', 'Oncologie', 'Soins Palliatifs'].map(cat => (
                 <button
                   key={cat}
                   onClick={() => setCatFilter(cat)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border shrink-0 ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border shrink-0 cursor-pointer ${
                     catFilter === cat
                       ? 'bg-[#0B2447] text-white border-[#0B2447]'
-                      : 'bg-white text-gray-600 border-gray-200 hover:bg-slate-50'
+                      : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/60'
                   }`}
                 >
                   {cat}
@@ -371,11 +439,11 @@ export default function AdminStocks() {
           </div>
 
           {/* Stock Table */}
-          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+          <div className="bg-white dark:bg-slate-800/90 rounded-2xl border border-slate-200/80 dark:border-slate-700/60 shadow-sm overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left">
-                <thead className="bg-slate-50 border-b border-gray-100">
-                  <tr className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+                <thead className="bg-slate-50 dark:bg-slate-700/50 border-b border-slate-100 dark:border-slate-700">
+                  <tr className="text-[10px] font-bold text-slate-400 dark:text-slate-300 uppercase tracking-wider">
                     <th className="px-5 py-3.5">Article</th>
                     <th className="px-5 py-3.5">Catégorie</th>
                     <th className="px-5 py-3.5">Quantité disponible</th>
@@ -385,17 +453,17 @@ export default function AdminStocks() {
                     <th className="px-5 py-3.5 text-right">Ajuster Stock</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-50 text-xs">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-700/60 text-xs">
                   {loading ? (
                     <tr>
-                      <td colSpan={7} className="px-5 py-12 text-center text-gray-400">
-                        <Loader2 className="w-6 h-6 animate-spin mx-auto mb-2 text-primary" />
+                      <td colSpan={7} className="px-5 py-12 text-center text-slate-400">
+                        <Loader2 className="w-6 h-6 animate-spin mx-auto mb-2 text-emerald-500" />
                         Chargement des articles en stock...
                       </td>
                     </tr>
                   ) : filtered.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="px-5 py-12 text-center text-gray-400">
+                      <td colSpan={7} className="px-5 py-12 text-center text-slate-400">
                         Aucun article correspondant trouvé.
                       </td>
                     </tr>
@@ -403,57 +471,59 @@ export default function AdminStocks() {
                     filtered.map(s => {
                       const isLow = s.quantite <= s.seuilAlerte
                       return (
-                        <tr key={s.id} className="hover:bg-slate-50/60 transition-colors">
-                          <td className="px-5 py-4 font-bold text-gray-900">
+                        <tr key={s.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-700/30 transition-colors">
+                          <td className="px-5 py-4 font-bold text-slate-900 dark:text-white">
                             {s.nom}
                           </td>
                           <td className="px-5 py-4">
-                            <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">
+                            <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200">
                               {s.categorie}
                             </span>
                           </td>
-                          <td className="px-5 py-4 font-bold text-gray-900 text-sm">
-                            {s.quantite} <span className="text-gray-400 text-xs font-normal">{s.unite}</span>
+                          <td className="px-5 py-4 font-bold text-slate-900 dark:text-white text-sm">
+                            {s.quantite} <span className="text-slate-400 text-xs font-normal">{s.unite}</span>
                           </td>
-                          <td className="px-5 py-4 text-gray-600">
+                          <td className="px-5 py-4 text-slate-600 dark:text-slate-300">
                             {s.location}
                           </td>
-                          <td className="px-5 py-4 text-gray-400 font-mono text-[11px]">
+                          <td className="px-5 py-4 text-slate-400 font-mono text-[11px]">
                             {s.dateMiseAJour}
                           </td>
                           <td className="px-5 py-4">
                             <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold border ${
-                              isLow ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                              isLow
+                                ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800'
+                                : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
                             }`}>
-                              {isLow ? <AlertTriangle className="w-3 h-3 text-amber-600" /> : <CheckCircle className="w-3 h-3 text-emerald-600" />}
+                              {isLow ? <AlertTriangle className="w-3 h-3 text-amber-600 dark:text-amber-400" /> : <CheckCircle className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />}
                               {isLow ? 'Alerte stock bas' : 'En stock'}
                             </span>
                           </td>
                           <td className="px-5 py-4 text-right space-x-1">
                             <button
                               onClick={() => adjustQty(s.id, 10)}
-                              className="px-2 py-1 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-lg text-xs font-bold transition-colors inline-flex items-center gap-0.5"
+                              className="px-2 py-1 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 rounded-lg text-xs font-bold transition-colors inline-flex items-center gap-0.5 cursor-pointer"
                               title="Ajouter 10"
                             >
                               +10
                             </button>
                             <button
                               onClick={() => adjustQty(s.id, -10)}
-                              className="px-2 py-1 bg-amber-50 text-amber-700 hover:bg-amber-100 rounded-lg text-xs font-bold transition-colors inline-flex items-center gap-0.5"
+                              className="px-2 py-1 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/50 rounded-lg text-xs font-bold transition-colors inline-flex items-center gap-0.5 cursor-pointer"
                               title="Retirer 10"
                             >
                               -10
                             </button>
                             <button
                               onClick={() => openEditModal(s)}
-                              className="p-1.5 text-gray-400 hover:text-secondary hover:bg-slate-50 rounded-lg transition-colors inline-block ml-1"
+                              className="p-1.5 text-slate-400 hover:text-emerald-500 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-colors inline-block ml-1 cursor-pointer"
                               title="Modifier cet article"
                             >
                               <PenLine className="w-3.5 h-3.5" />
                             </button>
                             <button
                               onClick={() => handleDelete(s.id)}
-                              className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors inline-block ml-1"
+                              className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-lg transition-colors inline-block ml-1 cursor-pointer"
                               title="Supprimer"
                             >
                               <Trash2 className="w-3.5 h-3.5" />

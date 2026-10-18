@@ -1,70 +1,137 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useMemo } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
-  LayoutDashboard, MessageSquare, FolderHeart, Users,
-  Heart, LogOut, Menu, ChevronRight, Bell, Settings,
-  Globe, X, Package, UserCog, User, Shield, Palette,
-  Sun, Moon, ExternalLink, Image, Newspaper, HeartHandshake,
-  Truck, FileText, UserCheck, Coins
+  LayoutDashboard,
+  MessageSquare,
+  FolderHeart,
+  Users,
+  Heart,
+  LogOut,
+  Menu,
+  ChevronRight,
+  Bell,
+  Settings,
+  Globe,
+  X,
+  Package,
+  UserCog,
+  User,
+  Shield,
+  Sun,
+  Moon,
+  ExternalLink,
+  Image,
+  Newspaper,
+  HeartHandshake,
+  Truck,
+  FileText,
+  UserCheck,
+  Coins,
+  Search,
+  Command,
 } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useTheme } from '../../context/ThemeContext'
 import LogoSVG from '../../components/shared/LogoSVG'
 import OfflineStatusBanner from '../../components/shared/OfflineStatusBanner'
+import { api } from '../../services/api'
 
-const navItems = [
-  { to: '/admin',               label: 'Vue d\'ensemble',     icon: LayoutDashboard, exact: true },
-  { to: '/admin/campagnes',     label: 'Campagnes',           icon: Coins },
-  { to: '/admin/projets',       label: 'Projets',             icon: FolderHeart },
-  { to: '/admin/distributions', label: 'Distributions',       icon: Truck },
-  { to: '/admin/stocks',        label: 'Stocks & Logistique', icon: Package },
-  { to: '/admin/beneficiaires', label: 'Bénéficiaires',       icon: HeartHandshake },
-  { to: '/admin/benevoles',     label: 'Bénévoles',           icon: UserCheck },
-  { to: '/admin/dons',          label: 'Dons',                icon: Heart },
-  { to: '/admin/rapports',      label: 'Rapports & Exports',  icon: FileText },
-  { to: '/admin/actualites',    label: 'Actualités',          icon: Newspaper },
-  { to: '/admin/messages',      label: 'Messages',            icon: MessageSquare },
-  { to: '/admin/equipe',        label: 'Équipe',              icon: Users },
-  { to: '/admin/galerie',       label: 'Galerie Média',       icon: Image },
-  { to: '/admin/utilisateurs',  label: 'Utilisateurs',        icon: UserCog, adminOnly: true },
-  { to: '/admin/logs',          label: 'Logs & Incidents',    icon: Shield, adminOnly: true },
+interface NavItem {
+  to: string
+  label: string
+  icon: any
+  exact?: boolean
+  adminOnly?: boolean
+  badgeKey?: string
+}
+
+interface NavSection {
+  title: string
+  items: NavItem[]
+}
+
+const navSections: NavSection[] = [
+  {
+    title: 'PILOTAGE',
+    items: [
+      { to: '/admin', label: "Vue d'ensemble", icon: LayoutDashboard, exact: true },
+      { to: '/admin/rapports', label: 'Rapports & Exports', icon: FileText },
+    ],
+  },
+  {
+    title: 'TERRAIN & OPÉRATIONS',
+    items: [
+      { to: '/admin/projets', label: 'Projets', icon: FolderHeart },
+      { to: '/admin/distributions', label: 'Distributions', icon: Truck },
+      { to: '/admin/stocks', label: 'Stocks & Logistique', icon: Package, badgeKey: 'stocks' },
+      { to: '/admin/beneficiaires', label: 'Bénéficiaires', icon: HeartHandshake },
+    ],
+  },
+  {
+    title: 'FINANCES & MOBILISATION',
+    items: [
+      { to: '/admin/campagnes', label: 'Campagnes', icon: Coins },
+      { to: '/admin/dons', label: 'Dons & Collectes', icon: Heart },
+      { to: '/admin/benevoles', label: 'Bénévoles', icon: UserCheck },
+      { to: '/admin/equipe', label: 'Équipe & Conseil', icon: Users },
+    ],
+  },
+  {
+    title: 'COMMUNICATION',
+    items: [
+      { to: '/admin/actualites', label: 'Actualités', icon: Newspaper },
+      { to: '/admin/messages', label: 'Messages', icon: MessageSquare, badgeKey: 'messages' },
+      { to: '/admin/galerie', label: 'Galerie Média', icon: Image },
+    ],
+  },
+  {
+    title: 'ADMINISTRATION',
+    items: [
+      { to: '/admin/utilisateurs', label: 'Utilisateurs & Rôles', icon: UserCog, adminOnly: true },
+      { to: '/admin/logs', label: 'Logs & Incidents', icon: Shield, adminOnly: true },
+    ],
+  },
 ]
 
 const pageTitles: Record<string, { title: string; subtitle: string }> = {
-  '/admin':               { title: 'Vue d\'ensemble',         subtitle: 'Synthèse des activités & KPIs' },
-  '/admin/campagnes':     { title: 'Campagnes de Collecte',   subtitle: 'Appels aux dons et objectifs financiers' },
-  '/admin/projets':       { title: 'Projets Humanitaires',    subtitle: 'Suivi des actions terrain et missions' },
-  '/admin/distributions': { title: 'Distributions',           subtitle: 'Dotations aux bénéficiaires et décompte des stocks' },
-  '/admin/stocks':        { title: 'Stocks & Logistique',     subtitle: 'Suivi des fournitures & inventaires terrain' },
-  '/admin/beneficiaires': { title: 'Bénéficiaires',           subtitle: 'Suivi des familles & personnes assistées' },
-  '/admin/benevoles':     { title: 'Bénévoles & Candidatures',subtitle: 'Gestion des profils et missions bénévoles' },
-  '/admin/dons':          { title: 'Dons & Collectes',        subtitle: 'Suivi des financements solidaires' },
-  '/admin/rapports':      { title: 'Rapports & Exports',      subtitle: 'Génération de PDF officiels et exports Excel' },
-  '/admin/actualites':    { title: 'Actualités & Articles',   subtitle: 'Gestion et publication des articles publicables' },
-  '/admin/messages':      { title: 'Messages',                subtitle: 'Candidatures et demandes reçues' },
-  '/admin/equipe':        { title: 'Équipe',                  subtitle: 'Membres & Conseil · Canada & Tchad' },
-  '/admin/galerie':       { title: 'Galerie Média',           subtitle: 'Gestion des photos et vidéos publicables' },
-  '/admin/utilisateurs':  { title: 'Utilisateurs',            subtitle: 'Gestion des comptes & rôles' },
-  '/admin/logs':          { title: 'Logs & Incidents',        subtitle: 'Historique des événements et gestion des erreurs' },
-  '/admin/profil':        { title: 'Mon Compte',              subtitle: 'Informations personnelles & sécurité' },
+  '/admin': { title: "Vue d'ensemble", subtitle: 'Synthèse des activités & KPIs en temps réel' },
+  '/admin/campagnes': { title: 'Campagnes de Collecte', subtitle: 'Appels aux dons et objectifs financiers' },
+  '/admin/projets': { title: 'Projets Humanitaires', subtitle: 'Suivi des actions terrain et missions' },
+  '/admin/distributions': { title: 'Distributions', subtitle: 'Dotations aux bénéficiaires et décompte des stocks' },
+  '/admin/stocks': { title: 'Stocks & Logistique', subtitle: 'Suivi des fournitures & inventaires terrain' },
+  '/admin/beneficiaires': { title: 'Bénéficiaires', subtitle: 'Suivi des familles & personnes assistées' },
+  '/admin/benevoles': { title: 'Bénévoles & Candidatures', subtitle: 'Gestion des profils et missions bénévoles' },
+  '/admin/dons': { title: 'Dons & Collectes', subtitle: 'Suivi des financements solidaires' },
+  '/admin/rapports': { title: 'Rapports & Exports', subtitle: 'Génération de PDF officiels et exports Excel' },
+  '/admin/actualites': { title: 'Actualités & Articles', subtitle: 'Gestion et publication des articles publicables' },
+  '/admin/messages': { title: 'Messages', subtitle: 'Candidatures et demandes reçues' },
+  '/admin/equipe': { title: 'Équipe', subtitle: 'Membres & Conseil · Canada & Tchad' },
+  '/admin/galerie': { title: 'Galerie Média', subtitle: 'Gestion des photos et vidéos publicables' },
+  '/admin/utilisateurs': { title: 'Utilisateurs', subtitle: 'Gestion des comptes & rôles' },
+  '/admin/logs': { title: 'Logs & Incidents', subtitle: 'Historique des événements et gestion des erreurs' },
+  '/admin/profil': { title: 'Mon Compte', subtitle: 'Informations personnelles & sécurité' },
 }
 
-
 export default function AdminLayout() {
-  // Desktop: sidebar collapsed/expanded | Mobile: drawer open/closed
   const [desktopCollapsed, setDesktopCollapsed] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
+  const [commandPaletteOpen, setCommandPaletteOpen] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
+
+  // Live count badges
+  const [unreadMessagesCount, setUnreadMessagesCount] = useState(0)
+  const [lowStockAlertCount, setLowStockAlertCount] = useState(0)
 
   const { theme, toggleTheme } = useTheme()
   const darkMode = theme === 'dark'
 
   const settingsRef = useRef<HTMLDivElement>(null)
-  const profileRef  = useRef<HTMLDivElement>(null)
+  const profileRef = useRef<HTMLDivElement>(null)
 
   const location = useLocation()
-  const navigate  = useNavigate()
+  const navigate = useNavigate()
   const { user, logout } = useAuth()
 
   const isActive = (path: string, exact = false) =>
@@ -73,110 +140,230 @@ export default function AdminLayout() {
   const currentPage = pageTitles[location.pathname] ?? pageTitles['/admin']
 
   // Close mobile drawer on route change
-  useEffect(() => { setMobileOpen(false) }, [location.pathname])
+  useEffect(() => {
+    setMobileOpen(false)
+  }, [location.pathname])
 
-  const handleLogout = () => { logout(); navigate('/admin/login') }
+  // Fetch real counts for badges (messages and stock alerts)
+  useEffect(() => {
+    let isMounted = true
+
+    // Fetch unread messages
+    api.get('/contacts/')
+      .then((res) => {
+        if (!isMounted) return
+        const list = Array.isArray(res.data) ? res.data : (res.data?.results ?? [])
+        // If message has `lu` or `statut`
+        const unread = list.filter((m: any) => m.lu === false || m.statut === 'nouveau').length
+        setUnreadMessagesCount(unread || list.length)
+      })
+      .catch(() => {})
+
+    // Fetch low stock items
+    api.get('/stocks/')
+      .then((res) => {
+        if (!isMounted) return
+        const list = Array.isArray(res.data) ? res.data : (res.data?.results ?? [])
+        const alerts = list.filter((s: any) => {
+          const q = Number(s.quantite || s.quantite_disponible || 0)
+          const threshold = Number(s.seuil_alerte || s.seuilAlerte || 10)
+          return q <= threshold
+        }).length
+        setLowStockAlertCount(alerts)
+      })
+      .catch(() => {})
+
+    return () => {
+      isMounted = false
+    }
+  }, [location.pathname])
+
+  // Command palette keyboard shortcut (Ctrl+K or Cmd+K)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault()
+        setCommandPaletteOpen((prev) => !prev)
+      } else if (e.key === 'Escape') {
+        setCommandPaletteOpen(false)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [])
+
+  const handleLogout = () => {
+    logout()
+    navigate('/admin/login')
+  }
 
   const initials = user?.name
-    ? user.name.split(' ').filter(Boolean).slice(0, 2).map(n => n[0]).join('').toUpperCase()
+    ? user.name
+        .split(' ')
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((n) => n[0])
+        .join('')
+        .toUpperCase()
     : 'AD'
 
   // Close dropdowns on outside click
   useEffect(() => {
     function handler(e: MouseEvent) {
       if (settingsRef.current && !settingsRef.current.contains(e.target as Node)) setSettingsOpen(false)
-      if (profileRef.current  && !profileRef.current.contains(e.target as Node))  setProfileOpen(false)
+      if (profileRef.current && !profileRef.current.contains(e.target as Node)) setProfileOpen(false)
     }
     document.addEventListener('mousedown', handler)
     return () => document.removeEventListener('mousedown', handler)
   }, [])
 
+  // Flattened items for command palette search
+  const allNavItems = useMemo(() => {
+    const items: NavItem[] = []
+    navSections.forEach((sec) => {
+      sec.items.forEach((item) => {
+        if (!item.adminOnly || user?.role !== 'coordinateur') {
+          items.push(item)
+        }
+      })
+    })
+    return items
+  }, [user?.role])
+
+  const filteredCommands = useMemo(() => {
+    if (!searchQuery.trim()) return allNavItems
+    const q = searchQuery.toLowerCase()
+    return allNavItems.filter((i) => i.label.toLowerCase().includes(q) || i.to.toLowerCase().includes(q))
+  }, [searchQuery, allNavItems])
+
   // ── Shared Sidebar Content ──────────────────────────────────────────────────
   const SidebarContent = ({ showLabels }: { showLabels: boolean }) => (
     <>
-      {/* Logo */}
-      <div className={`h-16 flex items-center border-b border-white/[0.07] px-4 ${showLabels ? 'justify-between' : 'justify-center'}`}>
+      {/* Logo Header */}
+      <div
+        className={`h-16 flex items-center border-b border-white/[0.08] px-4 ${
+          showLabels ? 'justify-between' : 'justify-center'
+        }`}
+      >
         {showLabels ? (
           <>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2.5">
               <LogoSVG className="h-7 w-auto text-white" />
-              <span className="text-[9px] bg-secondary/20 text-secondary border border-secondary/30 px-1.5 py-0.5 rounded-full font-bold">
+              <span className="text-[9px] bg-secondary/20 text-emerald-400 border border-secondary/30 px-2 py-0.5 rounded-full font-extrabold tracking-wider">
                 {user?.role === 'superadmin' ? 'SUPERADMIN' : 'ADMIN'}
               </span>
             </div>
-            {/* Desktop collapse button — hidden on mobile */}
+            {/* Desktop collapse button */}
             <button
               onClick={() => setDesktopCollapsed(true)}
-              className="hidden lg:flex text-white/30 hover:text-white/60 transition-colors"
+              className="hidden lg:flex text-white/40 hover:text-white transition-colors cursor-pointer"
+              title="Réduire le menu"
             >
               <X className="w-4 h-4" />
             </button>
             {/* Mobile close button */}
             <button
               onClick={() => setMobileOpen(false)}
-              className="flex lg:hidden text-white/30 hover:text-white/60 transition-colors"
+              className="flex lg:hidden text-white/40 hover:text-white transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
           </>
         ) : (
-          <button onClick={() => setDesktopCollapsed(false)} className="text-white/30 hover:text-white/60 transition-colors">
+          <button
+            onClick={() => setDesktopCollapsed(false)}
+            className="text-white/40 hover:text-white transition-colors cursor-pointer"
+            title="Agrandir le menu"
+          >
             <Menu className="w-4 h-4" />
           </button>
         )}
       </div>
 
-      {/* Nav items */}
-      <nav className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
-        {showLabels && (
-          <p className="text-white/25 text-[9px] font-bold uppercase tracking-widest px-2 pb-2">Navigation</p>
-        )}
-        {navItems
-          .filter((item) => !item.adminOnly || (user?.role !== 'coordinateur'))
-          .map((item) => {
-          const Icon = item.icon
-          const active = isActive(item.to, item.exact)
+      {/* Nav items categorized */}
+      <nav className="flex-1 px-3 py-4 space-y-5 overflow-y-auto scrollbar-thin">
+        {navSections.map((section, sIdx) => {
+          const visibleItems = section.items.filter(
+            (item) => !item.adminOnly || user?.role !== 'coordinateur'
+          )
+          if (visibleItems.length === 0) return null
+
           return (
-            <Link
-              key={item.to}
-              to={item.to}
-              title={!showLabels ? item.label : undefined}
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium transition-all relative ${
-                active ? 'bg-white/10 text-white' : 'text-white/45 hover:text-white/80 hover:bg-white/5'
-              }`}
-            >
-              <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-secondary' : ''}`} />
+            <div key={sIdx} className="space-y-1">
               {showLabels && (
-                <>
-                  <span className="flex-1 truncate">{item.label}</span>
-                  {active && <ChevronRight className="w-3 h-3 opacity-40" />}
-                </>
+                <p className="text-white/30 text-[10px] font-bold uppercase tracking-wider px-2.5 mb-1.5 font-display">
+                  {section.title}
+                </p>
               )}
-              {active && <span className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 bg-secondary rounded-r-full" />}
-            </Link>
+              {visibleItems.map((item) => {
+                const Icon = item.icon
+                const active = isActive(item.to, item.exact)
+                const badgeCount =
+                  item.badgeKey === 'messages'
+                    ? unreadMessagesCount
+                    : item.badgeKey === 'stocks'
+                    ? lowStockAlertCount
+                    : 0
+
+                return (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    title={!showLabels ? item.label : undefined}
+                    className={`flex items-center gap-3 px-3 py-2 rounded-xl text-[13px] font-medium transition-all relative group ${
+                      active
+                        ? 'bg-white/10 text-white shadow-sm font-bold'
+                        : 'text-white/55 hover:text-white hover:bg-white/5'
+                    }`}
+                  >
+                    <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-emerald-400' : 'text-white/60'}`} />
+                    {showLabels && (
+                      <>
+                        <span className="flex-1 truncate">{item.label}</span>
+                        {badgeCount > 0 && (
+                          <span
+                            className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full shrink-0 ${
+                              item.badgeKey === 'stocks'
+                                ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
+                                : 'bg-red-500 text-white shadow-sm shadow-red-500/30'
+                            }`}
+                          >
+                            {badgeCount}
+                          </span>
+                        )}
+                        {active && <ChevronRight className="w-3.5 h-3.5 opacity-60 ml-auto" />}
+                      </>
+                    )}
+                    {active && (
+                      <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-emerald-400 rounded-r-full" />
+                    )}
+                  </Link>
+                )
+              })}
+            </div>
           )
         })}
       </nav>
 
-      {/* User info + Logout */}
-      <div className="p-3 border-t border-white/[0.07] space-y-1">
+      {/* User profile + Logout Footer */}
+      <div className="p-3 border-t border-white/[0.08] space-y-1.5">
         {showLabels && user && (
-          <div className="flex items-center gap-2.5 px-3 py-2">
-            <div className="w-7 h-7 rounded-full overflow-hidden border border-secondary/30 shrink-0">
+          <div className="flex items-center gap-2.5 px-3 py-2 bg-white/5 rounded-xl border border-white/5">
+            <div className="w-8 h-8 rounded-full overflow-hidden border border-emerald-400/40 shrink-0 shadow-sm">
               {(() => {
                 const photo = localStorage.getItem('robomed_admin_photo')
                 return photo ? (
                   <img src={photo} alt="Profil" className="w-full h-full object-cover" />
                 ) : (
-                  <div className="w-full h-full bg-secondary/20 flex items-center justify-center text-secondary text-[11px] font-bold">
+                  <div className="w-full h-full bg-emerald-500/20 flex items-center justify-center text-emerald-400 text-xs font-bold">
                     {initials}
                   </div>
                 )
               })()}
             </div>
             <div className="overflow-hidden">
-              <p className="text-white text-xs font-semibold truncate">{user.name}</p>
-              <p className="text-white/35 text-[10px] truncate capitalize">
+              <p className="text-white text-xs font-bold truncate">{user.name}</p>
+              <p className="text-white/40 text-[10px] truncate capitalize">
                 {user.role === 'superadmin' ? 'Super Administrateur' : user.role}
               </p>
             </div>
@@ -184,7 +371,9 @@ export default function AdminLayout() {
         )}
         <button
           onClick={handleLogout}
-          className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-white/35 hover:text-red-400 hover:bg-red-400/10 transition-all w-full text-[13px] font-medium ${!showLabels ? 'justify-center' : ''}`}
+          className={`flex items-center gap-3 px-3 py-2 rounded-xl text-white/50 hover:text-red-400 hover:bg-red-500/10 transition-all w-full text-[13px] font-medium cursor-pointer ${
+            !showLabels ? 'justify-center' : ''
+          }`}
           title="Déconnexion"
         >
           <LogOut className="w-4 h-4 shrink-0" />
@@ -193,121 +382,147 @@ export default function AdminLayout() {
       </div>
     </>
   )
-  // ───────────────────────────────────────────────────────────────────────────
 
   return (
-    <div className="flex h-screen bg-[#f8fafc] overflow-hidden" style={{ fontFamily: "'Inter', system-ui, sans-serif" }}>
-
+    <div
+      className="flex h-screen bg-[#F8FAFC] dark:bg-[#070E1A] overflow-hidden text-slate-800 dark:text-slate-100 transition-colors duration-300"
+      style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}
+    >
       {/* ── Mobile Overlay Backdrop ── */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 bg-black/50 z-30 lg:hidden"
+          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-30 lg:hidden"
           onClick={() => setMobileOpen(false)}
         />
       )}
 
-      {/* ── Mobile Drawer ── (slide in from left, above content) */}
-      <aside className={`
-        fixed inset-y-0 left-0 z-40 w-64 bg-[#0f1729] flex flex-col
-        transition-transform duration-300 ease-in-out
-        ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}
-        lg:hidden
-      `}>
+      {/* ── Mobile Drawer ── */}
+      <aside
+        className={`fixed inset-y-0 left-0 z-40 w-64 bg-[#0B1528] flex flex-col transition-transform duration-300 ease-in-out shadow-2xl lg:hidden ${
+          mobileOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
         <SidebarContent showLabels={true} />
       </aside>
 
-      {/* ── Desktop Sidebar ── (static, shrinks/expands) */}
-      <aside className={`
-        hidden lg:flex flex-col shrink-0 bg-[#0f1729]
-        transition-all duration-300 ease-in-out
-        ${desktopCollapsed ? 'w-[72px]' : 'w-60'}
-      `}>
+      {/* ── Desktop Sidebar ── */}
+      <aside
+        className={`hidden lg:flex flex-col shrink-0 bg-[#0B1528] border-r border-white/5 transition-all duration-300 ease-in-out ${
+          desktopCollapsed ? 'w-[72px]' : 'w-64'
+        }`}
+      >
         <SidebarContent showLabels={!desktopCollapsed} />
       </aside>
 
       {/* ── MAIN CONTENT ── */}
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
-
         {/* Topbar */}
-        <header className="h-16 bg-white border-b border-gray-100/80 flex items-center px-4 sm:px-6 shrink-0 gap-3">
+        <header className="h-16 bg-white dark:bg-[#091322] border-b border-slate-200/80 dark:border-slate-800 flex items-center px-4 sm:px-6 shrink-0 gap-3 justify-between z-20 transition-colors">
+          <div className="flex items-center gap-3 min-w-0">
+            {/* Mobile hamburger */}
+            <button
+              onClick={() => setMobileOpen(true)}
+              className="lg:hidden p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 transition-colors shrink-0 cursor-pointer"
+              aria-label="Ouvrir le menu"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
 
-          {/* Mobile hamburger */}
-          <button
-            onClick={() => setMobileOpen(true)}
-            className="lg:hidden p-2 rounded-lg text-gray-500 hover:bg-gray-100 transition-colors shrink-0"
-            aria-label="Ouvrir le menu"
-          >
-            <Menu className="w-5 h-5" />
-          </button>
-
-          {/* Page title */}
-          <div className="flex-1 min-w-0">
-            <h2 className="text-sm font-bold text-gray-900 truncate">{currentPage.title}</h2>
-            <p className="text-[11px] text-gray-400 truncate hidden sm:block">{currentPage.subtitle}</p>
+            {/* Page title and subtitle */}
+            <div className="min-w-0">
+              <h2 className="text-sm font-extrabold text-slate-900 dark:text-white truncate">
+                {currentPage.title}
+              </h2>
+              <p className="text-[11px] text-slate-400 dark:text-slate-400 truncate hidden sm:block">
+                {currentPage.subtitle}
+              </p>
+            </div>
           </div>
 
-          {/* Actions */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {/* Center search trigger button (Ctrl+K) */}
+          <button
+            onClick={() => setCommandPaletteOpen(true)}
+            className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs bg-slate-100 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 hover:bg-slate-200/80 dark:hover:bg-slate-700/80 border border-slate-200/60 dark:border-slate-700/60 transition-all cursor-pointer"
+          >
+            <Search className="w-3.5 h-3.5 text-slate-400" />
+            <span>Rechercher un module...</span>
+            <kbd className="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-bold bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-700 text-slate-400">
+              <Command className="w-2.5 h-2.5" /> K
+            </kbd>
+          </button>
 
-            {/* Voir le site — hidden label on very small screens */}
+          {/* Topbar Right Actions */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {/* Voir le site public */}
             <a
               href="/"
               target="_blank"
               rel="noreferrer"
-              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs text-gray-500 border border-gray-200 hover:border-secondary/50 hover:text-secondary transition-all"
+              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-emerald-500/50 hover:text-emerald-500 transition-all cursor-pointer"
               title="Voir le site public"
             >
               <Globe className="w-3.5 h-3.5" />
               <span>Voir le site</span>
               <ExternalLink className="w-3 h-3 opacity-50" />
             </a>
-            {/* Icon-only on mobile */}
-            <a
-              href="/"
-              target="_blank"
-              rel="noreferrer"
-              className="sm:hidden p-2 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors"
-              title="Voir le site public"
-            >
-              <Globe className="w-4 h-4" />
-            </a>
 
-            {/* Bell → Messages */}
+            {/* Bell → Messages with Live Badge */}
             <Link
               to="/admin/messages"
-              className="p-2 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors"
-              title="Messages & Candidatures"
+              className="relative p-2 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              title="Messages & Demandes"
             >
               <Bell className="w-4 h-4" />
+              {unreadMessagesCount > 0 && (
+                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500 ring-2 ring-white dark:ring-slate-900 animate-pulse" />
+              )}
             </Link>
 
             {/* Settings dropdown */}
             <div className="relative" ref={settingsRef}>
               <button
-                onClick={() => { setSettingsOpen(p => !p); setProfileOpen(false) }}
-                className="p-2 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors"
+                onClick={() => {
+                  setSettingsOpen((p) => !p)
+                  setProfileOpen(false)
+                }}
+                className="p-2 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                 title="Paramètres"
               >
                 <Settings className="w-4 h-4" />
               </button>
               {settingsOpen && (
-                <div className="absolute right-0 top-12 w-56 bg-white rounded-2xl shadow-2xl border border-gray-100 z-50 overflow-hidden py-1">
-                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider px-4 py-2">Préférences</p>
+                <div className="absolute right-0 top-12 w-56 bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 z-50 overflow-hidden py-1">
+                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-4 py-2">
+                    Préférences
+                  </p>
                   <button
                     onClick={toggleTheme}
-                    className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-slate-50 text-xs text-gray-700 font-medium transition-colors"
+                    className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-700/60 text-xs text-slate-700 dark:text-slate-200 font-semibold transition-colors cursor-pointer"
                   >
-                    {darkMode ? <Sun className="w-4 h-4 text-amber-500" /> : <Moon className="w-4 h-4 text-indigo-400" />}
+                    {darkMode ? (
+                      <Sun className="w-4 h-4 text-amber-500" />
+                    ) : (
+                      <Moon className="w-4 h-4 text-indigo-400" />
+                    )}
                     {darkMode ? 'Mode clair' : 'Mode sombre'}
                   </button>
-                  <button className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-slate-50 text-xs text-gray-700 font-medium transition-colors">
-                    <Palette className="w-4 h-4 text-purple-400" />
-                    Thème couleur
+                  <button
+                    onClick={() => {
+                      setCommandPaletteOpen(true)
+                      setSettingsOpen(false)
+                    }}
+                    className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-700/60 text-xs text-slate-700 dark:text-slate-200 font-semibold transition-colors cursor-pointer"
+                  >
+                    <Search className="w-4 h-4 text-purple-400" />
+                    Recherche rapide (Ctrl+K)
                   </button>
-                  <div className="border-t border-gray-50 mt-1 pt-1">
+                  <div className="border-t border-slate-100 dark:border-slate-700 mt-1 pt-1">
                     <button
-                      onClick={() => { navigate('/admin/utilisateurs'); setSettingsOpen(false) }}
-                      className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-slate-50 text-xs text-gray-700 font-medium transition-colors"
+                      onClick={() => {
+                        navigate('/admin/utilisateurs')
+                        setSettingsOpen(false)
+                      }}
+                      className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-700/60 text-xs text-slate-700 dark:text-slate-200 font-semibold transition-colors cursor-pointer"
                     >
                       <Shield className="w-4 h-4 text-emerald-500" />
                       Gérer les accès
@@ -320,8 +535,11 @@ export default function AdminLayout() {
             {/* Profile avatar dropdown */}
             <div className="relative" ref={profileRef}>
               <button
-                onClick={() => { setProfileOpen(p => !p); setSettingsOpen(false) }}
-                className="w-8 h-8 rounded-full overflow-hidden border-2 border-transparent hover:border-secondary/40 transition-all"
+                onClick={() => {
+                  setProfileOpen((p) => !p)
+                  setSettingsOpen(false)
+                }}
+                className="w-9 h-9 rounded-full overflow-hidden border-2 border-emerald-500/30 hover:border-emerald-500 transition-all cursor-pointer shadow-sm"
                 title="Mon profil"
               >
                 {(() => {
@@ -329,23 +547,23 @@ export default function AdminLayout() {
                   return photo ? (
                     <img src={photo} alt="Profil" className="w-full h-full object-cover" />
                   ) : (
-                    <div className="w-full h-full bg-[#0f1729] flex items-center justify-center text-white text-[11px] font-bold">
+                    <div className="w-full h-full bg-[#0B1528] flex items-center justify-center text-white text-xs font-bold">
                       {initials}
                     </div>
                   )
                 })()}
               </button>
               {profileOpen && (
-                <div className="absolute right-0 top-11 w-60 bg-white rounded-2xl shadow-2xl border border-gray-100 z-50 overflow-hidden">
-                  <div className="px-4 py-4 bg-gradient-to-br from-[#0f1729] to-[#0B4F9C] text-white">
+                <div className="absolute right-0 top-12 w-64 bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 z-50 overflow-hidden">
+                  <div className="px-4 py-4 bg-gradient-to-br from-[#0B1528] to-[#0B4F9C] text-white">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-secondary/40 shrink-0">
+                      <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-emerald-400/40 shrink-0">
                         {(() => {
                           const photo = localStorage.getItem('robomed_admin_photo')
                           return photo ? (
                             <img src={photo} alt="Profil" className="w-full h-full object-cover" />
                           ) : (
-                            <div className="w-full h-full bg-secondary/20 flex items-center justify-center text-secondary text-sm font-bold">
+                            <div className="w-full h-full bg-emerald-500/20 flex items-center justify-center text-emerald-400 text-sm font-bold">
                               {initials}
                             </div>
                           )
@@ -354,32 +572,38 @@ export default function AdminLayout() {
                       <div className="overflow-hidden">
                         <p className="text-sm font-bold truncate">{user?.name || 'Superadmin'}</p>
                         <p className="text-[11px] text-white/60 capitalize">
-                          {user?.role === 'superadmin' ? 'Super Administrateur' : (user?.role || 'Superadmin')}
+                          {user?.role === 'superadmin' ? 'Super Administrateur' : user?.role || 'Superadmin'}
                         </p>
                       </div>
                     </div>
                   </div>
                   <div className="py-1">
                     <button
-                      onClick={() => { navigate('/admin/profil'); setProfileOpen(false) }}
-                      className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-slate-50 text-xs text-gray-700 font-medium transition-colors"
+                      onClick={() => {
+                        navigate('/admin/profil')
+                        setProfileOpen(false)
+                      }}
+                      className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-700/60 text-xs text-slate-700 dark:text-slate-200 font-semibold transition-colors cursor-pointer"
                     >
-                      <User className="w-4 h-4 text-gray-400" />
-                      Mon compte
+                      <User className="w-4 h-4 text-slate-400" />
+                      Mon profil & Sécurité
                     </button>
                     <a
                       href="/"
                       target="_blank"
                       rel="noreferrer"
-                      className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-slate-50 text-xs text-gray-700 font-medium transition-colors"
+                      className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-700/60 text-xs text-slate-700 dark:text-slate-200 font-semibold transition-colors cursor-pointer"
                     >
-                      <Globe className="w-4 h-4 text-gray-400" />
+                      <Globe className="w-4 h-4 text-slate-400" />
                       Voir le site public
                     </a>
-                    <div className="border-t border-gray-50 mt-1 pt-1">
+                    <div className="border-t border-slate-100 dark:border-slate-700 mt-1 pt-1">
                       <button
-                        onClick={() => { handleLogout(); setProfileOpen(false) }}
-                        className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-red-50 text-xs text-red-600 font-semibold transition-colors"
+                        onClick={() => {
+                          handleLogout()
+                          setProfileOpen(false)
+                        }}
+                        className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-red-50 dark:hover:bg-red-500/10 text-xs text-red-600 dark:text-red-400 font-bold transition-colors cursor-pointer"
                       >
                         <LogOut className="w-4 h-4" />
                         Se déconnecter
@@ -389,16 +613,74 @@ export default function AdminLayout() {
                 </div>
               )}
             </div>
-
           </div>
         </header>
 
         {/* Page content */}
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#f8fafc]">
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#F8FAFC] dark:bg-[#070E1A]">
           <OfflineStatusBanner />
           <Outlet />
         </main>
       </div>
+
+      {/* ── COMMAND PALETTE SEARCH MODAL (Ctrl+K) ── */}
+      {commandPaletteOpen && (
+        <div
+          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-start justify-center pt-20 px-4"
+          onClick={() => setCommandPaletteOpen(false)}
+        >
+          <div
+            className="w-full max-w-lg bg-white dark:bg-slate-800 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center gap-3 px-4 py-3.5 border-b border-slate-200 dark:border-slate-700">
+              <Search className="w-4 h-4 text-slate-400 shrink-0" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Rechercher un module, rapport, stock, don..."
+                className="w-full bg-transparent text-sm font-medium focus:outline-none text-slate-800 dark:text-slate-100 placeholder:text-slate-400"
+                autoFocus
+              />
+              <button
+                onClick={() => setCommandPaletteOpen(false)}
+                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700"
+              >
+                ESC
+              </button>
+            </div>
+            <div className="max-h-72 overflow-y-auto p-2 space-y-1">
+              {filteredCommands.length === 0 ? (
+                <div className="p-4 text-center text-xs text-slate-400">
+                  Aucun résultat trouvé pour « {searchQuery} »
+                </div>
+              ) : (
+                filteredCommands.map((item) => {
+                  const Icon = item.icon
+                  return (
+                    <button
+                      key={item.to}
+                      onClick={() => {
+                        navigate(item.to)
+                        setCommandPaletteOpen(false)
+                        setSearchQuery('')
+                      }}
+                      className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/60 transition-colors text-left cursor-pointer"
+                    >
+                      <div className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-700 flex items-center justify-center shrink-0 text-slate-500 dark:text-slate-300">
+                        <Icon className="w-3.5 h-3.5" />
+                      </div>
+                      <span className="flex-1 truncate">{item.label}</span>
+                      <span className="text-[10px] text-slate-400 font-mono">{item.to}</span>
+                    </button>
+                  )
+                })
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
