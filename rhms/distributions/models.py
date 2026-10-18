@@ -39,6 +39,7 @@ class Distribution(models.Model):
                 defaults={'quantite': 0}
             )
 
+            stock_avant = stock.quantite
             diff = self.quantite - old_quantity
             if stock.quantite - diff < 0:
                 raise ValidationError({
@@ -49,13 +50,41 @@ class Distribution(models.Model):
             stock.save()
             super().save(*args, **kwargs)
 
+            # Traçabilité du mouvement de stock
+            from stocks.models import MouvementStock
+            mvt_type = 'sortie' if diff > 0 else 'retour'
+            MouvementStock.objects.create(
+                produit=self.produit,
+                stock=stock,
+                type_mouvement=mvt_type,
+                quantite=abs(diff),
+                stock_avant=stock_avant,
+                stock_apres=stock.quantite,
+                auteur=self.coordonnee,
+                motif=f"Distribution à {self.beneficiaire} ({self.lieu or 'Terrain'})",
+                reference_document=f"DIST-{self.pk}"
+            )
+
     def delete(self, *args, **kwargs):
         with transaction.atomic():
-            from stocks.models import Stock
+            from stocks.models import Stock, MouvementStock
             try:
                 stock = Stock.objects.select_for_update().get(produit=self.produit)
+                stock_avant = stock.quantite
                 stock.quantite += self.quantite
                 stock.save()
+
+                MouvementStock.objects.create(
+                    produit=self.produit,
+                    stock=stock,
+                    type_mouvement='retour',
+                    quantite=self.quantite,
+                    stock_avant=stock_avant,
+                    stock_apres=stock.quantite,
+                    auteur=self.coordonnee,
+                    motif=f"Annulation distribution à {self.beneficiaire}",
+                    reference_document=f"DIST-CANCEL-{self.pk}"
+                )
             except Stock.DoesNotExist:
                 pass
             super().delete(*args, **kwargs)

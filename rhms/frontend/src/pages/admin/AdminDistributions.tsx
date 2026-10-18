@@ -1,12 +1,19 @@
 import React, { useState, useEffect, useCallback } from 'react'
 import {
-  Truck, Plus, Search, Filter, Trash2, Download,
-  RefreshCw, Loader2, AlertCircle, CheckCircle2,
-  MapPin, Package, UserCheck, Calendar
+  Truck, Plus, Search, Trash2, Download,
+  RefreshCw, Loader2, CheckCircle2,
+  MapPin, Package
 } from 'lucide-react'
 import { exportToCSV } from '../../utils/exportCsv'
 import { distributionsAPI, stocksAPI, beneficiariesAPI } from '../../services/api'
 import { useToast } from '../../context/ToastContext'
+import {
+  isOnline,
+  enqueueOfflineAction,
+  cacheDataForOffline,
+  getCachedDataForOffline,
+  subscribeToSync,
+} from '../../utils/offlineSync'
 
 interface DistributionRecord {
   id: number
@@ -47,23 +54,45 @@ export default function AdminDistributions() {
       ])
 
       if (distRes) {
-        setDistributions(Array.isArray(distRes) ? distRes : (distRes.results || []))
+        const dList = Array.isArray(distRes) ? distRes : (distRes.results || [])
+        setDistributions(dList)
+        cacheDataForOffline('distributions', dList)
       }
       if (stockRes) {
-        setStocks(Array.isArray(stockRes) ? stockRes : (stockRes.results || []))
+        const sList = Array.isArray(stockRes) ? stockRes : (stockRes.results || [])
+        setStocks(sList)
+        cacheDataForOffline('stocks', sList)
       }
       if (benRes) {
-        setBeneficiaries(Array.isArray(benRes) ? benRes : (benRes.results || []))
+        const bList = Array.isArray(benRes) ? benRes : (benRes.results || [])
+        setBeneficiaries(bList)
+        cacheDataForOffline('beneficiaires', bList)
       }
     } catch {
-      toastError('Erreur de chargement', 'Vérifiez la connexion avec le serveur.')
+      const cachedDist = getCachedDataForOffline<DistributionRecord[]>('distributions')
+      const cachedStocks = getCachedDataForOffline<any[]>('stocks')
+      const cachedBen = getCachedDataForOffline<any[]>('beneficiaires')
+
+      if (cachedDist) setDistributions(cachedDist)
+      if (cachedStocks) setStocks(cachedStocks)
+      if (cachedBen) setBeneficiaries(cachedBen)
+
+      if (!cachedDist && !cachedStocks && !cachedBen) {
+        toastError('Erreur de chargement', 'Vérifiez la connexion avec le serveur.')
+      }
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [toastError])
 
   useEffect(() => {
     loadData()
+    const unsubscribe = subscribeToSync(() => {
+      if (isOnline()) {
+        loadData()
+      }
+    })
+    return () => unsubscribe()
   }, [loadData])
 
   const selectedStockItem = stocks.find((s) => s.id === Number(selectedProduit) || s.produit === Number(selectedProduit))
@@ -86,15 +115,55 @@ export default function AdminDistributions() {
       return
     }
 
-    setSaving(true)
-    try {
-      await distributionsAPI.create({
+    const payload = {
+      produit: Number(selectedProduit),
+      beneficiaire: Number(selectedBeneficiaire),
+      quantite: qty,
+      lieu,
+      notes,
+    }
+
+    // Gestion hors-ligne sur le terrain
+    if (!isOnline()) {
+      enqueueOfflineAction('DISTRIBUTION_CREATE', payload)
+      const optRecord: DistributionRecord = {
+        id: -Date.now(),
         produit: Number(selectedProduit),
+        produit_nom: selectedStockItem?.produit_nom || `Produit #${selectedProduit}`,
         beneficiaire: Number(selectedBeneficiaire),
+        beneficiaire_nom:
+          beneficiaries.find((b) => b.id === Number(selectedBeneficiaire))?.nom ||
+          `Bénéficiaire #${selectedBeneficiaire}`,
         quantite: qty,
         lieu,
         notes,
-      })
+        date_distribution: new Date().toISOString(),
+      }
+      setDistributions((prev) => [optRecord, ...prev])
+      if (selectedStockItem) {
+        setStocks((prev) =>
+          prev.map((s) =>
+            s.id === selectedStockItem.id
+              ? { ...s, quantite: Math.max(0, parseFloat(s.quantite) - qty) }
+              : s
+          )
+        )
+      }
+      success(
+        'Distribution enregistrée hors-ligne',
+        'Sauvegardée localement sur le terrain. Elle sera synchronisée au retour du réseau.'
+      )
+      setIsModalOpen(false)
+      setSelectedProduit('')
+      setSelectedBeneficiaire('')
+      setQuantite('')
+      setNotes('')
+      return
+    }
+
+    setSaving(true)
+    try {
+      await distributionsAPI.create(payload)
       success('Distribution enregistrée', 'Le stock a été déduit automatiquement avec succès.')
       setIsModalOpen(false)
       setSelectedProduit('')
@@ -103,6 +172,15 @@ export default function AdminDistributions() {
       setNotes('')
       await loadData()
     } catch (err: any) {
+      if (!isOnline() || !err.response) {
+        enqueueOfflineAction('DISTRIBUTION_CREATE', payload)
+        success(
+          'Enregistré hors-ligne (secours)',
+          'Coupure réseau survenue. Votre distribution a été conservée localement.'
+        )
+        setIsModalOpen(false)
+        return
+      }
       const msg = err.response?.data?.quantite?.[0] || 'Erreur lors de la distribution.'
       toastError('Erreur', msg)
     } finally {

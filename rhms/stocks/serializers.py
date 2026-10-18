@@ -49,3 +49,25 @@ class ProduitSerializer(serializers.ModelSerializer):
     class Meta:
         model = Produit
         fields = '__all__'
+
+
+class MouvementStockSerializer(serializers.ModelSerializer):
+    produit_nom = serializers.CharField(source='produit.nom', read_only=True)
+    unite_mesure = serializers.CharField(source='produit.unite_mesure', read_only=True)
+    auteur_nom = serializers.SerializerMethodField(read_only=True)
+
+    class Meta:
+        from .models import MouvementStock
+        model = MouvementStock
+        fields = [
+            'id', 'produit', 'produit_nom', 'unite_mesure', 'stock',
+            'type_mouvement', 'quantite', 'stock_avant', 'stock_apres',
+            'date_mouvement', 'auteur', 'auteur_nom', 'motif', 'reference_document'
+        ]
+        read_only_fields = ['stock_avant', 'stock_apres', 'date_mouvement', 'auteur']
+
+    def get_auteur_nom(self, obj):
+        if obj.auteur:
+            return f"{obj.auteur.first_name} {obj.auteur.last_name}".strip() or obj.auteur.username
+        return "Système"
+

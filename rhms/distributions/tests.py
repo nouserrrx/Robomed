@@ -57,3 +57,18 @@ class DistributionStockLogicTests(TestCase):
         dist.delete()
         self.stock.refresh_from_db()
         self.assertEqual(self.stock.quantite, 100)
+
+    def test_distribution_creates_mouvement_stock(self):
+        from stocks.models import MouvementStock
+        dist = Distribution.objects.create(
+            produit=self.produit,
+            beneficiaire=self.beneficiaire,
+            quantite=15,
+            lieu="Mandélia"
+        )
+        mvt = MouvementStock.objects.filter(reference_document=f"DIST-{dist.pk}").first()
+        self.assertIsNotNone(mvt)
+        self.assertEqual(mvt.type_mouvement, 'sortie')
+        self.assertEqual(mvt.quantite, 15)
+        self.assertEqual(mvt.stock_avant, 100)
+        self.assertEqual(mvt.stock_apres, 85)
