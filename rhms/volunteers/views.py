@@ -67,11 +67,16 @@ class BenevoleViewSet(ModelViewSet):
         benevole.statut = True
         benevole.save()
         if benevole.utilisateur:
-            benevole.utilisateur.is_approved = True
-            benevole.utilisateur.role = 'benevole'
-            benevole.utilisateur.save()
+            u = benevole.utilisateur
+            u.is_approved = True
+            u.role = 'benevole'
+            token = None
+            if not u.has_usable_password() or not u.password:
+                from accounts.views import reset_signer
+                token = reset_signer.sign(f"{u.id}:{u.password[-12:]}")
+            u.save()
             from backend.emails import send_volunteer_approval_email
-            send_volunteer_approval_email(benevole)
+            send_volunteer_approval_email(benevole, activation_token=token)
         return Response({'status': 'approved', 'message': 'Candidature approuvée avec succès.'})
 
     @action(detail=True, methods=['post'], permission_classes=[IsAdminOrCoordinator])

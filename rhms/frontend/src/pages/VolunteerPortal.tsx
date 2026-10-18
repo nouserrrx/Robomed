@@ -1,16 +1,14 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
-  Users, Award, Calendar, MapPin, Clock, CheckCircle2,
-  Sparkles, FileText, Send, Heart, BookOpen, Droplets,
-  PlusCircle, Download, ArrowRight, ShieldCheck
+  Users, Award, MapPin, Clock, CheckCircle2,
+  Send, Download, ArrowRight
 } from 'lucide-react'
 import Button from '../components/ui/Button'
 import { useAuth } from '../context/AuthContext'
-import { useLanguage } from '../context/LanguageContext'
 import { useToast } from '../context/ToastContext'
 import CertificateModal from '../components/CertificateModal'
-import { api } from '../services/api'
+import { api, missionsAPI, candidaturesAPI } from '../services/api'
 
 interface Mission {
   id: string
@@ -83,7 +81,6 @@ const openMissions: Mission[] = [
 
 export default function VolunteerPortal() {
   const { user } = useAuth()
-  const { t } = useLanguage()
   const toast = useToast()
 
   const [missionsList, setMissionsList] = useState<Mission[]>(openMissions)
@@ -91,6 +88,7 @@ export default function VolunteerPortal() {
   const [selectedMission, setSelectedMission] = useState<Mission | null>(null)
   const [showCertModal, setShowCertModal] = useState(false)
   const [appliedMissions, setAppliedMissions] = useState<string[]>([])
+  const [userCandidatures, setUserCandidatures] = useState<any[]>([])
   const [submittingApply, setSubmittingApply] = useState(false)
 
   const [formData, setFormData] = useState({
@@ -99,11 +97,26 @@ export default function VolunteerPortal() {
     availability: 'weekends',
   })
 
+  // Charger les candidatures du bénévole connecté
+  const refreshCandidatures = () => {
+    if (user) {
+      candidaturesAPI.getAll().then(res => {
+        const list = Array.isArray(res) ? res : (res?.results || [])
+        setUserCandidatures(list)
+      }).catch(() => {})
+    }
+  }
+
+  useEffect(() => {
+    refreshCandidatures()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user])
+
   // Charger les missions créées sur le backend en temps réel
   useEffect(() => {
-    api.get('/projects/missions/')
+    missionsAPI.getAll()
       .then(res => {
-        const list = Array.isArray(res.data) ? res.data : (res.data?.results || [])
+        const list = Array.isArray(res) ? res : (res?.results || [])
         if (list.length > 0) {
           const mapped: Mission[] = list.map((m: any) => ({
             id: String(m.id),
@@ -114,7 +127,7 @@ export default function VolunteerPortal() {
             commitment: 'Flexible',
             description: m.description || 'Action humanitaire et engagement terrain.',
             spotsTotal: 10,
-            spotsFilled: 4,
+            spotsFilled: m.nb_candidatures || 0,
             status: m.statut === 'en_cours' ? 'urgent' : 'open',
             skills: ['Solidarité', 'Engagement'],
           }))
@@ -135,17 +148,26 @@ export default function VolunteerPortal() {
 
     setSubmittingApply(true)
     try {
-      await api.post('/volunteers/', {
-        competences: `Candidature pour la mission : ${selectedMission.title}. Motivation : ${formData.motivation}`,
-        disponibilites: formData.availability,
-        applicant_name: user?.name || '',
-        applicant_email: user?.email || '',
-        applicant_phone: formData.phone,
-      })
+      const numId = Number(selectedMission.id)
+      if (!isNaN(numId) && numId > 0 && user) {
+        await missionsAPI.apply(numId, {
+          motivation: formData.motivation,
+          disponibilites: formData.availability,
+        })
+      } else {
+        await api.post('/volunteers/', {
+          competences: `Candidature pour la mission : ${selectedMission.title}. Motivation : ${formData.motivation}`,
+          disponibilites: formData.availability,
+          applicant_name: user?.name || '',
+          applicant_email: user?.email || '',
+          applicant_phone: formData.phone,
+        })
+      }
       setAppliedMissions(prev => [...prev, selectedMission.id])
-      toast.success('Candidature transmise avec succès !', `Votre inscription à la mission "${selectedMission.title}" a été enregistrée en base de données et transmise au coordinateur.`)
+      toast.success('Candidature transmise avec succès !', `Votre inscription à la mission "${selectedMission.title}" a été enregistrée et transmise à la coordination.`)
       setSelectedMission(null)
       setFormData({ motivation: '', phone: '', availability: 'weekends' })
+      refreshCandidatures()
     } catch {
       toast.error('Erreur', 'Impossible de transmettre la candidature. Vérifiez votre connexion.')
     } finally {
@@ -213,6 +235,75 @@ export default function VolunteerPortal() {
             <div className="text-xs text-gray-500">100% à impact direct</div>
           </div>
         </div>
+
+        {/* ──────────────── MES CANDIDATURES & ATTESTATIONS ──────────────── */}
+        {user && userCandidatures.length > 0 && (
+          <div className="bg-white dark:bg-gray-900 rounded-3xl p-6 sm:p-8 border border-gray-100 dark:border-gray-800 shadow-sm space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-lg font-black text-gray-900 dark:text-white flex items-center gap-2">
+                  <Award className="w-5 h-5 text-emerald-600" /> Mes Inscriptions & Attestations Certifiées
+                </h3>
+                <p className="text-xs text-gray-400">
+                  Suivi de vos participations terrain et téléchargement de vos attestations officielles.
+                </p>
+              </div>
+              <span className="text-xs font-mono px-3 py-1 bg-emerald-50 text-emerald-700 rounded-full font-bold">
+                {userCandidatures.length} mission(s)
+              </span>
+            </div>
+
+            <div className="divide-y divide-gray-100 dark:divide-gray-800">
+              {userCandidatures.map((cand: any) => {
+                const statusStyles: Record<string, string> = {
+                  en_attente: 'bg-amber-50 text-amber-700 border-amber-200',
+                  validee: 'bg-blue-50 text-blue-700 border-blue-200',
+                  terminee: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                  refusee: 'bg-red-50 text-red-700 border-red-200',
+                }
+                const statusLabels: Record<string, string> = {
+                  en_attente: 'En examen par la coordination',
+                  validee: 'Inscrit(e) / Validé(e)',
+                  terminee: 'Mission accomplie & Certifiée',
+                  refusee: 'Non retenue',
+                }
+                return (
+                  <div key={cand.id} className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                      <h4 className="font-bold text-sm text-gray-900 dark:text-white">
+                        {cand.mission_titre || 'Mission humanitaire'}
+                      </h4>
+                      <p className="text-xs text-gray-400 mt-0.5">
+                        Projet : {cand.projet_titre || 'RoBomed'} • Postulé le {new Date(cand.date_candidature).toLocaleDateString('fr-FR')}
+                      </p>
+                      {cand.heures_validees > 0 && (
+                        <p className="text-xs text-emerald-600 font-bold mt-1">
+                          🎖️ {cand.heures_validees} heures de bénévolat validées
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-3">
+                      <span className={`px-3 py-1 rounded-full text-xs font-bold border ${statusStyles[cand.statut] || 'bg-slate-100'}`}>
+                        {statusLabels[cand.statut] || cand.statut}
+                      </span>
+                      {(cand.statut === 'terminee' || cand.statut === 'validee') && (
+                        <a
+                          href={candidaturesAPI.getAttestationUrl(cand.id)}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all shadow-sm"
+                        >
+                          <Download className="w-3.5 h-3.5" /> Attestation PDF
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        )}
 
         {/* ──────────────── MISSIONS CATALOG ──────────────── */}
         <div className="space-y-6">
@@ -423,9 +514,10 @@ export default function VolunteerPortal() {
                       type="submit"
                       variant="secondary"
                       size="md"
+                      disabled={submittingApply}
                       className="gap-2"
                     >
-                      <Send className="w-4 h-4" /> Envoyer ma candidature
+                      <Send className="w-4 h-4" /> {submittingApply ? 'Envoi en cours...' : 'Envoyer ma candidature'}
                     </Button>
                   </div>
                 </form>

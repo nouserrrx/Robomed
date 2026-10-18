@@ -42,3 +42,30 @@ class Mission(models.Model):
     def __str__(self) -> str:
         return f"{self.titre} - {self.projet.titre}"
 
+
+class MissionCandidature(models.Model):
+    STATUT_CHOICES = [
+        ('en_attente', 'En attente'),
+        ('validee', 'Validée'),
+        ('refusee', 'Refusée'),
+        ('terminee', 'Mission accomplie'),
+    ]
+    mission = models.ForeignKey(Mission, on_delete=models.CASCADE, related_name='candidatures')
+    benevole = models.ForeignKey('volunteers.Benevole', on_delete=models.CASCADE, related_name='candidatures')
+    statut = models.CharField(max_length=20, choices=STATUT_CHOICES, default='en_attente')
+    motivation = models.TextField(blank=True)
+    disponibilites = models.CharField(max_length=200, blank=True)
+    heures_validees = models.PositiveIntegerField(default=0, help_text="Nombre d'heures de bénévolat accomplies et certifiées")
+    date_candidature = models.DateTimeField(auto_now_add=True)
+    notes_coordination = models.TextField(blank=True)
+
+    objects = models.Manager()
+
+    class Meta:
+        ordering = ['-date_candidature']
+        unique_together = ('mission', 'benevole')
+
+    def __str__(self) -> str:
+        return f"Candidature de {self.benevole} à {self.mission.titre} ({self.statut})"
+
+
