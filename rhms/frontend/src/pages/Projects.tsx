@@ -47,19 +47,19 @@ export default function Projects() {
     async function loadProjects() {
       setLoading(true)
       const data = await projectsAPI.getAll()
-      if (Array.isArray(data) && data.length > 0) {
+      if (Array.isArray(data)) {
         const mapped = data.map((p: any) => ({
           id: p.id || String(p.titre),
           titre: p.titre || p.name,
           description: p.description || '',
-          lieu: p.lieu || p.location || 'Tchad / Canada',
+          lieu: p.localisation || p.lieu || p.location || 'Tchad / Canada',
           statut: p.statut || p.status || 'en-cours',
           categorie: p.categorie || p.category || 'Santé',
-          budget: p.budget || 1000000,
-          collecte: p.collecte || p.budget_collecte || 750000,
-          progres: p.progres || (p.budget ? Math.round(((p.collecte || 0) / p.budget) * 100) : 75),
-          beneficiaires: p.beneficiaires || 500,
-          benevoles: p.benevoles || 12,
+          budget: p.budget || 0,
+          collecte: p.collecte || p.budget_collecte || 0,
+          progres: p.progression !== undefined ? p.progression : (p.progres || 0),
+          beneficiaires: p.beneficiaires || 0,
+          benevoles: p.benevoles || (p.missions ? p.missions.length : 0),
           image: p.image || 'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=800&q=80',
         }))
         setProjectList(mapped)

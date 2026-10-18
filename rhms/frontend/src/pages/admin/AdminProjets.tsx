@@ -39,17 +39,6 @@ const emojisMap: Record<string, string> = {
   a_venir: '📋',
 }
 
-const standardProjectTitles = [
-  "Distribution de kits scolaires",
-  "Puits d'eau potable & Assainissement",
-  "Soutien aux enfants en oncologie pédiatrique",
-  "Visites & Réconfort en Soins Palliatifs",
-  "Distribution de jouets & friandises solidaires",
-  "Sensibilisation à l'hygiène et santé communautaire",
-  "Bourses d'études & Équipements éducatifs",
-  "Parrainage d'écoles & Matériel informatique",
-]
-
 export default function AdminProjets() {
   const [projets, setProjets] = useState<Projet[]>([])
   const [loading, setLoading] = useState(true)
@@ -63,8 +52,7 @@ export default function AdminProjets() {
   const [editingProjet, setEditingProjet] = useState<Projet | null>(null)
 
   // Form state
-  const [formTitreSelect, setFormTitreSelect] = useState(standardProjectTitles[0])
-  const [formCustomTitre, setFormCustomTitre] = useState('')
+  const [formTitre, setFormTitre] = useState('')
   const [formDesc, setFormDesc] = useState('')
   const [formStatut, setFormStatut] = useState<Projet['statut']>('a_venir')
   const [formProgression, setFormProgression] = useState(0)
@@ -164,8 +152,7 @@ export default function AdminProjets() {
 
   const openCreateModal = () => {
     setEditingProjet(null)
-    setFormTitreSelect(standardProjectTitles[0])
-    setFormCustomTitre('')
+    setFormTitre('')
     setFormDesc('')
     setFormStatut('a_venir')
     setFormProgression(0)
@@ -177,13 +164,7 @@ export default function AdminProjets() {
 
   const openEditModal = (p: Projet) => {
     setEditingProjet(p)
-    if (standardProjectTitles.includes(p.titre)) {
-      setFormTitreSelect(p.titre)
-      setFormCustomTitre('')
-    } else {
-      setFormTitreSelect('__custom__')
-      setFormCustomTitre(p.titre)
-    }
+    setFormTitre(p.titre)
     setFormDesc(p.description)
     setFormStatut(p.statut)
     setFormProgression(p.progression)
@@ -195,7 +176,7 @@ export default function AdminProjets() {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault()
-    const finalTitre = formTitreSelect === '__custom__' ? formCustomTitre.trim() : formTitreSelect
+    const finalTitre = formTitre.trim()
     if (!finalTitre) return
     setSaving(true)
 
@@ -428,38 +409,15 @@ export default function AdminProjets() {
               <div>
                 <label className="block text-xs font-bold text-gray-700 mb-1">
                   Titre du projet *
-                  <span className="text-gray-400 font-normal ml-1">(Sélectionnez ou saisissez)</span>
                 </label>
-                <select
-                  value={formTitreSelect}
-                  onChange={e => {
-                    setFormTitreSelect(e.target.value)
-                    if (e.target.value !== '__custom__') setFormCustomTitre('')
-                  }}
-                  className="w-full px-3.5 py-2.5 bg-white border border-gray-300 rounded-xl text-xs text-gray-900 outline-none focus:ring-2 focus:ring-secondary/40 focus:border-secondary/60 transition-all"
-                >
-                  {standardProjectTitles.map(t => (
-                    <option key={t} value={t}>{t}</option>
-                  ))}
-                  <option value="__custom__">✏️ Autre (saisir un titre personnalisé)...</option>
-                </select>
-
-                {formTitreSelect === '__custom__' && (
-                  <div className="mt-2">
-                    <input
-                      type="text"
-                      required
-                      value={formCustomTitre}
-                      onChange={e => setFormCustomTitre(e.target.value)}
-                      placeholder="Saisissez le titre personnalisé du projet..."
-                      autoFocus
-                      className="w-full px-3.5 py-2.5 bg-amber-50 border border-amber-300 rounded-xl text-xs text-gray-900 placeholder-gray-400 outline-none focus:ring-2 focus:ring-amber-400/40 focus:border-amber-400 transition-all"
-                    />
-                    <p className="text-[10px] text-amber-600 mt-1 font-medium">
-                      💡 Ce nouveau titre sera enregistré pour ce projet.
-                    </p>
-                  </div>
-                )}
+                <input
+                  type="text"
+                  required
+                  value={formTitre}
+                  onChange={e => setFormTitre(e.target.value)}
+                  placeholder="Ex: Forage d'eau potable, Soutien scolaire, Clinique mobile..."
+                  className="w-full px-3.5 py-2.5 bg-white border border-gray-300 rounded-xl text-xs text-gray-900 placeholder-gray-400 outline-none focus:ring-2 focus:ring-secondary/40 focus:border-secondary/60 transition-all font-medium"
+                />
               </div>
 
               <div>

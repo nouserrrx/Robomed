@@ -7,7 +7,7 @@ class Campagne(models.Model):
         ('terminee', 'Terminée'),
         ('a_venir', 'À venir'),
     ]
-    projet = models.ForeignKey('projects.Projet', on_delete=models.CASCADE, null=True, blank=True, related_name='campagnes')
+    projet = models.ForeignKey('projects.Projet', on_delete=models.SET_NULL, null=True, blank=True, related_name='campagnes')
     titre = models.CharField(max_length=200)
     description = models.TextField()
     objectif = models.DecimalField(max_digits=12, decimal_places=2)

@@ -1,34 +1,19 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import {
   Heart, ArrowRight, Users, Globe,
   Apple, HeartPulse, Droplet, BookOpen, Leaf,
-  GraduationCap, Sparkles, MapPin, CheckCircle2,
-  Quote, Cpu, ChevronRight, ShieldCheck
+  GraduationCap, Sparkles, CheckCircle2,
+  Quote, Cpu, ShieldCheck
 } from 'lucide-react'
 import Button from '../components/ui/Button'
 import { useLanguage } from '../context/LanguageContext'
-import { api } from '../services/api'
 import ImpactMap from '../components/shared/ImpactMap'
-import { CardSkeleton } from '../components/ui/Skeleton'
 
 export default function Home() {
-  const { t, language } = useLanguage()
-  const langKey = (language || 'fr') as 'fr' | 'en' | 'ar'
+  const { t } = useLanguage()
   const [activeImpactTab, setActiveImpactTab] = useState<'tchad' | 'canada'>('tchad')
-  const [realProjects, setRealProjects] = useState<any[]>([])
-  const [loadingProjects, setLoadingProjects] = useState(true)
-
-  useEffect(() => {
-    api.get('/projects/')
-      .then(res => {
-        const data = Array.isArray(res.data) ? res.data : (res.data?.results || [])
-        setRealProjects(data)
-      })
-      .catch(() => setRealProjects([]))
-      .finally(() => setLoadingProjects(false))
-  }, [])
 
   const quickNav = [
     {
@@ -291,106 +276,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ──────────────── FEATURED PROJECTS GRID ──────────────── */}
-      <section className="py-20 bg-slate-50/80 dark:bg-gray-950 border-y border-gray-100 dark:border-gray-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-12 gap-4">
-            <div>
-              <span className="text-secondary text-xs font-extrabold uppercase tracking-widest block mb-1">
-                {t('projectsSubtitle')}
-              </span>
-              <h2 className="text-3xl sm:text-4xl font-black text-gray-900 dark:text-white tracking-tight">
-                {t('projectsTitle')}
-              </h2>
-            </div>
-            <Link to="/projets">
-              <Button variant="outline" size="sm" className="bg-white dark:bg-gray-800 dark:text-white font-extrabold shadow-sm">
-                {t('seeAllProjects')} <ChevronRight className="w-4 h-4 ml-1" />
-              </Button>
-            </Link>
-          </div>
 
-          {loadingProjects ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <CardSkeleton />
-              <CardSkeleton />
-            </div>
-          ) : realProjects.length === 0 ? (
-            <div className="bg-white dark:bg-gray-900 rounded-3xl p-12 text-center border border-gray-100 dark:border-gray-800">
-              <Sparkles className="w-10 h-10 text-emerald-500 mx-auto mb-3" />
-              <h3 className="font-extrabold text-base text-gray-900 dark:text-white">Nos Projets en Déploiement</h3>
-              <p className="text-xs text-gray-400 mt-1 max-w-md mx-auto">
-                Explorez nos actions de terrain ci-dessous sur notre carte d'impact en direct.
-              </p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {realProjects.map((p: any, i: number) => {
-                const title = typeof p.titre === 'object' ? p.titre[langKey] || p.titre.fr : p.titre
-                const desc = typeof p.description === 'object' ? p.description[langKey] || p.description.fr : p.description
-                const location = typeof p.lieu === 'object' ? p.lieu[langKey] || p.lieu.fr : (p.lieu || 'Tchad / Canada')
-                const budget = p.budget ? `${parseFloat(p.budget).toLocaleString()} FCFA` : '—'
-                const progress = p.progres || 0
-
-                return (
-                  <motion.div
-                    key={p.id || i}
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: i * 0.1 }}
-                    className="bg-white dark:bg-gray-900 rounded-3xl p-7 border border-gray-100 dark:border-gray-800 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between"
-                  >
-                    <div>
-                      <div className="flex items-start justify-between gap-3 mb-4">
-                        <div className="flex items-center gap-3">
-                          <span className="text-3xl p-2 bg-emerald-50 dark:bg-gray-800 rounded-2xl border border-emerald-100 dark:border-gray-700">🌱</span>
-                          <div>
-                            <h3 className="font-extrabold text-gray-900 dark:text-white text-base sm:text-lg">{title}</h3>
-                            <span className="text-xs font-bold text-gray-500 dark:text-gray-400 flex items-center gap-1 mt-0.5">
-                              <MapPin className="w-3.5 h-3.5 text-secondary" /> {location}
-                            </span>
-                          </div>
-                        </div>
-                        <span className="px-3 py-1 bg-emerald-50 dark:bg-gray-800 text-emerald-700 dark:text-emerald-300 rounded-full text-xs font-extrabold border border-emerald-100 dark:border-gray-700 shadow-sm capitalize">
-                          {p.categorie || 'Action'}
-                        </span>
-                      </div>
-                      <p className="text-gray-600 dark:text-gray-300 text-xs leading-relaxed mb-6">{desc}</p>
-                    </div>
-
-                    {/* Progress bar & action */}
-                    <div className="space-y-4 pt-4 border-t border-gray-100 dark:border-gray-800">
-                      <div>
-                        <div className="flex justify-between text-xs font-bold text-gray-700 dark:text-gray-300 mb-1.5">
-                          <span>{t('progressLabel')}</span>
-                          <span className="text-secondary">{progress}%</span>
-                        </div>
-                        <div className="w-full h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
-                          <div className="h-full bg-secondary rounded-full" style={{ width: `${progress}%` }} />
-                        </div>
-                      </div>
-
-                      <div className="flex items-center justify-between">
-                        <div className="text-xs">
-                          <span className="text-gray-400 block text-[10px] font-semibold">{t('budgetLabel')}</span>
-                          <span className="font-extrabold text-gray-900 dark:text-white">{budget}</span>
-                        </div>
-                        <Link
-                          to="/faire-un-don"
-                          className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-secondary text-white rounded-xl text-xs font-extrabold hover:bg-emerald-600 transition-colors shadow-md shadow-emerald-500/20"
-                        >
-                          <Heart className="w-3.5 h-3.5 fill-current" /> {t('supportBtn')}
-                        </Link>
-                      </div>
-                    </div>
-                  </motion.div>
-                )
-              })}
-            </div>
-          )}
-        </div>
-      </section>
 
       {/* ──────────────── INTERACTIVE IMPACT MAP SECTION ──────────────── */}
       <section className="py-16 bg-slate-50 dark:bg-[#070E1A]">
