@@ -30,6 +30,7 @@ services:
       DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-contact@robomed.org}
     volumes:
       - media_volume:/app/media
+      - static_volume:/app/staticfiles
     ports:
       - "8000:8000"
 
@@ -41,9 +42,13 @@ services:
     restart: always
     depends_on:
       - backend
+    volumes:
+      - static_volume:/usr/share/nginx/staticfiles:ro
+      - media_volume:/usr/share/nginx/media:ro
     ports:
       - "80:80"
 
 volumes:
   postgres_data:
   media_volume:
+  static_volume:

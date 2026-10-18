@@ -5,10 +5,12 @@ __pycache__/
 *.sqlite3
 db.sqlite3
 media/
+staticfiles/
 venv/
 env/
 .env
 cleanup_log.txt
+*.log
 
 # Node / Vite
 node_modules/
