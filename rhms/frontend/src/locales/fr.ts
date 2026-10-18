@@ -12,6 +12,7 @@ export const fr: Record<string, string> = {
   "donorPortalNav": "Espace Donateur",
   "volunteerPortalNav": "Espace Bénévole",
   "transparencyNav": "Transparence",
+  "blogNav": "Blog",
   "legalNav": "Mentions Légales",
   "learnMore": "En savoir plus",
   "seeAll": "Voir tout",

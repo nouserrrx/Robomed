@@ -12,6 +12,7 @@ export const ar: Record<string, string> = {
   "donorPortalNav": "بوابة المتبرعين",
   "volunteerPortalNav": "بوابة المتطوعين",
   "transparencyNav": "الشفافية",
+  "blogNav": "المدونة",
   "legalNav": "الإشعار القانوني",
   "learnMore": "اعرف أكثر",
   "seeAll": "عرض الكل",

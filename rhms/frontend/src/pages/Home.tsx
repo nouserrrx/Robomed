@@ -5,7 +5,7 @@ import {
   Heart, ArrowRight, Users, Globe,
   Apple, HeartPulse, Droplet, BookOpen, Leaf,
   GraduationCap, Sparkles, CheckCircle2,
-  Quote, Cpu, ShieldCheck
+  Quote, Cpu
 } from 'lucide-react'
 import Button from '../components/ui/Button'
 import { useLanguage } from '../context/LanguageContext'
@@ -322,19 +322,19 @@ export default function Home() {
               </Link>
             </div>
 
-            {/* Box 3: Transparence Financière */}
+            {/* Box 3: Le Blog & Récits */}
             <div className="p-7 rounded-3xl bg-white/5 border border-white/10 backdrop-blur-md flex flex-col justify-between space-y-4 hover:bg-white/10 transition-all">
               <div className="space-y-2">
                 <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
-                  <ShieldCheck className="w-5 h-5" />
+                  <BookOpen className="w-5 h-5" />
                 </div>
-                <h3 className="text-lg font-bold text-white">Transparence 100%</h3>
+                <h3 className="text-lg font-bold text-white">Le Blog RoBomed</h3>
                 <p className="text-xs text-white/70 leading-relaxed">
-                  Consultez nos bilans financiers certifiés : 87% de nos ressources sont directement investies dans les actions terrain.
+                  Suivez les récits de nos missions, nos articles exclusifs et les témoignages émouvants de nos équipes sur le terrain.
                 </p>
               </div>
-              <Link to="/transparence" className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-400 hover:text-amber-300">
-                Consulter les bilans financiers <ArrowRight className="w-3.5 h-3.5" />
+              <Link to="/blog" className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-400 hover:text-amber-300">
+                Explorer le blog <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
 

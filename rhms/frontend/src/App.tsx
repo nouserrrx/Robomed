@@ -1,5 +1,5 @@
 import React, { Component, Suspense, type ReactNode } from 'react'
-import { Routes, Route, Outlet } from 'react-router-dom'
+import { Routes, Route, Outlet, Navigate } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
 import { ThemeProvider } from './context/ThemeContext'
 import { LanguageProvider } from './context/LanguageContext'
@@ -18,7 +18,7 @@ const Connexion = React.lazy(() => import('./pages/Connexion'))
 const Don = React.lazy(() => import('./pages/Don'))
 const DonorPortal = React.lazy(() => import('./pages/DonorPortal'))
 const VolunteerPortal = React.lazy(() => import('./pages/VolunteerPortal'))
-const Transparence = React.lazy(() => import('./pages/Transparence'))
+const Blog = React.lazy(() => import('./pages/Blog'))
 const Legal = React.lazy(() => import('./pages/Legal'))
 const NotFound = React.lazy(() => import('./pages/NotFound'))
 
@@ -139,7 +139,8 @@ function App() {
                     <Route path="/faire-un-don" element={<Don />} />
                     <Route path="/espace-donateur" element={<DonorPortal />} />
                     <Route path="/espace-benevole" element={<VolunteerPortal />} />
-                    <Route path="/transparence" element={<Transparence />} />
+                    <Route path="/blog" element={<Blog />} />
+                    <Route path="/transparence" element={<Navigate to="/blog" replace />} />
                     <Route path="/mentions-legales" element={<Legal />} />
                     <Route path="*" element={<NotFound />} />
                   </Route>

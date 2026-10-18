@@ -32,9 +32,9 @@ export default function Navbar() {
     { to: '/', label: t('home') },
     { to: '/nos-actions', label: t('actions') },
     { to: '/projets', label: t('projects') },
-    { to: '/transparence', label: t('transparencyNav') },
     { to: '/actualites', label: t('news') },
     { to: '/galerie', label: t('gallery') },
+    { to: '/blog', label: t('blogNav') },
     { to: '/contact', label: t('contact') },
     { to: '/a-propos', label: t('about') },
   ]

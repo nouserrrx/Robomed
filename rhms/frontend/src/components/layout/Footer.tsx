@@ -68,11 +68,11 @@ export default function Footer() {
     { to: '/a-propos', label: t('about') },
     { to: '/nos-actions', label: t('actions') },
     { to: '/projets', label: t('projects') },
-    { to: '/transparence', label: t('transparencyNav') },
     { to: '/espace-donateur', label: t('donorPortalNav') },
     { to: '/espace-benevole', label: t('volunteerPortalNav') },
     { to: '/actualites', label: t('news') },
     { to: '/galerie', label: t('gallery') },
+    { to: '/blog', label: t('blogNav') },
     { to: '/contact', label: t('contact') },
   ]
 
@@ -217,7 +217,7 @@ export default function Footer() {
           <div className="flex items-center gap-5 text-xs font-semibold text-gray-500">
             <Link to="/mentions-legales" className="hover:text-gray-300 transition-colors">{t('legalNotice')}</Link>
             <Link to="/mentions-legales" className="hover:text-gray-300 transition-colors">{t('privacyPolicy')}</Link>
-            <Link to="/transparence" className="hover:text-gray-300 transition-colors">{t('transparencyNav')}</Link>
+            <Link to="/blog" className="hover:text-gray-300 transition-colors">{t('blogNav')}</Link>
           </div>
         </div>
       </div>

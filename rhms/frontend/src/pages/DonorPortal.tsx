@@ -297,9 +297,9 @@ export default function DonorPortal() {
                 Grâce à votre soutien continu, nos 8 jeunes fondateurs poursuivent leurs missions sur le terrain sans aucun intermédiaire commercial.
               </p>
             </div>
-            <Link to="/transparence">
+            <Link to="/blog">
               <Button variant="secondary" size="md" className="whitespace-nowrap gap-2">
-                Consulter notre Transparence <ArrowRight className="w-4 h-4" />
+                Lire nos récits sur le Blog <ArrowRight className="w-4 h-4" />
               </Button>
             </Link>
           </div>
