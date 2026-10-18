@@ -1,0 +1,23 @@
+{
+  "short_name": "RoBomed RHMS",
+  "name": "RoBomed RHMS – Gestion Humanitaire & Médicale",
+  "description": "Système de gestion humanitaire Canada & Tchad avec support terrain hors-ligne pour la logistique, les bénéficiaires et les distributions.",
+  "icons": [
+    {
+      "src": "/logo.jpeg",
+      "type": "image/jpeg",
+      "sizes": "192x192"
+    },
+    {
+      "src": "/logo.jpeg",
+      "type": "image/jpeg",
+      "sizes": "512x512"
+    }
+  ],
+  "start_url": "/",
+  "background_color": "#0B4F9C",
+  "theme_color": "#0B4F9C",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "scope": "/"
+}
