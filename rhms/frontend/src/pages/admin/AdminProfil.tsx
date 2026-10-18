@@ -25,7 +25,7 @@ export default function AdminProfil() {
 
   // Form state
   const [name, setName]       = useState(user?.name || 'Administrateur')
-  const [email, setEmail]     = useState(user?.email || 'admin@robomed.org')
+  const [email, setEmail]     = useState(user?.email || '')
   const [phone, setPhone]     = useState((user as any)?.phone || '')
   const [address, setAddress] = useState((user as any)?.address || '')
   const [newPass, setNewPass] = useState('')
