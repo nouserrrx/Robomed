@@ -40,7 +40,7 @@ class VerificationSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Certificat
-        fields = ['numero', 'type_label', 'titulaire_nom', 'fonction', 'branche', 'details', 'heures',
+        fields = ['numero', 'type_label', 'titulaire_nom', 'fonction', 'details', 'heures',
                   'date_emission', 'signataire_nom', 'signataire_titre', 'revoque', 'date_revocation', 'valide']
 
     def get_valide(self, obj):

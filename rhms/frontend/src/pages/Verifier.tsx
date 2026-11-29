@@ -151,7 +151,6 @@ function Details({ data }: { data: any }) {
   const rows = [
     ['Document', data.type_label],
     ['Fonction', data.fonction],
-    ['Branche', data.branche],
     ['Mission', data.details],
     ['Heures certifiées', data.heures ? `${data.heures} h` : ''],
     ["Délivré le", dateFr(data.date_emission)],

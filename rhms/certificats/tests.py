@@ -33,7 +33,7 @@ class CertificatTests(TestCase):
         self.assertRegex(cert.code, r'^[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{2}$')
         self.assertEqual(cert.titulaire_nom, 'Khatera Amiri')
         self.assertEqual(cert.fonction, 'Rédactrice & Communication')
-        self.assertEqual(cert.branche, 'Canada')            # drapeau retiré
+        self.assertEqual(cert.branche, '')  # la fonction s'exerce au sein de l'association, pas d'une branche
         self.assertEqual(cert.signataire_nom, 'Aïcha Baradine')
         self.assertEqual(cert.emis_par, self.admin)
 
@@ -51,6 +51,13 @@ class CertificatTests(TestCase):
         self.assertEqual(res.status_code, status.HTTP_401_UNAUTHORIZED)
         self.assertEqual(Certificat.objects.count(), 0)
 
+    def test_engagement_text_names_the_association_not_a_branch(self):
+        from certificats.pdf import _corps
+        cert = Certificat.objects.get(pk=self.emettre().data['id'])
+        texte = _corps(cert)
+        self.assertIn("au sein de l'association RoBomed", texte)
+        self.assertNotIn('branche', texte)
+
     def test_pdf_is_generated(self):
         cert_id = self.emettre().data['id']
         res = self.client.get(f'/api/certificats/{cert_id}/pdf/')
@@ -67,7 +74,7 @@ class CertificatTests(TestCase):
         self.assertEqual(res.data['numero'], cert.numero)
         self.assertEqual(res.data['titulaire_nom'], 'Khatera Amiri')
         # Rien d'interne n'est exposé publiquement
-        for champ in ('emis_par', 'membre', 'candidature', 'id', 'motif_revocation'):
+        for champ in ('emis_par', 'membre', 'candidature', 'id', 'motif_revocation', 'branche'):
             self.assertNotIn(champ, res.data)
 
     def test_verification_is_case_insensitive_and_unknown_code_is_404(self):

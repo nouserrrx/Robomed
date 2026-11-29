@@ -42,9 +42,9 @@ def _corps(cert) -> str:
         heures = f"<b>{cert.heures} heure{'s' if (cert.heures or 0) > 1 else ''}</b>"
         return (f"a participé en qualité de bénévole à la {escape(cert.details)}, "
                 f"et y a accompli {heures} de bénévolat certifiées par la coordination de RoBomed.")
-    branche = f" au sein de la branche <b>{escape(cert.branche)}</b>" if cert.branche else ""
-    return (f"exerce la fonction de <b>{escape(cert.fonction)}</b>{branche} de RoBomed "
-            "et contribue à ses actions humanitaires et éducatives. "
+    # Les fonctions s'exercent pour l'association entière (Canada et Tchad), pas pour une branche.
+    return (f"exerce la fonction de <b>{escape(cert.fonction)}</b> au sein de l'association RoBomed "
+            "et contribue à ses actions humanitaires et éducatives au Canada et au Tchad. "
             "RoBomed lui exprime sa reconnaissance pour son engagement.")
 
 

@@ -1,15 +1,7 @@
 """Émission des certificats : une seule attestation valide à la fois par membre ou par mission."""
-import re
-
 from django.utils import timezone
 
 from .models import Certificat
-
-FLAGS = re.compile('[\U0001F1E6-\U0001F1FF]')
-
-
-def _branche_lisible(branche: str) -> str:
-    return FLAGS.sub('', branche or '').strip()
 
 
 def revoquer(certificat: Certificat, motif: str = '') -> Certificat:
@@ -30,7 +22,6 @@ def emettre_engagement(membre, emis_par) -> tuple[Certificat, bool]:
         type='engagement',
         titulaire_nom=membre.nom,
         fonction=membre.role,
-        branche=_branche_lisible(membre.branch),
         membre=membre,
         emis_par=emis_par,
     )
