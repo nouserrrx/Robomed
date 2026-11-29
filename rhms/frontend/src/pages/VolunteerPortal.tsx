@@ -423,7 +423,7 @@ export default function VolunteerPortal() {
                 {/* Direct Contacts Canada & Tchad */}
                 <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-white/90 font-medium py-2">
                   <span className="flex items-center gap-1.5 bg-white/10 px-3.5 py-2 rounded-xl backdrop-blur-sm border border-white/10">
-                    <Phone className="w-3.5 h-3.5 text-secondary" /> 🇨🇦 Canada : <strong>+1 (514) 819-4823</strong>
+                    <Phone className="w-3.5 h-3.5 text-secondary" /> 🇨🇦 Canada : <strong>+1 (514) 781-5268</strong>
                   </span>
                   <span className="flex items-center gap-1.5 bg-white/10 px-3.5 py-2 rounded-xl backdrop-blur-sm border border-white/10">
                     <Phone className="w-3.5 h-3.5 text-secondary" /> 🇹🇩 Tchad : <strong>+235 60 90 90 92 / +235 91 59 98 27</strong>

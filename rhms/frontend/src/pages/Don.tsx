@@ -535,7 +535,7 @@ export default function Don() {
                       Pour le Canada, envoyez votre virement Interac à <strong>robomedx@gmail.com</strong> (Dépôt direct sans question de sécurité). Le reçu fiscal officiel vous sera envoyé par email dès réception du virement.
                     </p>
                     <p className="text-xs text-blue-700 dark:text-blue-300">
-                      🇨🇦 Contact et coordination Canada : <strong>+1 (514) 819-4823</strong>
+                      🇨🇦 Contact et coordination Canada : <strong>+1 (514) 781-5268</strong>
                     </p>
                   </div>
                 )}

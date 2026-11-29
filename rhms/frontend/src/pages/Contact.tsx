@@ -121,7 +121,7 @@ export default function Contact() {
               </div>
               <p className="text-gray-500 text-xs mb-3">{t('branchCanadaSub')}</p>
               <div className="space-y-1.5 text-xs text-gray-600">
-                <p className="flex items-center gap-2"><Phone className="w-3.5 h-3.5 text-secondary" /> +1 (514) 819-4823</p>
+                <p className="flex items-center gap-2"><Phone className="w-3.5 h-3.5 text-secondary" /> +1 (514) 781-5268</p>
                 <p className="flex items-center gap-2"><Mail className="w-3.5 h-3.5 text-secondary" /> canada@robomed.org</p>
                 <p className="flex items-center gap-2"><Globe className="w-3.5 h-3.5 text-secondary" /> Réseau d'ambassadeurs</p>
               </div>
@@ -170,7 +170,7 @@ export default function Contact() {
                 <div className="flex items-start gap-2">
                   <Phone className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
                   <div className="flex flex-col text-xs leading-tight">
-                    <span>🇨🇦 <strong>Canada :</strong> +1 (514) 819-4823</span>
+                    <span>🇨🇦 <strong>Canada :</strong> +1 (514) 781-5268</span>
                     <span>🇹🇩 <strong>Tchad :</strong> +235 60 90 90 92 / +235 91 59 98 27</span>
                   </div>
                 </div>

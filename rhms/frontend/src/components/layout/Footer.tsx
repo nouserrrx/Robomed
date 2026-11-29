@@ -172,7 +172,7 @@ export default function Footer() {
               <li className="flex items-start gap-2.5">
                 <Phone className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                 <div className="flex flex-col gap-0.5 text-xs">
-                  <span>🇨🇦 <strong>Canada :</strong> +1 (514) 819-4823</span>
+                  <span>🇨🇦 <strong>Canada :</strong> +1 (514) 781-5268</span>
                   <span>🇹🇩 <strong>Tchad :</strong> +235 60 90 90 92 / +235 91 59 98 27</span>
                 </div>
               </li>
