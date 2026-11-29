@@ -60,7 +60,7 @@ export default function AdminRapports() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-gray-800 p-6 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm">
         <div>
           <div className="flex items-center gap-2">
-            <span className="p-2 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 rounded-xl">
+            <span className="p-2 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-300 rounded-xl">
               <FileText className="w-5 h-5" />
             </span>
             <h1 className="text-xl font-bold text-gray-900 dark:text-white">Centre de Rapports & Exports Décisionnels</h1>
@@ -81,47 +81,47 @@ export default function AdminRapports() {
       {/* Real-time Impact Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <div className="bg-white dark:bg-gray-800 p-4 rounded-xl border border-gray-100 dark:border-gray-700 shadow-sm">
-          <div className="flex items-center justify-between text-gray-500 mb-2">
+          <div className="flex items-center justify-between text-gray-500 dark:text-slate-400 mb-2">
             <span className="text-xs font-semibold">Bénéficiaires</span>
-            <Users className="w-4 h-4 text-blue-600" />
+            <Users className="w-4 h-4 text-blue-600 dark:text-blue-300" />
           </div>
           <div className="text-xl font-extrabold text-gray-900 dark:text-white">
             {stats?.beneficiaires ?? '—'}
           </div>
-          <span className="text-xs text-gray-400">Total enregistré</span>
+          <span className="text-xs text-gray-400 dark:text-slate-400">Total enregistré</span>
         </div>
 
         <div className="bg-white dark:bg-gray-800 p-4 rounded-xl border border-gray-100 dark:border-gray-700 shadow-sm">
-          <div className="flex items-center justify-between text-gray-500 mb-2">
+          <div className="flex items-center justify-between text-gray-500 dark:text-slate-400 mb-2">
             <span className="text-xs font-semibold">Dons Confirmés</span>
-            <Heart className="w-4 h-4 text-emerald-600" />
+            <Heart className="w-4 h-4 text-emerald-600 dark:text-emerald-300" />
           </div>
           <div className="text-xl font-extrabold text-gray-900 dark:text-white">
             {stats?.dons ?? '—'}
           </div>
-          <span className="text-xs text-gray-400">Transparence financière</span>
+          <span className="text-xs text-gray-400 dark:text-slate-400">Transparence financière</span>
         </div>
 
         <div className="bg-white dark:bg-gray-800 p-4 rounded-xl border border-gray-100 dark:border-gray-700 shadow-sm">
-          <div className="flex items-center justify-between text-gray-500 mb-2">
+          <div className="flex items-center justify-between text-gray-500 dark:text-slate-400 mb-2">
             <span className="text-xs font-semibold">Articles Distribués</span>
-            <Package className="w-4 h-4 text-amber-600" />
+            <Package className="w-4 h-4 text-amber-600 dark:text-amber-300" />
           </div>
           <div className="text-xl font-extrabold text-gray-900 dark:text-white">
             {stats?.articles_distribues ?? '—'}
           </div>
-          <span className="text-xs text-gray-400">Kits & vivres</span>
+          <span className="text-xs text-gray-400 dark:text-slate-400">Kits & vivres</span>
         </div>
 
         <div className="bg-white dark:bg-gray-800 p-4 rounded-xl border border-gray-100 dark:border-gray-700 shadow-sm">
-          <div className="flex items-center justify-between text-gray-500 mb-2">
+          <div className="flex items-center justify-between text-gray-500 dark:text-slate-400 mb-2">
             <span className="text-xs font-semibold">Bénévoles Mobilisés</span>
-            <ShieldCheck className="w-4 h-4 text-purple-600" />
+            <ShieldCheck className="w-4 h-4 text-purple-600 dark:text-purple-300" />
           </div>
           <div className="text-xl font-extrabold text-gray-900 dark:text-white">
             {stats?.benevoles ?? '—'}
           </div>
-          <span className="text-xs text-gray-400">Canada & Tchad</span>
+          <span className="text-xs text-gray-400 dark:text-slate-400">Canada & Tchad</span>
         </div>
       </div>
 
@@ -130,7 +130,7 @@ export default function AdminRapports() {
         {/* PDF Activity Report */}
         <div className="bg-gradient-to-br from-blue-900 to-indigo-950 text-white rounded-2xl p-6 shadow-md flex flex-col justify-between space-y-6">
           <div className="space-y-3">
-            <div className="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center backdrop-blur-sm">
+            <div className="w-12 h-12 bg-white/10 dark:bg-slate-800/90 rounded-2xl flex items-center justify-center backdrop-blur-sm">
               <FileText className="w-6 h-6 text-blue-300" />
             </div>
             <h2 className="text-lg font-bold">Rapport d'Activité & d'Impact Officiel (PDF)</h2>
@@ -153,15 +153,15 @@ export default function AdminRapports() {
           <button
             onClick={handleDownloadPdf}
             disabled={downloadingPdf}
-            className="w-full py-3 px-4 bg-white text-blue-900 font-bold text-xs rounded-xl hover:bg-blue-50 transition shadow-sm flex items-center justify-center gap-2 disabled:opacity-50"
+            className="w-full py-3 px-4 bg-white dark:bg-slate-800/90 text-blue-900 dark:text-blue-300 font-bold text-xs rounded-xl hover:bg-blue-50 dark:hover:bg-blue-950/50 transition shadow-sm flex items-center justify-center gap-2 disabled:opacity-50"
           >
             {downloadingPdf ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin text-blue-900" /> Génération du PDF en cours...
+                <Loader2 className="w-4 h-4 animate-spin text-blue-900 dark:text-blue-300" /> Génération du PDF en cours...
               </>
             ) : (
               <>
-                <Download className="w-4 h-4 text-blue-900" /> Télécharger le Rapport d'Activité (PDF)
+                <Download className="w-4 h-4 text-blue-900 dark:text-blue-300" /> Télécharger le Rapport d'Activité (PDF)
               </>
             )}
           </button>
@@ -170,7 +170,7 @@ export default function AdminRapports() {
         {/* Excel Multi-sheet Export */}
         <div className="bg-gradient-to-br from-emerald-900 to-teal-950 text-white rounded-2xl p-6 shadow-md flex flex-col justify-between space-y-6">
           <div className="space-y-3">
-            <div className="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center backdrop-blur-sm">
+            <div className="w-12 h-12 bg-white/10 dark:bg-slate-800/90 rounded-2xl flex items-center justify-center backdrop-blur-sm">
               <FileSpreadsheet className="w-6 h-6 text-emerald-300" />
             </div>
             <h2 className="text-lg font-bold">Classeur Consolidé de Gestion (Excel .xlsx)</h2>
@@ -193,15 +193,15 @@ export default function AdminRapports() {
           <button
             onClick={handleDownloadExcel}
             disabled={downloadingExcel}
-            className="w-full py-3 px-4 bg-white text-emerald-900 font-bold text-xs rounded-xl hover:bg-emerald-50 transition shadow-sm flex items-center justify-center gap-2 disabled:opacity-50"
+            className="w-full py-3 px-4 bg-white dark:bg-slate-800/90 text-emerald-900 dark:text-emerald-300 font-bold text-xs rounded-xl hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition shadow-sm flex items-center justify-center gap-2 disabled:opacity-50"
           >
             {downloadingExcel ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin text-emerald-900" /> Préparation du classeur Excel...
+                <Loader2 className="w-4 h-4 animate-spin text-emerald-900 dark:text-emerald-300" /> Préparation du classeur Excel...
               </>
             ) : (
               <>
-                <Download className="w-4 h-4 text-emerald-900" /> Exporter le Classeur Excel (.xlsx)
+                <Download className="w-4 h-4 text-emerald-900 dark:text-emerald-300" /> Exporter le Classeur Excel (.xlsx)
               </>
             )}
           </button>
