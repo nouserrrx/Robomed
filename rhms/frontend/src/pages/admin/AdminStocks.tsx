@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Package, Plus, Search, AlertTriangle, CheckCircle, Trash2, Download, RefreshCw, Loader2, PenLine } from 'lucide-react'
 import { exportToCSV } from '../../utils/exportCsv'
-import { stocksAPI } from '../../services/api'
+import { stocksAPI, apiErrorMessage } from '../../services/api'
 import { useToast } from '../../context/ToastContext'
 
 interface StockItem {
@@ -129,30 +129,44 @@ export default function AdminStocks() {
     if (!formNom || !formQuantite) return
 
     try {
+      const newQty = parseFloat(formQuantite)
       if (editingStock) {
+        // La quantité ne se modifie pas directement : un écart devient un mouvement « ajustement »
+        // inscrit au registre (avec auteur et date).
         await stocksAPI.update(editingStock.id, {
           nom: formNom,
           categorie: formCategorie,
-          quantite: parseFloat(formQuantite),
           unite: formUnite,
           seuil_alerte: parseFloat(formSeuil),
           location: formLocation,
         })
+        if (!isNaN(newQty) && newQty !== editingStock.quantite) {
+          await stocksAPI.createMovement({
+            produit: editingStock.produit,
+            stock: editingStock.id,
+            type_mouvement: 'ajustement',
+            quantite: newQty,
+            motif: 'Ajustement inventaire (modification de la fiche)',
+          })
+          await fetchMovements()
+        }
         success('Stock mis à jour', `${formNom} a été modifié avec succès.`)
       } else {
         await stocksAPI.create({
           nom: formNom,
           categorie: formCategorie,
-          quantite: parseFloat(formQuantite),
+          quantite: newQty,
           unite: formUnite,
           seuil_alerte: parseFloat(formSeuil),
           location: formLocation,
         })
         success('Stock ajouté', `${formNom} a été ajouté à l'inventaire.`)
+        await fetchMovements()
       }
       await fetchStocks()
-    } catch {
-      toastError('Erreur', "Impossible d'enregistrer le stock. Vérifiez le serveur.")
+    } catch (err) {
+      toastError('Erreur', apiErrorMessage(err, "Impossible d'enregistrer le stock. Vérifiez le serveur."))
+      return
     }
 
     setIsModalOpen(false)
@@ -185,9 +199,8 @@ export default function AdminStocks() {
       setMvtReference('')
       await fetchStocks()
       await fetchMovements()
-    } catch (err: any) {
-      const msg = err?.response?.data?.quantite || "Impossible d'enregistrer le mouvement."
-      toastError('Erreur', Array.isArray(msg) ? msg.join(', ') : (typeof msg === 'string' ? msg : JSON.stringify(msg)))
+    } catch (err) {
+      toastError('Erreur', apiErrorMessage(err, "Impossible d'enregistrer le mouvement."))
     }
   }
 
@@ -197,28 +210,27 @@ export default function AdminStocks() {
       await stocksAPI.delete(id)
       setStocks(stocks.filter(s => s.id !== id))
       success('Article supprimé')
-    } catch {
-      toastError('Erreur', 'Impossible de supprimer cet article.')
+    } catch (err) {
+      toastError('Erreur', apiErrorMessage(err, 'Impossible de supprimer cet article.'))
     }
   }
 
+  // Boutons +10 / -10 : enregistrés comme mouvements d'entrée / de sortie dans le registre.
   const adjustQty = async (id: number, delta: number) => {
-    const updated = stocks.map(s => {
-      if (s.id === id) {
-        const newQ = Math.max(0, s.quantite + delta)
-        return { ...s, quantite: newQ, dateMiseAJour: new Date().toISOString().split('T')[0] }
-      }
-      return s
-    })
-    setStocks(updated)
-    
-    const targetItem = updated.find(s => s.id === id)
-    if (targetItem) {
-      try {
-        await stocksAPI.update(id, { quantite: targetItem.quantite })
-      } catch (err) {
-        console.warn('Mise à jour serveur non exécutée:', err)
-      }
+    const item = stocks.find(s => s.id === id)
+    if (!item || delta === 0) return
+    try {
+      await stocksAPI.createMovement({
+        produit: item.produit,
+        stock: item.id,
+        type_mouvement: delta > 0 ? 'entree' : 'sortie',
+        quantite: Math.abs(delta),
+        motif: delta > 0 ? `Ajout rapide (+${delta})` : `Retrait rapide (${delta})`,
+      })
+      await fetchStocks()
+      await fetchMovements()
+    } catch (err) {
+      toastError('Erreur', apiErrorMessage(err, 'Impossible de mettre à jour la quantité.'))
     }
   }
 

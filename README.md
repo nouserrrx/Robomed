@@ -42,17 +42,24 @@
 
 ### 1. Prérequis
 - Python 3.12+
-- Node.js 20+ et npm
+- Node.js 22+ et npm
 
 ### 2. Lancement du Backend
 ```bash
 cd rhms
+cp .env.example .env          # puis garder DEBUG=True pour le développement
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
 python manage.py migrate
 python manage.py runserver 0.0.0.0:8000
 ```
+
+> Un `venv` ne se déplace pas : si le dossier du projet change d'emplacement, recréez-le
+> (`rm -rf venv && python3 -m venv venv && pip install -r requirements.txt`).
+
+Données de démonstration (développement uniquement) : `SEED_PASSWORD=MonMotDePasse python seed_database.py`.
+Sans `SEED_PASSWORD`, des mots de passe aléatoires sont générés et affichés.
 
 ### 3. Lancement du Frontend
 ```bash
@@ -66,13 +73,27 @@ L'application est accessible sur :
 - **API REST & Swagger** : [http://localhost:8000/api/](http://localhost:8000/api/)
 - **Administration Django** : [http://localhost:8000/admin/](http://localhost:8000/admin/)
 
+### 4. Déploiement (Docker)
+```bash
+cd rhms
+cp .env.example .env    # renseigner SECRET_KEY, POSTGRES_PASSWORD, ALLOWED_HOSTS, CSRF_TRUSTED_ORIGINS…
+docker compose up -d --build
+```
+- `docker compose` refuse de démarrer si `SECRET_KEY`, `POSTGRES_PASSWORD` ou `ALLOWED_HOSTS` manquent.
+- **HTTPS** : déposer `fullchain.pem` et `privkey.pem` dans `rhms/certs/`, puis `NGINX_CONF=https.conf`
+  et `SECURE_SSL=True`. Si le HTTPS est assuré en amont (Cloudflare, Caddy…) : `SECURE_SSL=True` et `NUM_PROXIES=2`.
+- Vérifier la configuration nginx (le backend doit tourner, nginx résout son nom au démarrage) :
+  `docker compose up -d --build && docker compose exec frontend nginx -t`.
+- `SECRET_KEY` et `POSTGRES_PASSWORD` : générer avec `python3 -c 'import secrets; print(secrets.token_urlsafe(50))'`
+  (éviter `$` et `#`, interprétés par Docker Compose dans `.env`).
+
 ---
 
 ## 📚 Documentation & Spécifications
 
-- 📖 [Guide Utilisateur](file:///home/userxn/Bureau/Robomed/docs/GUIDE_UTILISATEUR.md) : Mode d'emploi pas à pas pour chaque rôle.
-- ⚙️ [Documentation Technique](file:///home/userxn/Bureau/Robomed/docs/DOCUMENTATION_TECHNIQUE.md) : Modèle de données, endpoints API et sécurité.
-- 📐 [Spécifications & Maquettes](file:///home/userxn/Bureau/Robomed/docs/specifications/) : Cahier des charges, diagrammes UML et maquettes d'écrans.
+- 📖 [Guide Utilisateur](docs/GUIDE_UTILISATEUR.md) : Mode d'emploi pas à pas pour chaque rôle.
+- ⚙️ [Documentation Technique](docs/DOCUMENTATION_TECHNIQUE.md) : Modèle de données, endpoints API et sécurité.
+- 📐 [Spécifications & Maquettes](docs/specifications/) : Cahier des charges, diagrammes UML et maquettes d'écrans.
 
 ---
 

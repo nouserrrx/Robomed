@@ -1,10 +1,18 @@
 from rest_framework.viewsets import ModelViewSet
 from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny, IsAuthenticated
-import time
+from rest_framework.response import Response
+from rest_framework import status
+import secrets
+from django.utils import timezone
 from .models import Don
 from .serializers import DonSerializer
-from accounts.permissions import IsAdminOrCoordinator
+from accounts.permissions import IsAdminOrCoordinator, is_staff_member
+
+
+def generate_reference() -> str:
+    """Référence unique générée côté serveur, ex. RBM-20261129-4F9A2C."""
+    return f"RBM-{timezone.now():%Y%m%d}-{secrets.token_hex(3).upper()}"
 
 
 class DonViewSet(ModelViewSet):
@@ -18,44 +26,35 @@ class DonViewSet(ModelViewSet):
     serializer_class = DonSerializer
 
     def get_permissions(self):
-        if self.action in ['create', 'recu']:
+        if self.action == 'create':
             return [AllowAny()]
-        if self.action in ['list', 'retrieve']:
+        if self.action in ['list', 'retrieve', 'recu']:
             return [IsAuthenticated()]
         return [IsAdminOrCoordinator()]
 
     def get_queryset(self):
-        if self.action == 'recu':
-            return Don.objects.all()
         user = self.request.user
         if not user or not user.is_authenticated:
             return Don.objects.none()
         my_only = self.request.query_params.get('my') == 'true' or self.request.query_params.get('personal') == 'true'
-        if not my_only and (user.role in ['administrateur', 'coordinateur'] or user.is_superuser or user.is_staff):
+        if is_staff_member(user) and not my_only:
             return Don.objects.all().order_by('-date_don')
-        # Un donateur ne voit que ses propres dons
-        from django.db.models import Q
-        return Don.objects.filter(Q(donateur=user) | Q(message__icontains=user.email)).order_by('-date_don')
+        # Un donateur ne voit que les dons rattachés à son compte. L'email saisi dans le
+        # formulaire n'est pas vérifié : il ne doit jamais servir à accorder un accès.
+        return Don.objects.filter(donateur=user).order_by('-date_don')
 
     def perform_create(self, serializer):
         user = self.request.user if (self.request.user and self.request.user.is_authenticated) else None
-        is_admin = bool(
-            user and (user.role in ['administrateur', 'coordinateur'] or user.is_superuser or user.is_staff)
-        )
-        reference = serializer.validated_data.get('reference')
-        if not reference:
-            reference = f"RBM-{int(time.time() * 1000)}"
+        if is_staff_member(user):
+            # Saisie manuelle par l'équipe : le donateur est celui choisi (ou aucun), pas l'admin.
+            extra = {'donateur': serializer.validated_data.get('donateur')}
+            if not serializer.validated_data.get('reference'):
+                extra['reference'] = generate_reference()
+        else:
+            # Public : donateur, référence et statut sont imposés par le serveur (champs en lecture seule).
+            extra = {'donateur': user, 'reference': generate_reference(), 'statut': 'en_attente'}
 
-        # Forcer statut = 'en_attente' si la création est publique / non-admin
-        initial_status = serializer.validated_data.get('statut', 'en_attente')
-        if not is_admin:
-            initial_status = 'en_attente'
-
-        don = serializer.save(
-            donateur=serializer.validated_data.get('donateur') or user,
-            reference=reference,
-            statut=initial_status,
-        )
+        don = serializer.save(**extra)
 
         # Si le don est confirmé, mettre à jour la collecte de la campagne et envoyer le reçu fiscal par email
         if don.statut == 'confirme':
@@ -82,12 +81,20 @@ class DonViewSet(ModelViewSet):
         campagne.collecte = total
         campagne.save(update_fields=['collecte'])
 
-    @action(detail=True, methods=['get'], permission_classes=[AllowAny])
+    @action(detail=True, methods=['get'], permission_classes=[IsAuthenticated])
     def recu(self, request, pk=None):
-        """Génère et télécharge le reçu fiscal PDF officiel pour ce don."""
+        """Génère et télécharge le reçu fiscal PDF officiel pour ce don (accès sécurisé propriétaire ou admin)."""
         from django.http import HttpResponse
         from reports.generators import build_tax_receipt_pdf
+
+        # get_queryset limite déjà un non-membre de l'équipe à ses propres dons (404 sinon).
         don = self.get_object()
+        if don.statut != 'confirme':
+            return Response(
+                {'error': "Le reçu fiscal n'est disponible qu'une fois le don confirmé."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
         pdf_buffer = build_tax_receipt_pdf(don)
         response = HttpResponse(pdf_buffer.read(), content_type='application/pdf')
         response['Content-Disposition'] = f'inline; filename="Recu_Fiscal_{don.reference}.pdf"'

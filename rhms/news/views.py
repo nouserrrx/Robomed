@@ -3,7 +3,7 @@ from .models import Actualite, Evenement
 
 
 from .serializers import ActualiteSerializer, EvenementSerializer
-from accounts.permissions import IsAdminOrReadOnly
+from accounts.permissions import IsAdminOrReadOnly, is_staff_member
 
 
 class ActualiteViewSet(ModelViewSet):
@@ -13,8 +13,7 @@ class ActualiteViewSet(ModelViewSet):
 
     def get_queryset(self):
         user = self.request.user
-        is_staff = bool(user and user.is_authenticated and (user.role in ['administrateur', 'coordinateur'] or user.is_superuser or user.is_staff))
-        if is_staff:
+        if is_staff_member(user):
             return Actualite.objects.all().order_by('-date_publication')
         return Actualite.objects.filter(statut='publie').order_by('-date_publication')
 

@@ -52,16 +52,34 @@ class ErrorBoundary extends Component<{children: ReactNode}, {hasError: boolean,
   static getDerivedStateFromError(error: any) {
     return { hasError: true, error };
   }
+  componentDidCatch(error: any, info: { componentStack?: string | null }) {
+    console.error('Erreur de rendu :', error, info?.componentStack)
+  }
   render() {
     if (this.state.hasError) {
       return (
-        <div className="p-10 bg-red-100 text-red-900 min-h-screen">
-          <h1 className="text-3xl font-bold mb-4">CRITICAL RENDER ERROR</h1>
-          <pre className="bg-white p-4 rounded overflow-auto border border-red-300">
-            {this.state.error && this.state.error.toString()}
-            {'\n'}
-            {this.state.error && this.state.error.stack}
-          </pre>
+        <div className="min-h-[60vh] flex items-center justify-center p-6">
+          <div className="max-w-md text-center space-y-4">
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Une erreur est survenue</h1>
+            <p className="text-sm text-gray-600 dark:text-gray-300">
+              Cette page n'a pas pu s'afficher. Rechargez-la ; si le problème persiste, contactez-nous.
+            </p>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700"
+            >
+              Recharger la page
+            </button>
+            {/* Détails techniques uniquement en développement : jamais exposés aux visiteurs. */}
+            {import.meta.env.DEV && this.state.error && (
+              <pre className="text-left text-xs bg-red-50 text-red-900 p-3 rounded border border-red-200 overflow-auto">
+                {String(this.state.error)}
+                {'\n'}
+                {this.state.error.stack}
+              </pre>
+            )}
+          </div>
         </div>
       );
     }

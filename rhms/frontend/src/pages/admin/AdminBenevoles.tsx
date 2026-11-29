@@ -5,7 +5,7 @@ import {
   Loader2, Award, Clock
 } from 'lucide-react'
 import { exportToCSV } from '../../utils/exportCsv'
-import { volunteersAPI, candidaturesAPI } from '../../services/api'
+import { volunteersAPI, candidaturesAPI, apiErrorMessage } from '../../services/api'
 import { useToast } from '../../context/ToastContext'
 
 interface BenevoleItem {
@@ -29,6 +29,14 @@ export default function AdminBenevoles() {
   const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'approved'>('all')
   const [actionLoading, setActionLoading] = useState<number | null>(null)
   const { success, error: toastError } = useToast()
+
+  const downloadAttestation = async (id: number) => {
+    try {
+      await candidaturesAPI.openAttestation(id)
+    } catch (err) {
+      toastError('Attestation indisponible', apiErrorMessage(err, "Impossible de générer l'attestation."))
+    }
+  }
 
   const loadData = useCallback(async () => {
     setLoading(true)
@@ -81,8 +89,8 @@ export default function AdminBenevoles() {
       await candidaturesAPI.complete(id, Number(heures))
       success('Mission certifiée', `${heures} heures de bénévolat ont été certifiées avec succès.`)
       loadData()
-    } catch {
-      toastError('Erreur', 'Impossible de valider les heures.')
+    } catch (err) {
+      toastError('Erreur', apiErrorMessage(err, 'Impossible de valider les heures.'))
     }
   }
 
@@ -437,16 +445,15 @@ export default function AdminBenevoles() {
                                 <Award className="w-3 h-3" /> Certifier Heures
                               </button>
                             )}
-                            {(c.statut === 'terminee' || c.statut === 'validee') && (
-                              <a
-                                href={candidaturesAPI.getAttestationUrl(c.id)}
-                                target="_blank"
-                                rel="noreferrer"
+                            {c.statut === 'terminee' && (
+                              <button
+                                type="button"
+                                onClick={() => downloadAttestation(c.id)}
                                 className="p-1.5 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 rounded-lg transition inline-flex items-center gap-1"
                                 title="Télécharger l'attestation PDF"
                               >
                                 <Download className="w-3.5 h-3.5" /> PDF
-                              </a>
+                              </button>
                             )}
                           </div>
                         </td>

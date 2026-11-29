@@ -1,12 +1,11 @@
 from rest_framework.viewsets import ModelViewSet
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 import time
 from .models import Benevole
 from .serializers import BenevoleSerializer
-from accounts.permissions import IsAdminOrCoordinator
+from accounts.permissions import IsAdminOrCoordinator, is_staff_member
 
 
 class BenevoleViewSet(ModelViewSet):
@@ -30,36 +29,50 @@ class BenevoleViewSet(ModelViewSet):
         user = self.request.user
         if not user or not user.is_authenticated:
             return Benevole.objects.none()
-        if user.role in ['administrateur', 'coordinateur'] or user.is_superuser or user.is_staff:
+        if is_staff_member(user):
             return Benevole.objects.all().order_by('-date_inscription')
         return Benevole.objects.filter(utilisateur=user)
 
     def perform_create(self, serializer):
-        user = self.request.user if (self.request.user and self.request.user.is_authenticated) else None
+        from accounts.models import CustomUser
+        from rest_framework.exceptions import ValidationError
 
-        applicant_email = serializer.validated_data.pop('applicant_email', None)
-        applicant_name = serializer.validated_data.pop('applicant_name', None)
-        applicant_phone = serializer.validated_data.pop('applicant_phone', '')
+        request_user = self.request.user if (self.request.user and self.request.user.is_authenticated) else None
 
-        if not user and applicant_email:
-            from accounts.models import CustomUser
+        applicant_email = (serializer.validated_data.pop('applicant_email', None) or '').strip()
+        applicant_name = serializer.validated_data.pop('applicant_name', None) or ''
+        applicant_phone = serializer.validated_data.pop('applicant_phone', None) or ''
+        requested_user = serializer.validated_data.pop('utilisateur', None)
+
+        if is_staff_member(request_user) and requested_user:
+            # L'équipe peut créer un dossier pour un compte existant.
+            user = requested_user
+        elif request_user:
+            # Un utilisateur connecté ne peut postuler que pour lui-même.
+            user = request_user
+        else:
+            # Candidature sans compte : on crée un nouveau compte, jamais on ne réutilise un existant
+            # (sinon n'importe qui pourrait rattacher une candidature au compte d'autrui).
+            if not applicant_email:
+                raise ValidationError({'applicant_email': "L'email du candidat est requis."})
+            if CustomUser.objects.filter(email__iexact=applicant_email).exists():
+                raise ValidationError({'applicant_email': "Un compte existe déjà avec cette adresse email. Veuillez vous connecter pour postuler."})
             username = applicant_email.split('@')[0].lower().replace('.', '_')
-            user, _ = CustomUser.objects.get_or_create(
+            name_parts = applicant_name.split()
+            user = CustomUser.objects.create(
                 email=applicant_email,
-                defaults={
-                    'username': f"{username}_{int(time.time())}",
-                    'first_name': applicant_name.split()[0] if applicant_name else '',
-                    'last_name': ' '.join(applicant_name.split()[1:]) if applicant_name else '',
-                    'phone': applicant_phone,
-                    'role': 'benevole',
-                    'is_approved': False,
-                }
+                username=f"{username}_{int(time.time())}",
+                first_name=name_parts[0] if name_parts else '',
+                last_name=' '.join(name_parts[1:]),
+                phone=applicant_phone,
+                role='benevole',
+                is_approved=False,
             )
 
-        serializer.save(
-            utilisateur=serializer.validated_data.get('utilisateur') or user,
-            statut=False
-        )
+        if Benevole.objects.filter(utilisateur=user).exists():
+            raise ValidationError({'detail': "Une candidature bénévole existe déjà pour ce compte."})
+
+        serializer.save(utilisateur=user, statut=False)
 
     @action(detail=True, methods=['post'], permission_classes=[IsAdminOrCoordinator])
     def approve(self, request, pk=None):
@@ -69,7 +82,9 @@ class BenevoleViewSet(ModelViewSet):
         if benevole.utilisateur:
             u = benevole.utilisateur
             u.is_approved = True
-            u.role = 'benevole'
+            # Protection contre la rétrogradation de privilèges
+            if not is_staff_member(u):
+                u.role = 'benevole'
             token = None
             if not u.has_usable_password() or not u.password:
                 from accounts.views import reset_signer

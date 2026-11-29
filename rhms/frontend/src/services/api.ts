@@ -32,6 +32,21 @@ api.interceptors.response.use(
   }
 )
 
+/** Message lisible à partir d'une erreur axios renvoyée par DRF (detail, error ou premier champ en erreur). */
+export function apiErrorMessage(err: any, fallback: string): string {
+  const data = err?.response?.data
+  if (!data) return fallback
+  if (typeof data === 'string') return fallback
+  if (data.detail) return String(data.detail)
+  if (data.error) return Array.isArray(data.error) ? data.error.join(' ') : String(data.error)
+  const first = Object.values(data)[0]
+  if (Array.isArray(first) && first.length) return String(first[0])
+  return fallback
+}
+
+// Les fonctions de lecture laissent remonter les erreurs : renvoyer `null` masquait les pannes
+// (l'interface affichait une liste vide au lieu d'un message d'erreur). Seul authAPI.me renvoie
+// null, car AuthContext s'en sert pour détecter une session expirée.
 export const authAPI = {
   login: async (email: string, password: string) => {
     try {
@@ -70,13 +85,8 @@ export const authAPI = {
 
 export const usersAPI = {
   getAll: async () => {
-    try {
-      const res = await api.get('/accounts/users/')
-      return res.data
-    } catch (err) {
-      console.warn('API users/ indisponible:', err)
-      return null
-    }
+    const res = await api.get('/accounts/users/')
+    return res.data
   },
   create: async (data: any) => {
     const res = await api.post('/accounts/users/', data)
@@ -94,13 +104,8 @@ export const usersAPI = {
 
 export const contactsAPI = {
   getAll: async () => {
-    try {
-      const res = await api.get('/contacts/')
-      return res.data
-    } catch (err) {
-      console.warn('API contacts/ indisponible:', err)
-      return null
-    }
+    const res = await api.get('/contacts/')
+    return res.data
   },
   create: async (data: any) => {
     const res = await api.post('/contacts/', data)
@@ -114,13 +119,8 @@ export const contactsAPI = {
 
 export const beneficiariesAPI = {
   getAll: async () => {
-    try {
-      const res = await api.get('/beneficiaries/')
-      return res.data
-    } catch (err) {
-      console.warn('API beneficiaries/ indisponible:', err)
-      return null
-    }
+    const res = await api.get('/beneficiaries/')
+    return res.data
   },
   create: async (data: any) => {
     const res = await api.post('/beneficiaries/', data)
@@ -138,13 +138,8 @@ export const beneficiariesAPI = {
 
 export const projectsAPI = {
   getAll: async () => {
-    try {
-      const res = await api.get('/projects/')
-      return res.data
-    } catch (err) {
-      console.warn('API projects/ indisponible:', err)
-      return null
-    }
+    const res = await api.get('/projects/')
+    return res.data
   },
   create: async (data: any) => {
     const res = await api.post('/projects/', data)
@@ -162,13 +157,8 @@ export const projectsAPI = {
 
 export const missionsAPI = {
   getAll: async () => {
-    try {
-      const res = await api.get('/projects/missions/')
-      return res.data
-    } catch (err) {
-      console.warn('API projects/missions/ indisponible:', err)
-      return null
-    }
+    const res = await api.get('/projects/missions/')
+    return res.data
   },
   create: async (data: any) => {
     const res = await api.post('/projects/missions/', data)
@@ -190,13 +180,8 @@ export const missionsAPI = {
 
 export const candidaturesAPI = {
   getAll: async () => {
-    try {
-      const res = await api.get('/projects/candidatures/')
-      return res.data
-    } catch (err) {
-      console.warn('API projects/candidatures/ indisponible:', err)
-      return null
-    }
+    const res = await api.get('/projects/candidatures/')
+    return res.data
   },
   create: async (data: any) => {
     const res = await api.post('/projects/candidatures/', data)
@@ -214,18 +199,19 @@ export const candidaturesAPI = {
     const res = await api.post(`/projects/candidatures/${id}/complete/`, { heures })
     return res.data
   },
-  getAttestationUrl: (id: number) => `${API_BASE_URL}/projects/candidatures/${id}/attestation/`,
+  /** Ouvre l'attestation PDF en passant le jeton (un simple lien <a href> recevait un 401). */
+  openAttestation: async (id: number) => {
+    const res = await api.get(`/projects/candidatures/${id}/attestation/`, { responseType: 'blob' })
+    const url = URL.createObjectURL(res.data)
+    window.open(url, '_blank')
+    setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  },
 }
 
 export const donationsAPI = {
   getAll: async () => {
-    try {
-      const res = await api.get('/donations/')
-      return res.data
-    } catch (err) {
-      console.warn('API donations/ indisponible:', err)
-      return null
-    }
+    const res = await api.get('/donations/')
+    return res.data
   },
   create: async (data: any) => {
     const res = await api.post('/donations/', data)
@@ -239,17 +225,20 @@ export const donationsAPI = {
     const res = await api.delete(`/donations/${id}/`)
     return res.data
   },
+  /** Ouvre le reçu fiscal officiel généré par le serveur (dons confirmés uniquement).
+   *  Passe par axios pour envoyer le jeton : un simple window.open recevrait un 401. */
+  openReceipt: async (id: number) => {
+    const res = await api.get(`/donations/${id}/recu/`, { responseType: 'blob' })
+    const url = URL.createObjectURL(res.data)
+    window.open(url, '_blank')
+    setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  },
 }
 
 export const teamAPI = {
   getAll: async () => {
-    try {
-      const res = await api.get('/accounts/team/')
-      return res.data
-    } catch (err) {
-      console.warn('API accounts/team/ indisponible:', err)
-      return null
-    }
+    const res = await api.get('/accounts/team/')
+    return res.data
   },
   create: async (data: any) => {
     const res = await api.post('/accounts/team/', data)
@@ -267,13 +256,8 @@ export const teamAPI = {
 
 export const stocksAPI = {
   getAll: async () => {
-    try {
-      const res = await api.get('/stocks/')
-      return res.data
-    } catch (err) {
-      console.warn('API stocks/ indisponible:', err)
-      return null
-    }
+    const res = await api.get('/stocks/')
+    return res.data
   },
   create: async (data: any) => {
     const res = await api.post('/stocks/', data)
@@ -288,13 +272,8 @@ export const stocksAPI = {
     return res.data
   },
   getMovements: async () => {
-    try {
-      const res = await api.get('/stocks/mouvements/')
-      return res.data
-    } catch (err) {
-      console.warn('API stocks/mouvements/ indisponible:', err)
-      return null
-    }
+    const res = await api.get('/stocks/mouvements/')
+    return res.data
   },
   createMovement: async (data: any) => {
     const res = await api.post('/stocks/mouvements/', data)
@@ -304,13 +283,8 @@ export const stocksAPI = {
 
 export const distributionsAPI = {
   getAll: async () => {
-    try {
-      const res = await api.get('/distributions/')
-      return res.data
-    } catch (err) {
-      console.warn('API distributions/ indisponible:', err)
-      return null
-    }
+    const res = await api.get('/distributions/')
+    return res.data
   },
   create: async (data: any) => {
     const res = await api.post('/distributions/', data)
@@ -324,13 +298,8 @@ export const distributionsAPI = {
 
 export const logsAPI = {
   getAll: async () => {
-    try {
-      const res = await api.get('/accounts/logs/')
-      return res.data
-    } catch (err) {
-      console.warn('API logs/ indisponible:', err)
-      return null
-    }
+    const res = await api.get('/accounts/logs/')
+    return res.data
   },
   create: async (data: { level: string; message: string; source: string }) => {
     const res = await api.post('/accounts/logs/', data)
@@ -344,13 +313,8 @@ export const logsAPI = {
 
 export const galleryAPI = {
   getAll: async () => {
-    try {
-      const res = await api.get('/gallery/medias/')
-      return res.data
-    } catch (err) {
-      console.warn('API gallery/ indisponible:', err)
-      return null
-    }
+    const res = await api.get('/gallery/medias/')
+    return res.data
   },
   create: async (data: any) => {
     const res = await api.post('/gallery/medias/', data)
@@ -368,13 +332,8 @@ export const galleryAPI = {
 
 export const newsAPI = {
   getAll: async () => {
-    try {
-      const res = await api.get('/news/actualites/')
-      return res.data
-    } catch (err) {
-      console.warn('API news/actualites/ indisponible:', err)
-      return null
-    }
+    const res = await api.get('/news/actualites/')
+    return res.data
   },
   create: async (data: any) => {
     const res = await api.post('/news/actualites/', data)
@@ -392,25 +351,15 @@ export const newsAPI = {
 
 export const statsAPI = {
   getImpact: async () => {
-    try {
-      const res = await api.get('/reports/stats/')
-      return res.data
-    } catch (err) {
-      console.warn('API reports/stats/ indisponible:', err)
-      return null
-    }
+    const res = await api.get('/reports/stats/')
+    return res.data
   },
 }
 
 export const campaignsAPI = {
   getAll: async () => {
-    try {
-      const res = await api.get('/campaigns/')
-      return res.data
-    } catch (err) {
-      console.warn('API campaigns/ indisponible:', err)
-      return null
-    }
+    const res = await api.get('/campaigns/')
+    return res.data
   },
   create: async (data: any) => {
     const res = await api.post('/campaigns/', data)
@@ -428,13 +377,8 @@ export const campaignsAPI = {
 
 export const volunteersAPI = {
   getAll: async () => {
-    try {
-      const res = await api.get('/volunteers/')
-      return res.data
-    } catch (err) {
-      console.warn('API volunteers/ indisponible:', err)
-      return null
-    }
+    const res = await api.get('/volunteers/')
+    return res.data
   },
   create: async (data: any) => {
     const res = await api.post('/volunteers/', data)

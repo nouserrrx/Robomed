@@ -133,3 +133,79 @@ class StocksAndMouvementsTests(TestCase):
         ).first()
         self.assertIsNotNone(retour)
         self.assertEqual(retour.quantite, Decimal('10.00'))
+
+
+class StockLedgerIntegrityTests(TestCase):
+    """Le registre des mouvements est la seule façon de changer une quantité en stock."""
+
+    def setUp(self):
+        self.client = APIClient()
+        self.admin = CustomUser.objects.create_user(
+            username='ledger', email='ledger@robomed.org', password='Password123!xyz',
+            role='coordinateur', is_approved=True,
+        )
+        self.client.force_authenticate(user=self.admin)
+        self.produit = Produit.objects.create(nom='Kits scolaires', unite_mesure='kits')
+        self.stock = Stock.objects.create(produit=self.produit, quantite=Decimal('20'), location="N'Djamena")
+
+    def qty(self):
+        self.stock.refresh_from_db()
+        return self.stock.quantite
+
+    def test_patch_cannot_change_quantity_directly(self):
+        res = self.client.patch(f'/api/stocks/{self.stock.pk}/', {'quantite': 999, 'seuil_alerte': 5}, format='json')
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertEqual(self.qty(), Decimal('20'))
+        self.assertEqual(self.stock.seuil_alerte, Decimal('5'))
+
+    def test_creating_a_stock_records_an_initial_entry(self):
+        res = self.client.post('/api/stocks/', {'nom': 'Moustiquaires', 'quantite': 30, 'location': 'Abéché'}, format='json')
+        self.assertEqual(res.status_code, status.HTTP_201_CREATED, res.data)
+        mvt = MouvementStock.objects.get(stock_id=res.data['id'])
+        self.assertEqual((mvt.type_mouvement, mvt.quantite, mvt.stock_apres), ('entree', Decimal('30'), Decimal('30')))
+        self.assertEqual(Stock.objects.get(pk=res.data['id']).quantite, Decimal('30'))
+
+    def test_adjustment_to_zero_is_allowed(self):
+        res = self.client.post('/api/stocks/mouvements/', {
+            'produit': self.produit.pk, 'stock': self.stock.pk, 'type_mouvement': 'ajustement', 'quantite': 0,
+        })
+        self.assertEqual(res.status_code, status.HTTP_201_CREATED, res.data)
+        self.assertEqual(self.qty(), Decimal('0'))
+
+    def test_zero_entry_is_rejected(self):
+        res = self.client.post('/api/stocks/mouvements/', {
+            'produit': self.produit.pk, 'stock': self.stock.pk, 'type_mouvement': 'entree', 'quantite': 0,
+        })
+        self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_stock_must_belong_to_product(self):
+        autre = Produit.objects.create(nom='Savon')
+        res = self.client.post('/api/stocks/mouvements/', {
+            'produit': autre.pk, 'stock': self.stock.pk, 'type_mouvement': 'sortie', 'quantite': 1,
+        })
+        self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(self.qty(), Decimal('20'))
+
+    def test_movement_on_multi_location_product_requires_stock(self):
+        Stock.objects.create(produit=self.produit, quantite=Decimal('5'), location='Abéché')
+        res = self.client.post('/api/stocks/mouvements/', {
+            'produit': self.produit.pk, 'type_mouvement': 'sortie', 'quantite': 1,
+        })
+        self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_cannot_delete_a_non_empty_stock(self):
+        res = self.client.delete(f'/api/stocks/{self.stock.pk}/')
+        self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertTrue(Stock.objects.filter(pk=self.stock.pk).exists())
+        self.stock.quantite = 0
+        self.stock.save()
+        res = self.client.delete(f'/api/stocks/{self.stock.pk}/')
+        self.assertEqual(res.status_code, status.HTTP_204_NO_CONTENT)
+
+    def test_cannot_delete_a_product_that_has_history(self):
+        self.client.post('/api/stocks/mouvements/', {
+            'produit': self.produit.pk, 'stock': self.stock.pk, 'type_mouvement': 'sortie', 'quantite': 1,
+        })
+        res = self.client.delete(f'/api/stocks/produits/{self.produit.pk}/')
+        self.assertIn(res.status_code, [status.HTTP_400_BAD_REQUEST, status.HTTP_409_CONFLICT])
+        self.assertTrue(MouvementStock.objects.filter(produit=self.produit).exists())

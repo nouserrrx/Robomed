@@ -21,6 +21,35 @@ class StockSerializer(serializers.ModelSerializer):
             'produit': {'required': False, 'allow_null': True}
         }
 
+    def get_fields(self):
+        fields = super().get_fields()
+        if self.instance is not None:
+            # Après création, la quantité ne change que par un mouvement de stock.
+            fields['quantite'].read_only = True
+        else:
+            fields['quantite'].required = False
+        return fields
+
+    def update(self, instance, validated_data):
+        # `nom` / `unite` décrivent le produit, pas la ligne de stock.
+        nom = validated_data.pop('nom', None)
+        unite = validated_data.pop('unite', None)
+        produit = instance.produit
+        changed = []
+        if nom and nom != produit.nom:
+            produit.nom = nom
+            changed.append('nom')
+        if unite and unite != produit.unite_mesure:
+            produit.unite_mesure = unite
+            changed.append('unite_mesure')
+        categorie = self.initial_data.get('categorie')
+        if categorie and categorie != produit.categorie:
+            produit.categorie = categorie
+            changed.append('categorie')
+        if changed:
+            produit.save(update_fields=changed)
+        return super().update(instance, validated_data)
+
     def create(self, validated_data):
         nom = validated_data.pop('nom', None)
         unite = validated_data.pop('unite', 'unités')

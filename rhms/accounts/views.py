@@ -7,105 +7,164 @@ from rest_framework import status, mixins
 from .models import CustomUser, Profile, IncidentLog, TeamMember
 from .serializers import CustomUserSerializer, ProfileSerializer, IncidentLogSerializer, TeamMemberSerializer
 from .authentication import generate_user_token
-from .permissions import IsAdmin, IsAdminOrCoordinator, IsAdminOrReadOnly, IsSelfOrAdmin
+from rest_framework.exceptions import PermissionDenied
+from .permissions import (
+    ADMIN_ROLES, IsAdmin, IsAdminOrCoordinator, IsAdminOrReadOnly, IsSelfOrAdmin,
+    has_admin_rank, is_admin, is_staff_member, is_superadmin,
+)
 
 
 class LoginAnonThrottle(AnonRateThrottle):
     rate = '10/minute'
 
 
+class PasswordResetThrottle(AnonRateThrottle):
+    rate = '10/hour'
+
+
+# Champs qu'un utilisateur ne peut jamais modifier sur son propre compte.
+PRIVILEGED_FIELDS = ('role', 'is_approved', 'is_staff', 'is_superuser', 'statut')
+
+
+def _validated_password_error(password, user):
+    """Retourne la liste des erreurs de validation du mot de passe, ou None."""
+    from django.contrib.auth.password_validation import validate_password
+    from django.core.exceptions import ValidationError as DjangoValidationError
+    try:
+        validate_password(password, user)
+    except DjangoValidationError as val_err:
+        return val_err.messages
+    return None
+
+
+def _single(value):
+    """request.data.copy() d'un formulaire multipart renvoie des listes : on garde la première valeur."""
+    if isinstance(value, (list, tuple)):
+        return value[0] if value else None
+    return value
+
+
 class CustomUserViewSet(ModelViewSet):
+    """
+    Comptes utilisateurs.
+    - Inscription publique (rôle visiteur ou bénévole, approbation requise).
+    - Un utilisateur gère son propre profil ; un administrateur gère les comptes de rang inférieur.
+    - Seul un super administrateur attribue les rôles administrateurs et gère les comptes administrateurs.
+    - Personne ne modifie son propre rôle ni ne supprime son propre compte (anti-verrouillage).
+    """
     queryset = CustomUser.objects.all().order_by('-date_creation')
     serializer_class = CustomUserSerializer
 
     def get_permissions(self):
         if self.action == 'create':
-            # Inscription ouverte au public
             return [AllowAny()]
-        elif self.action in ['list', 'destroy']:
-            # Seul l'administrateur peut lister tous les utilisateurs ou supprimer un compte
+        if self.action in ['list', 'destroy']:
             return [IsAdmin()]
-        # Consultation / Modification : soit soi-même, soit l'administrateur
         return [IsSelfOrAdmin()]
 
+    def _ensure_can_assign_role(self, role):
+        if role in ADMIN_ROLES and not is_superadmin(self.request.user):
+            raise PermissionDenied("Seul un super administrateur peut attribuer un rôle administrateur.")
+
+    def _ensure_can_manage(self, target):
+        actor = self.request.user
+        if target != actor and has_admin_rank(target) and not is_superadmin(actor):
+            raise PermissionDenied("Seul un super administrateur peut gérer un compte administrateur.")
+
     def create(self, request, *args, **kwargs):
-        """Crée un utilisateur — rôle forcé et approbation requise par défaut."""
+        """Crée un utilisateur — rôle forcé et approbation requise pour une inscription publique."""
         data = request.data.copy()
-        password = data.pop('password', None)
-        if isinstance(password, (list, tuple)):
-            password = password[0] if password else None
+        password = _single(data.pop('password', None))
+        by_admin = is_admin(request.user)
 
-        # Protection contre l'élévation de privilèges à l'inscription
-        is_request_admin = bool(
-            request.user and
-            request.user.is_authenticated and
-            (request.user.role in ['administrateur', 'superadmin'] or request.user.is_superuser)
-        )
-
-        if not is_request_admin:
-            # Un utilisateur externe ne peut s'auto-attribuer le rôle admin
-            requested_role = data.get('role', 'visiteur')
-            if requested_role not in ['visiteur', 'benevole']:
+        if by_admin:
+            self._ensure_can_assign_role(_single(data.get('role')))
+        else:
+            # Inscription publique : seul visiteur ou bénévole, toujours en attente d'approbation.
+            if _single(data.get('role', 'visiteur')) not in ['visiteur', 'benevole']:
                 data['role'] = 'visiteur'
             data['is_approved'] = False
-            data['is_staff'] = False
-            data['is_superuser'] = False
+            data.pop('statut', None)
 
         serializer = self.get_serializer(data=data)
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
 
         if password:
+            errors = _validated_password_error(password, user)
+            if errors:
+                user.delete()
+                return Response({'error': errors}, status=status.HTTP_400_BAD_REQUEST)
             user.set_password(password)
+            user.save()
 
-        if not is_request_admin:
-            user.is_approved = False
-
-        user.save()
-
-        # Journalisation de sécurité
         IncidentLog.objects.create(
             level='INFO',
             source='AUTH',
             message=f"Nouvelle inscription : {user.username} ({user.email}) - Rôle: {user.role}",
-            user=user if is_request_admin else None
+            user=request.user if by_admin else None
         )
-
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
     def update(self, request, *args, **kwargs):
-        """Met à jour un utilisateur, empêche le Mass Assignment et hash le mot de passe."""
+        """Met à jour un utilisateur en appliquant la hiérarchie des rôles et en hachant le mot de passe."""
         partial = kwargs.pop('partial', False)
         instance = self.get_object()
+        actor = request.user
         data = request.data.copy()
-        password = data.pop('password', None)
+        password = _single(data.pop('password', None))
 
-        is_request_admin = bool(
-            request.user and
-            request.user.is_authenticated and
-            (request.user.role in ['administrateur', 'superadmin'] or request.user.is_superuser)
-        )
+        if is_admin(actor):
+            self._ensure_can_manage(instance)
+            new_role = _single(data.get('role'))
+            if new_role and new_role != instance.role:
+                if instance == actor:
+                    return Response({'error': "Vous ne pouvez pas modifier votre propre rôle."},
+                                    status=status.HTTP_400_BAD_REQUEST)
+                self._ensure_can_assign_role(new_role)
+        else:
+            for field in PRIVILEGED_FIELDS:
+                data.pop(field, None)
 
-        # Seul un admin peut modifier le rôle, l'approbation ou les droits système
-        if not is_request_admin:
-            data.pop('role', None)
-            data.pop('is_approved', None)
-            data.pop('is_staff', None)
-            data.pop('is_superuser', None)
-
+        old_role = instance.role
         serializer = self.get_serializer(instance, data=data, partial=partial)
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
 
         if password:
+            errors = _validated_password_error(password, user)
+            if errors:
+                return Response({'error': errors}, status=status.HTTP_400_BAD_REQUEST)
             user.set_password(password)
             user.save()
+
+        if user.role != old_role:
+            IncidentLog.objects.create(
+                level='WARNING',
+                source='AUTH',
+                message=f"Rôle de {user.username} modifié : {old_role} → {user.role} (par {actor.username})",
+                user=actor,
+            )
 
         return Response(serializer.data)
 
     def partial_update(self, request, *args, **kwargs):
         kwargs['partial'] = True
         return self.update(request, *args, **kwargs)
+
+    def destroy(self, request, *args, **kwargs):
+        instance = self.get_object()
+        if instance == request.user:
+            return Response({'error': "Vous ne pouvez pas supprimer votre propre compte."},
+                            status=status.HTTP_400_BAD_REQUEST)
+        self._ensure_can_manage(instance)
+        IncidentLog.objects.create(
+            level='WARNING',
+            source='AUTH',
+            message=f"Compte supprimé : {instance.username} ({instance.role}) par {request.user.username}",
+            user=request.user,
+        )
+        return super().destroy(request, *args, **kwargs)
 
 
 class ProfileViewSet(ModelViewSet):
@@ -117,7 +176,7 @@ class ProfileViewSet(ModelViewSet):
         user = self.request.user
         if not user or not user.is_authenticated:
             return Profile.objects.none()
-        if user.role in ['administrateur', 'superadmin'] or user.is_superuser or user.is_staff:
+        if is_admin(user):
             return Profile.objects.all()
         return Profile.objects.filter(user=user)
 
@@ -145,7 +204,7 @@ def api_login(request):
         return Response({'error': 'Email et mot de passe requis'}, status=status.HTTP_400_BAD_REQUEST)
 
     # Recherche de l'utilisateur par email ou username
-    user = CustomUser.objects.filter(email=email).first()
+    user = CustomUser.objects.filter(email__iexact=email).first()
     if not user:
         user = CustomUser.objects.filter(username=email).first()
 
@@ -157,7 +216,7 @@ def api_login(request):
         )
         return Response({'error': 'Identifiants invalides'}, status=status.HTTP_401_UNAUTHORIZED)
 
-    if not user.is_active:
+    if not user.is_active or not user.statut:
         return Response({'error': 'Compte utilisateur désactivé.'}, status=status.HTTP_403_FORBIDDEN)
 
     # Vérifier si le compte est approuvé par l'admin (sauf superusers)
@@ -184,7 +243,8 @@ def api_login(request):
             'username': user.username,
             'name': name,
             'email': user.email,
-            'role': user.role or 'visiteur'
+            'role': user.role or 'visiteur',
+            'is_superuser': user.is_superuser,
         }
     })
 
@@ -197,19 +257,20 @@ def api_me(request):
     if request.method == 'PATCH':
         data = request.data.copy() if hasattr(request.data, 'copy') else dict(request.data)
         password = data.pop('password', None)
-        # Protection : un utilisateur ne peut pas s'auto-promouvoir via son profil
-        if not (request.user.role in ['administrateur', 'superadmin'] or request.user.is_superuser):
-            data.pop('role', None)
-            data.pop('is_approved', None)
-            data.pop('is_staff', None)
-            data.pop('is_superuser', None)
+        # Le profil personnel ne modifie jamais rôle, approbation ou activation, même pour un admin :
+        # ces changements passent par /users/<id>/, qui applique la hiérarchie des rôles.
+        for field in PRIVILEGED_FIELDS:
+            data.pop(field, None)
 
         serializer = CustomUserSerializer(user, data=data, partial=True)
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
 
         if password:
-            pwd_val = password[0] if isinstance(password, list) else password
+            pwd_val = _single(password)
+            errors = _validated_password_error(pwd_val, user)
+            if errors:
+                return Response({'error': errors}, status=status.HTTP_400_BAD_REQUEST)
             user.set_password(pwd_val)
             user.save()
 
@@ -244,12 +305,7 @@ class TeamMemberViewSet(ModelViewSet):
 
     def get_queryset(self):
         qs = super().get_queryset()
-        is_admin = bool(
-            self.request.user and
-            self.request.user.is_authenticated and
-            (self.request.user.role in ['administrateur', 'superadmin', 'coordinateur'] or self.request.user.is_superuser or self.request.user.is_staff)
-        )
-        if not is_admin:
+        if not is_staff_member(self.request.user):
             return qs.filter(actif=True)
         return qs
 
@@ -260,8 +316,9 @@ reset_signer = TimestampSigner(salt='password-reset-salt')
 
 @api_view(['POST'])
 @permission_classes([AllowAny])
+@throttle_classes([PasswordResetThrottle])
 def api_password_reset_request(request):
-    """Demande de réinitialisation de mot de passe par email."""
+    """Demande de réinitialisation de mot de passe par email protégée par Throttling."""
     email = (request.data.get('email') or '').strip().lower()
     if not email:
         return Response({'error': 'Email requis.'}, status=status.HTTP_400_BAD_REQUEST)
@@ -285,8 +342,9 @@ def api_password_reset_request(request):
 
 @api_view(['POST'])
 @permission_classes([AllowAny])
+@throttle_classes([PasswordResetThrottle])
 def api_password_reset_confirm(request):
-    """Confirmation et application du nouveau mot de passe sécurisé."""
+    """Confirmation et application du nouveau mot de passe sécurisé avec validation stricte."""
     token = (request.data.get('token') or '').strip()
     new_password = (request.data.get('new_password') or '').strip()
 
@@ -303,6 +361,13 @@ def api_password_reset_confirm(request):
 
         if user.password[-12:] != pwd_sig:
             return Response({'error': 'Ce jeton a déjà été utilisé ou est obsolète.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        from django.contrib.auth.password_validation import validate_password
+        from django.core.exceptions import ValidationError as DjangoValidationError
+        try:
+            validate_password(new_password, user)
+        except DjangoValidationError as val_err:
+            return Response({'error': val_err.messages}, status=status.HTTP_400_BAD_REQUEST)
 
         user.set_password(new_password)
         user.save()

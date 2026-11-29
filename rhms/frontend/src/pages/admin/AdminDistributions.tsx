@@ -5,7 +5,7 @@ import {
   MapPin, Package
 } from 'lucide-react'
 import { exportToCSV } from '../../utils/exportCsv'
-import { distributionsAPI, stocksAPI, beneficiariesAPI } from '../../services/api'
+import { distributionsAPI, stocksAPI, beneficiariesAPI, apiErrorMessage } from '../../services/api'
 import { useToast } from '../../context/ToastContext'
 import {
   isOnline,
@@ -95,7 +95,8 @@ export default function AdminDistributions() {
     return () => unsubscribe()
   }, [loadData])
 
-  const selectedStockItem = stocks.find((s) => s.id === Number(selectedProduit) || s.produit === Number(selectedProduit))
+  // `selectedProduit` contient l'id de la ligne de stock choisie (un produit peut être stocké à plusieurs endroits).
+  const selectedStockItem = stocks.find((s) => s.id === Number(selectedProduit))
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -116,7 +117,8 @@ export default function AdminDistributions() {
     }
 
     const payload = {
-      produit: Number(selectedProduit),
+      produit: Number(selectedStockItem?.produit ?? selectedProduit),
+      stock: Number(selectedProduit),
       beneficiaire: Number(selectedBeneficiaire),
       quantite: qty,
       lieu,
@@ -128,7 +130,7 @@ export default function AdminDistributions() {
       enqueueOfflineAction('DISTRIBUTION_CREATE', payload)
       const optRecord: DistributionRecord = {
         id: -Date.now(),
-        produit: Number(selectedProduit),
+        produit: payload.produit,
         produit_nom: selectedStockItem?.produit_nom || `Produit #${selectedProduit}`,
         beneficiaire: Number(selectedBeneficiaire),
         beneficiaire_nom:
@@ -181,8 +183,7 @@ export default function AdminDistributions() {
         setIsModalOpen(false)
         return
       }
-      const msg = err.response?.data?.quantite?.[0] || 'Erreur lors de la distribution.'
-      toastError('Erreur', msg)
+      toastError('Erreur', apiErrorMessage(err, 'Erreur lors de la distribution.'))
     } finally {
       setSaving(false)
     }
@@ -367,8 +368,8 @@ export default function AdminDistributions() {
                 >
                   <option value="">Sélectionner un produit...</option>
                   {stocks.map((s) => (
-                    <option key={s.id} value={s.produit || s.id}>
-                      {s.produit_nom || s.nom} — Disponible : {s.quantite} {s.unite_mesure || s.unite || 'unités'}
+                    <option key={s.id} value={s.id}>
+                      {s.produit_nom || s.nom}{s.location ? ` (${s.location})` : ''} — Disponible : {s.quantite} {s.unite_mesure || s.unite || 'unités'}
                     </option>
                   ))}
                 </select>

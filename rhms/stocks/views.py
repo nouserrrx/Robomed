@@ -1,85 +1,84 @@
-from rest_framework.viewsets import ModelViewSet
-from rest_framework.exceptions import ValidationError
 from django.db import transaction
-from .models import Produit, Stock, MouvementStock
-from .serializers import ProduitSerializer, StockSerializer, MouvementStockSerializer
+from rest_framework import mixins, status
+from rest_framework.response import Response
+from rest_framework.viewsets import GenericViewSet, ModelViewSet
+
 from accounts.permissions import IsAdminOrCoordinator
-from accounts.models import IncidentLog
+from .models import MouvementStock, Produit, Stock
+from .serializers import MouvementStockSerializer, ProduitSerializer, StockSerializer
+from .services import record_movement, resolve_stock
+
+
+def _acting_user(request):
+    return request.user if (request.user and request.user.is_authenticated) else None
 
 
 class ProduitViewSet(ModelViewSet):
+    """Catalogue des produits. Un produit qui a un historique (mouvements, distributions)
+    ne peut pas être supprimé : la suppression effacerait le registre (renvoie 409)."""
     queryset = Produit.objects.all()
     serializer_class = ProduitSerializer
     permission_classes = [IsAdminOrCoordinator]
 
 
 class StockViewSet(ModelViewSet):
-    queryset = Stock.objects.all()
+    """
+    Lignes de stock (un produit peut être stocké à plusieurs endroits).
+    La quantité n'est jamais modifiable directement : elle ne change que par un mouvement
+    (/stocks/mouvements/), afin que le registre reste complet.
+    """
+    queryset = Stock.objects.all().select_related('produit')
     serializer_class = StockSerializer
     permission_classes = [IsAdminOrCoordinator]
 
+    def perform_create(self, serializer):
+        initial = serializer.validated_data.pop('quantite', 0) or 0
+        with transaction.atomic():
+            stock = serializer.save(quantite=0)
+            if initial:
+                record_movement(
+                    stock=Stock.objects.select_for_update().get(pk=stock.pk),
+                    type_mouvement='entree',
+                    quantite=initial,
+                    auteur=_acting_user(self.request),
+                    motif='Stock initial',
+                )
+                stock.refresh_from_db()
 
-class MouvementStockViewSet(ModelViewSet):
+    def destroy(self, request, *args, **kwargs):
+        stock = self.get_object()
+        if stock.quantite != 0:
+            return Response(
+                {'error': "Ce stock n'est pas vide. Enregistrez d'abord une sortie, une perte ou un ajustement à 0."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        return super().destroy(request, *args, **kwargs)
+
+
+class MouvementStockViewSet(mixins.CreateModelMixin, mixins.ListModelMixin, mixins.RetrieveModelMixin, GenericViewSet):
     """
-    Journal d'audit et traçabilité de tous les mouvements de stock.
+    Journal d'audit et traçabilité de tous les mouvements de stock (immuable / append-only).
     Gère les entrées, sorties, pertes et ajustements avec calcul automatique des soldes.
+    Toute modification ou suppression d'un mouvement passé est interdite pour préserver l'intégrité comptable.
     """
     queryset = MouvementStock.objects.all().select_related('produit', 'stock', 'auteur')
     serializer_class = MouvementStockSerializer
     permission_classes = [IsAdminOrCoordinator]
 
     def perform_create(self, serializer):
+        data = serializer.validated_data
         with transaction.atomic():
-            produit = serializer.validated_data.get('produit')
-            stock = serializer.validated_data.get('stock')
-            type_mvt = serializer.validated_data.get('type_mouvement')
-            quantite = serializer.validated_data.get('quantite')
-
-            if quantite <= 0:
-                raise ValidationError({'quantite': 'La quantité doit être supérieure à zéro.'})
-
-            if not stock:
-                stock, _ = Stock.objects.select_for_update().get_or_create(
-                    produit=produit,
-                    defaults={'quantite': 0}
-                )
-            else:
-                stock = Stock.objects.select_for_update().get(pk=stock.pk)
-
-            stock_avant = stock.quantite
-
-            if type_mvt in ['entree', 'retour']:
-                stock_apres = stock_avant + quantite
-            elif type_mvt in ['sortie', 'perte']:
-                if stock_avant < quantite:
-                    raise ValidationError({'quantite': f"Stock insuffisant. Disponible : {stock_avant}, demandé : {quantite}."})
-                stock_apres = stock_avant - quantite
-            elif type_mvt == 'ajustement':
-                stock_apres = quantite
-            else:
-                stock_apres = stock_avant
-
-            stock.quantite = stock_apres
-            stock.save()
-
-            user = self.request.user if (self.request.user and self.request.user.is_authenticated) else None
-
-            # Enregistrement du mouvement
-            mvt = serializer.save(
-                stock=stock,
-                stock_avant=stock_avant,
-                stock_apres=stock_apres,
-                auteur=user
+            stock = resolve_stock(
+                data['produit'],
+                data.get('stock'),
+                # Première réception d'un produit : on crée sa ligne de stock.
+                create_if_missing=data['type_mouvement'] in ('entree', 'ajustement'),
             )
-
-            # Alerte si le seuil critique est atteint
-            if stock.seuil_alerte > 0 and stock.quantite <= stock.seuil_alerte:
-                IncidentLog.objects.create(
-                    level='WARNING',
-                    source='STOCK',
-                    message=f"Alerte stock bas : {produit.nom} ({stock.quantite} {produit.unite_mesure} restant, seuil : {stock.seuil_alerte})",
-                    user=user
-                )
-
-            return mvt
-
+            serializer.instance = record_movement(
+                stock=stock,
+                type_mouvement=data['type_mouvement'],
+                quantite=data['quantite'],
+                auteur=_acting_user(self.request),
+                motif=data.get('motif', ''),
+                reference_document=data.get('reference_document', ''),
+            )

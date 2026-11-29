@@ -1,11 +1,13 @@
 import io
+from xml.sax.saxutils import escape as xml_escape
 from datetime import datetime
+from django.db.models import Sum
 from reportlab.lib.pagesizes import A4
 from reportlab.lib import colors
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from openpyxl import Workbook
-from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
+from openpyxl.styles import Font, PatternFill
 
 from beneficiaries.models import Beneficiaire
 from donations.models import Don
@@ -89,7 +91,7 @@ def build_activity_pdf_report() -> io.BytesIO:
     
     nb_beneficiaires = Beneficiaire.objects.count()
     nb_dons = Don.objects.filter(statut='confirme').count()
-    total_dons = sum(d.montant for d in Don.objects.filter(statut='confirme'))
+    total_dons = Don.objects.filter(statut='confirme').aggregate(t=Sum('montant'))['t'] or 0
     nb_distributions = Distribution.objects.count()
     nb_projets = Projet.objects.count()
     nb_benevoles = Benevole.objects.count()
@@ -211,7 +213,7 @@ def build_excel_report() -> io.BytesIO:
     ws_summary.append(["Nombre total de bénéficiaires", Beneficiaire.objects.count()])
     ws_summary.append(["Nombre total de dons enregistrés", Don.objects.count()])
     ws_summary.append(["Dons confirmés", Don.objects.filter(statut='confirme').count()])
-    ws_summary.append(["Montant total des dons confirmés", sum(d.montant for d in Don.objects.filter(statut='confirme'))])
+    ws_summary.append(["Montant total des dons confirmés", Don.objects.filter(statut='confirme').aggregate(t=Sum('montant'))['t'] or 0])
     ws_summary.append(["Nombre de distributions réalisées", Distribution.objects.count()])
     ws_summary.append(["Nombre de projets humanitaires", Projet.objects.count()])
     ws_summary.append(["Nombre de bénévoles inscrits", Benevole.objects.count()])
@@ -364,8 +366,14 @@ def build_tax_receipt_pdf(don: Don) -> io.BytesIO:
     story.append(Paragraph(f"RÉFÉRENCE : {don.reference}", ref_style))
     story.append(Spacer(1, 20))
 
-    donor_name = don.donateur.get_full_name() or don.donateur.username if don.donateur else "Donateur Bienfaiteur"
-    donor_email = don.donateur.email if don.donateur else "-"
+    if don.donateur:
+        donor_name = don.donateur.get_full_name() or don.donateur.username
+        donor_email = don.donateur.email or "-"
+    else:
+        donor_name = don.nom_donateur or "Donateur Bienfaiteur"
+        donor_email = don.email_donateur or "-"
+    # Les champs saisis par le donateur sont interprétés comme du balisage par ReportLab.
+    donor_name, donor_email = xml_escape(donor_name), xml_escape(donor_email)
     date_str = don.date_don.strftime("%d/%m/%Y") if don.date_don else datetime.now().strftime("%d/%m/%Y")
     campagne_name = don.campagne.titre if don.campagne else "Fonds Général de Solidarité"
 
@@ -375,7 +383,7 @@ def build_tax_receipt_pdf(don: Don) -> io.BytesIO:
         [Paragraph("<b>Courriel :</b>", body_bold), Paragraph(donor_email, body_style)],
         [Paragraph("<b>Affectation :</b>", body_bold), Paragraph(campagne_name, body_style)],
         [Paragraph("<b>Montant versé :</b>", body_bold), Paragraph(f"<b>{don.montant:,.2f}</b>", ParagraphStyle('M', parent=body_bold, fontSize=14, textColor=colors.HexColor('#16A34A')))],
-        [Paragraph("<b>Statut du règlement :</b>", body_bold), Paragraph(f"Confirmé ({don.get_statut_display()})", body_style)],
+        [Paragraph("<b>Statut du règlement :</b>", body_bold), Paragraph("Confirmé", body_style)],
     ]
 
     t = Table(table_data, colWidths=[150, 350])
@@ -474,11 +482,19 @@ def build_volunteer_certificate_pdf(candidature) -> io.BytesIO:
 
     benevole = candidature.benevole
     user = benevole.utilisateur if benevole else None
-    volunteer_name = f"{user.first_name} {user.last_name}".strip() or (user.username if user else "Bénévole RoBomed")
+    if user:
+        volunteer_name = f"{user.first_name} {user.last_name}".strip() or user.username
+    else:
+        volunteer_name = "Bénévole RoBomed"
     volunteer_email = user.email if user else "-"
     mission_titre = candidature.mission.titre if candidature.mission else "Action solidaire"
     projet_titre = candidature.mission.projet.titre if candidature.mission and candidature.mission.projet else "Programme Humanitaire RoBomed"
-    heures = candidature.heures_validees or 10
+    competences = (benevole.competences if benevole else "") or "Solidarité, Logistique, Entraide communautaire"
+    # Champs saisis par les utilisateurs : échappés, car ReportLab les interprète comme du balisage.
+    volunteer_name, volunteer_email, mission_titre, projet_titre, competences = (
+        xml_escape(v) for v in (volunteer_name, volunteer_email, mission_titre, projet_titre, competences)
+    )
+    heures = candidature.heures_validees
 
     intro_text = (
         f"L'organisation humanitaire <b>RoBomed</b> certifie par la présente que <b>{volunteer_name}</b> "
@@ -495,7 +511,7 @@ def build_volunteer_certificate_pdf(candidature) -> io.BytesIO:
         [Paragraph("<b>Mission accomplie :</b>", body_bold), Paragraph(mission_titre, body_style)],
         [Paragraph("<b>Volume horaire certifié :</b>", body_bold), Paragraph(f"<b>{heures} heures</b> d'action bénévole", ParagraphStyle('H', parent=body_bold, textColor=colors.HexColor('#16A34A')))],
         [Paragraph("<b>Statut de validation :</b>", body_bold), Paragraph(f"<b>{candidature.get_statut_display()}</b>", body_style)],
-        [Paragraph("<b>Compétences déployées :</b>", body_bold), Paragraph(benevole.competences or "Solidarité, Logistique, Entraide communautaire", body_style)],
+        [Paragraph("<b>Compétences déployées :</b>", body_bold), Paragraph(competences, body_style)],
     ]
 
     t = Table(table_data, colWidths=[160, 340])

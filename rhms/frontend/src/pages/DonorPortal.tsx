@@ -8,7 +8,8 @@ import {
 import Button from '../components/ui/Button'
 import { useAuth } from '../context/AuthContext'
 import { generateTaxReceiptPDF } from '../utils/taxReceiptPdf'
-import { api } from '../services/api'
+import { api, donationsAPI } from '../services/api'
+import { useToast } from '../context/ToastContext'
 import Skeleton from '../components/ui/Skeleton'
 
 interface DonationRecord {
@@ -24,6 +25,7 @@ interface DonationRecord {
 
 export default function DonorPortal() {
   const { user } = useAuth()
+  const toast = useToast()
   const [donations, setDonations] = useState<DonationRecord[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -38,16 +40,8 @@ export default function DonorPortal() {
     api.get('/donations/?my=true')
       .then((res) => {
         const data = Array.isArray(res.data) ? res.data : (res.data?.results || [])
-        // Filter strictly by current user's email or user id
-        const userDons = data.filter((d: any) => {
-          if (d.donateur && d.donateur === user.id) return true
-          if (user.email && (
-            (d.donateur_email && d.donateur_email.toLowerCase() === user.email.toLowerCase()) ||
-            (d.message && d.message.toLowerCase().includes(user.email.toLowerCase()))
-          )) return true
-          return false
-        })
-
+        // Le serveur ne renvoie que les dons rattachés au compte connecté.
+        const userDons = data
         if (userDons.length > 0) {
           const mapped = userDons.map((d: any, idx: number) => ({
             id: d.id || idx + 1,
@@ -56,7 +50,7 @@ export default function DonorPortal() {
             currency: d.montant > 500 ? 'FCFA' : '€',
             project: d.campagne_titre || d.message?.split('—')[1]?.trim() || "Puits d'eau potable Tchad",
             date_don: d.date_don || new Date().toISOString(),
-            statut: d.statut || 'confirme',
+            statut: d.statut || 'en_attente',
             recurrent: false,
           }))
           setDonations(mapped)
@@ -70,26 +64,22 @@ export default function DonorPortal() {
       .finally(() => setLoading(false))
   }, [user])
 
+  // Seuls les dons confirmés ouvrent droit à un reçu ou à une attestation fiscale.
   const totalDonatedEUR = donations
-    .filter((d) => d.currency === '€' || !d.currency)
+    .filter((d) => d.statut === 'confirme' && (d.currency === '€' || !d.currency))
     .reduce((s, d) => s + d.montant, 0)
 
   const taxDeductionEUR = Math.round(totalDonatedEUR * 0.66)
 
-  const handleDownloadReceipt = (don: DonationRecord) => {
-    const apiUrl = (import.meta as any).env?.VITE_API_URL ?? '/api'
-    if (don.id && don.id > 0) {
-      window.open(`${apiUrl}/donations/${don.id}/recu/`, '_blank')
-    } else {
-      generateTaxReceiptPDF({
-        reference: don.reference,
-        donorName: user?.name || 'Donateur Solidaire RoBomed',
-        donorEmail: user?.email || 'donateur@robomed.org',
-        amount: don.montant,
-        currency: don.currency || '€',
-        project: don.project,
-        date: don.date_don,
-      })
+  const handleDownloadReceipt = async (don: DonationRecord) => {
+    if (don.statut !== 'confirme') {
+      toast.error('Reçu indisponible', 'Le reçu fiscal sera disponible dès que votre don aura été confirmé.')
+      return
+    }
+    try {
+      await donationsAPI.openReceipt(don.id)
+    } catch {
+      toast.error('Erreur', 'Impossible de télécharger le reçu fiscal pour le moment.')
     }
   }
 

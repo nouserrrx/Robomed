@@ -2,7 +2,6 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { translations, type Language, type Translations } from '../locales'
 
 export type { Language, Translations }
-export { translations }
 
 interface LanguageContextType {
   language: Language

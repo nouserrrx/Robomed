@@ -20,7 +20,7 @@ import {
   Utensils
 } from 'lucide-react'
 import { exportToCSV } from '../../utils/exportCsv'
-import { beneficiariesAPI } from '../../services/api'
+import { beneficiariesAPI, apiErrorMessage } from '../../services/api'
 import { useToast } from '../../context/ToastContext'
 import {
   isOnline,
@@ -225,7 +225,7 @@ export default function AdminBeneficiaires() {
       setBeneficiaires(prev => prev.filter(b => b.id !== id))
       success('Bénéficiaire supprimé')
     } catch (err: any) {
-      toastError('Erreur', err?.response?.data?.detail || 'Impossible de supprimer ce dossier.')
+      toastError('Erreur', apiErrorMessage(err, 'Impossible de supprimer ce dossier.'))
     }
   }
 

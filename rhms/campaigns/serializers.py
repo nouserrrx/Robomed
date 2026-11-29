@@ -17,4 +17,5 @@ class CampagneSerializer(serializers.ModelSerializer):
         return 0.0
 
     def get_nb_dons(self, obj) -> int:
-        return obj.dons.filter(statut='confirme').count()
+        annotated = getattr(obj, 'nb_dons_confirmes', None)  # fourni par CampagneViewSet
+        return annotated if annotated is not None else obj.dons.filter(statut='confirme').count()

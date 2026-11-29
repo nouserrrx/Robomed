@@ -3,7 +3,6 @@ import { Heart, Plus, Search, Filter, Trash2, CheckCircle2, Clock, Download, Loa
 import { exportToCSV } from '../../utils/exportCsv'
 import { useToast } from '../../context/ToastContext'
 import { donationsAPI, projectsAPI } from '../../services/api'
-import { generateTaxReceiptPDF } from '../../utils/taxReceiptPdf'
 
 interface Donation {
   id: number
@@ -13,6 +12,8 @@ interface Donation {
   statut: 'en_attente' | 'confirme' | 'annule'
   reference: string
   donateur?: number | null
+  donateur_nom?: string
+  email_donateur?: string
   campagne?: number | null
   // Extra fields for display (entered manually)
   donor_name?: string
@@ -27,9 +28,6 @@ const statutLabels: Record<string, string> = {
   annule: 'Annulé',
 }
 
-function generateRef() {
-  return `DON-${Date.now()}-${Math.random().toString(36).substring(2, 7).toUpperCase()}`
-}
 
 export default function AdminDons() {
   const [donations, setDonations] = useState<Donation[]>([])
@@ -97,18 +95,18 @@ export default function AdminDons() {
 
     const payload = {
       montant: parseFloat(formAmount),
+      nom_donateur: formDonor,
       message: formMessage || `Don de ${formDonor} — ${resolvedProject} (${formCurrency})`,
       statut: 'confirme',
-      reference: generateRef(),
     }
 
     try {
-      await donationsAPI.create(payload)
+      const created = await donationsAPI.create(payload)
       await fetchDonations()
       setIsModalOpen(false)
       setFormDonor(''); setFormAmount(''); setFormMessage('')
       setFormProject('__custom__'); setFormCustomProject('')
-      success('Don enregistré', `Réf. ${payload.reference}`)
+      success('Don enregistré', `Réf. ${created?.reference ?? ''}`)
     } catch {
       toastError('Erreur', 'Impossible d\'enregistrer le don. Vérifiez la connexion.')
     } finally {
@@ -127,6 +125,14 @@ export default function AdminDons() {
     }
   }
 
+  const openReceipt = async (d: Donation) => {
+    try {
+      await donationsAPI.openReceipt(d.id)
+    } catch {
+      toastError('Erreur', 'Impossible de générer le reçu fiscal.')
+    }
+  }
+
   const toggleStatus = async (id: number, currentStatus: string) => {
     const nextStatus = currentStatus === 'confirme' ? 'en_attente' : 'confirme'
     try {
@@ -139,7 +145,7 @@ export default function AdminDons() {
 
   const filtered = donations.filter(d => {
     const q = search.toLowerCase()
-    const matchSearch = !q || d.reference.toLowerCase().includes(q) || d.message.toLowerCase().includes(q)
+    const matchSearch = !q || d.reference.toLowerCase().includes(q) || d.message.toLowerCase().includes(q) || (d.donateur_nom || '').toLowerCase().includes(q) || (d.email_donateur || '').toLowerCase().includes(q)
     const matchStatus = statusFilter === 'Tous' || d.statut === statusFilter
     return matchSearch && matchStatus
   })
@@ -329,6 +335,7 @@ export default function AdminDons() {
                     {statutLabels[d.statut] || d.statut}
                   </button>
                 </div>
+                {d.donateur_nom && <p className="text-[11px] font-semibold text-gray-700 truncate">{d.donateur_nom}</p>}
                 {d.message && <p className="text-[10px] text-gray-500 truncate">{d.message}</p>}
                 <div className="flex items-center justify-between pt-1">
                   <span className="text-[10px] text-gray-400 font-mono">
@@ -370,7 +377,11 @@ export default function AdminDons() {
                         {parseFloat(d.montant).toLocaleString('fr-FR')}
                       </span>
                     </td>
-                    <td className="px-5 py-4 text-gray-500 max-w-xs truncate">{d.message || '—'}</td>
+                    <td className="px-5 py-4 text-gray-500 max-w-xs">
+                      {d.donateur_nom && <div className="font-semibold text-gray-700 truncate">{d.donateur_nom}</div>}
+                      {d.email_donateur && <div className="text-[10px] text-gray-400 truncate">{d.email_donateur}</div>}
+                      <div className="truncate">{d.message || '—'}</div>
+                    </td>
                     <td className="px-5 py-4 text-gray-400 font-mono text-[11px]">
                       {d.date_don ? new Date(d.date_don).toLocaleDateString('fr-FR') : '—'}
                     </td>
@@ -392,17 +403,10 @@ export default function AdminDons() {
                     <td className="px-5 py-4 text-right">
                       <div className="flex items-center justify-end gap-1.5">
                         <button
-                          onClick={() => generateTaxReceiptPDF({
-                            reference: d.reference,
-                            donorName: d.donor_name || 'Donateur Solidaire',
-                            donorEmail: 'donateur@robomed.org',
-                            amount: parseFloat(d.montant),
-                            currency: d.currency || 'FCFA',
-                            project: d.project_name || 'Fonds humanitaire général',
-                            date: d.date_don,
-                          })}
-                          className="p-1.5 text-gray-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors"
-                          title="Générer le reçu fiscal officiel"
+                          onClick={() => openReceipt(d)}
+                          disabled={d.statut !== 'confirme'}
+                          className="p-1.5 text-gray-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                          title={d.statut === 'confirme' ? 'Ouvrir le reçu fiscal officiel' : 'Reçu disponible une fois le don confirmé'}
                         >
                           <FileText className="w-4 h-4" />
                         </button>

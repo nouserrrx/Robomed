@@ -52,9 +52,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (data?.email) {
         // Token valide — on synchronise les données vérifiées du serveur
         const updated: User = {
+          id: data.id,
           name: data.name || data.username || 'Administrateur',
           email: data.email,
           role: data.role || 'visiteur',
+          is_superuser: !!data.is_superuser,
         }
         setUser(updated)
         localStorage.setItem(USER_KEY, JSON.stringify(updated))
@@ -76,9 +78,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       if (apiRes?.user) {
         const userData: User = {
+          id: apiRes.user.id,
           name: apiRes.user.name || apiRes.user.username,
           email: apiRes.user.email,
           role: apiRes.user.role || 'visiteur',
+          is_superuser: !!apiRes.user.is_superuser,
         }
         setUser(userData)
         localStorage.setItem(USER_KEY, JSON.stringify(userData))
