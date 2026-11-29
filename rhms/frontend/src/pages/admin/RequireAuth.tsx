@@ -9,10 +9,10 @@ export default function RequireAuth() {
   // Attend la fin de la vérification du token avant de rediriger
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#0f1729] flex items-center justify-center">
+      <div className="min-h-screen bg-navy-900 flex items-center justify-center">
         <div className="flex flex-col items-center gap-3">
           <div className="w-8 h-8 border-2 border-white/20 border-t-emerald-400 rounded-full animate-spin" />
-          <p className="text-white/40 text-xs font-semibold tracking-wider">Vérification de la session...</p>
+          <p className="text-white/50 text-xs font-semibold tracking-wider">Vérification de la session...</p>
         </div>
       </div>
     )
@@ -27,8 +27,8 @@ export default function RequireAuth() {
 
   if (!isAuthorizedRole) {
     return (
-      <div className="min-h-screen bg-[#0b1329] text-white flex items-center justify-center p-4">
-        <div className="bg-[#131e3a] border border-red-500/30 rounded-3xl p-8 max-w-md w-full shadow-2xl text-center space-y-6">
+      <div className="min-h-screen bg-navy-900 text-white flex items-center justify-center p-4">
+        <div className="bg-navy-900 border border-red-500/30 rounded-3xl p-8 max-w-md w-full shadow-2xl text-center space-y-6">
           <div className="w-16 h-16 rounded-2xl bg-red-500/10 text-red-400 flex items-center justify-center mx-auto border border-red-500/20">
             <ShieldAlert className="w-8 h-8" />
           </div>

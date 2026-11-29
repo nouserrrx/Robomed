@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { Users, Plus, Search, Filter, Trash2, Edit3, Shield, ShieldCheck, ShieldX, Loader2, AlertCircle, RefreshCw, UserCheck, UserX, Mail, Phone } from 'lucide-react'
+import { Users, Plus, Search, Filter, Trash2, Edit3, Shield, ShieldCheck, ShieldX, Loader2, AlertCircle, RefreshCw, UserCheck, UserX, Mail, Phone, UserRound } from 'lucide-react'
 import { useToast } from '../../context/ToastContext'
 import { usersAPI, apiErrorMessage } from '../../services/api'
 import { useAuth } from '../../context/AuthContext'
@@ -235,7 +235,7 @@ export default function AdminUtilisateurs() {
             </div>
             <div>
               <div className="text-xl font-extrabold text-gray-900">{loading ? '—' : s.value}</div>
-              <div className="text-[10px] text-gray-400 font-medium">{s.label}</div>
+              <div className="text-xs text-gray-400 font-medium">{s.label}</div>
             </div>
           </div>
         ))}
@@ -262,7 +262,7 @@ export default function AdminUtilisateurs() {
             }`}>
             ⏳ En attente
             {pendingCount > 0 && (
-              <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-red-500 text-white text-[9px] font-bold">
+              <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-red-500 text-white text-xs font-bold">
                 {pendingCount}
               </span>
             )}
@@ -271,7 +271,7 @@ export default function AdminUtilisateurs() {
             <button key={r} onClick={() => setRoleFilter(r)}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border ${
                 roleFilter === r
-                  ? 'bg-[#0B2447] text-white border-[#0B2447]'
+                  ? 'bg-primary text-white border-primary'
                   : 'bg-white text-gray-600 border-gray-200 hover:bg-slate-50'
               }`}>
               {r === 'Tous' ? 'Tous' : roleConfig[r]?.label}
@@ -291,7 +291,7 @@ export default function AdminUtilisateurs() {
       {/* Empty State */}
       {!loading && !error && filtered.length === 0 && (
         <div className="text-center py-20 bg-white rounded-3xl border border-dashed border-gray-200">
-          <div className="text-5xl mb-4">👤</div>
+          <UserRound className="w-12 h-12 mx-auto mb-4 text-gray-300" />
           <h3 className="text-gray-900 font-bold text-base mb-1">Aucun utilisateur trouvé</h3>
           <p className="text-gray-400 text-xs max-w-xs mx-auto mb-5">
             {users.length === 0
@@ -326,15 +326,15 @@ export default function AdminUtilisateurs() {
                     </div>
                     <div className="min-w-0">
                       <p className="font-extrabold text-gray-900 text-sm truncate">{fullName}</p>
-                      <p className="text-gray-400 text-[11px] font-mono truncate">@{u.username}</p>
+                      <p className="text-gray-400 text-xs font-mono truncate">@{u.username}</p>
                     </div>
                   </div>
                   <div className="flex flex-col items-end gap-1.5">
-                    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold border ${roleConfig[u.role]?.color}`}>
+                    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold border ${roleConfig[u.role]?.color}`}>
                       <RoleIcon className="w-2.5 h-2.5" />
                       {roleConfig[u.role]?.label}
                     </span>
-                    <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full border ${u.statut ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-red-50 text-red-600 border-red-200'}`}>
+                    <span className={`text-xs font-bold px-2 py-0.5 rounded-full border ${u.statut ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-red-50 text-red-600 border-red-200'}`}>
                       {u.statut ? '● Actif' : '○ Inactif'}
                     </span>
                   </div>
@@ -353,8 +353,8 @@ export default function AdminUtilisateurs() {
                     </div>
                   )}
                   <div className="flex items-center gap-2">
-                    <span className="text-gray-300 text-[10px] font-mono">Inscrit le</span>
-                    <span className="text-gray-400 text-[10px]">
+                    <span className="text-gray-300 text-xs font-mono">Inscrit le</span>
+                    <span className="text-gray-400 text-xs">
                       {u.date_creation ? new Date(u.date_creation).toLocaleDateString('fr-FR') : '—'}
                     </span>
                   </div>
@@ -364,22 +364,22 @@ export default function AdminUtilisateurs() {
                 <div className="border-t border-gray-50 pt-3 flex items-center justify-between gap-2">
                   {/* Approve button — shown only for pending users */}
                   {!canManage(u) || isSelf(u) ? (
-                    <span className="text-[10px] text-gray-400 font-semibold">
+                    <span className="text-xs text-gray-400 font-semibold">
                       {isSelf(u) ? 'Votre compte' : 'Géré par un super administrateur'}
                     </span>
                   ) : !u.is_approved ? (
                     <button
                       onClick={() => approveUser(u)}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-bold border bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100 transition-colors"
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100 transition-colors"
                       title="Approuver l'accès de cet utilisateur"
                     >
                       <ShieldCheck className="w-3 h-3" />
-                      ✅ Approuver
+                      Approuver
                     </button>
                   ) : (
                     <button
                       onClick={() => toggleStatut(u)}
-                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-bold border transition-colors ${
+                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors ${
                         u.statut
                           ? 'bg-red-50 text-red-600 border-red-100 hover:bg-red-100'
                           : 'bg-emerald-50 text-emerald-600 border-emerald-100 hover:bg-emerald-100'
@@ -393,7 +393,7 @@ export default function AdminUtilisateurs() {
                   <div className="flex gap-1">
                     {canManage(u) && (
                       <button onClick={() => openEditModal(u)}
-                        className="flex items-center gap-1 px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-gray-700 rounded-lg text-[10px] font-semibold transition-colors">
+                        className="flex items-center gap-1 px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-gray-700 rounded-lg text-xs font-semibold transition-colors">
                         <Edit3 className="w-3 h-3" /> Modifier
                       </button>
                     )}
@@ -417,7 +417,7 @@ export default function AdminUtilisateurs() {
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl p-6 w-full max-w-lg shadow-2xl border border-gray-100 max-h-[90vh] overflow-y-auto">
             <h3 className="text-lg font-extrabold text-gray-900 mb-1">
-              {editingUser ? '✏️ Modifier l\'utilisateur' : '👤 Créer un utilisateur'}
+              {editingUser ? 'Modifier l\'utilisateur' : 'Créer un utilisateur'}
             </h3>
             <p className="text-gray-400 text-xs mb-5">
               {editingUser ? 'Modifiez les informations du compte.' : 'Créez un nouveau compte sur la plateforme RoBomed.'}

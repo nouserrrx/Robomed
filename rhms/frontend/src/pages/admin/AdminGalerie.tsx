@@ -281,7 +281,7 @@ export default function AdminGalerie() {
                     {media.type === 'video' ? (
                       <div className="w-full h-full flex items-center justify-center bg-gray-900 text-white relative">
                         <Video className="w-10 h-10 text-blue-400" />
-                        <span className="absolute bottom-2 right-2 text-[10px] font-bold bg-blue-600 px-2 py-0.5 rounded text-white uppercase">
+                        <span className="absolute bottom-2 right-2 text-xs font-bold bg-blue-600 px-2 py-0.5 rounded-lg text-white uppercase">
                           Vidéo
                         </span>
                       </div>
@@ -292,7 +292,7 @@ export default function AdminGalerie() {
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />
                     )}
-                    <span className="absolute top-2 left-2 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-black/60 text-white backdrop-blur-md">
+                    <span className="absolute top-2 left-2 px-2.5 py-0.5 rounded-full text-xs font-bold bg-black/60 text-white backdrop-blur-md">
                       {media.categorie}
                     </span>
                   </div>
@@ -302,7 +302,7 @@ export default function AdminGalerie() {
                     <h3 className="font-bold text-gray-900 dark:text-white text-xs leading-snug line-clamp-2">
                       {media.titre}
                     </h3>
-                    <p className="text-[10px] text-gray-400 mt-1">
+                    <p className="text-xs text-gray-400 mt-1">
                       {media.date_upload ? new Date(media.date_upload).toLocaleDateString('fr-FR') : 'Récemment ajouté'}
                     </p>
                   </div>
@@ -428,7 +428,7 @@ export default function AdminGalerie() {
                       <span className="text-xs font-semibold text-gray-700 dark:text-gray-300">
                         Glissez un fichier ou cliquez pour parcourir
                       </span>
-                      <span className="text-[10px] text-gray-400">JPG, PNG, WebP, MP4 (max 20 Mo)</span>
+                      <span className="text-xs text-gray-400">JPG, PNG, WebP, MP4 (max 20 Mo)</span>
                       <input
                         type="file"
                         accept={formType === 'video' ? 'video/*' : 'image/*'}
@@ -441,7 +441,7 @@ export default function AdminGalerie() {
               </div>
 
               <div>
-                <label className="font-bold text-gray-700 dark:text-gray-300 block mb-1 text-[11px]">
+                <label className="font-bold text-gray-700 dark:text-gray-300 block mb-1 text-xs">
                   Ou entrez directement une URL externe
                 </label>
                 <input

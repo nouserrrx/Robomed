@@ -343,7 +343,7 @@ export default function AdminBeneficiaires() {
           </div>
           <div>
             <div className="text-xl font-bold text-gray-900">{beneficiaires.length}</div>
-            <div className="text-[11px] font-medium text-gray-500">Total Enregistrés</div>
+            <div className="text-xs font-medium text-gray-500">Total Enregistrés</div>
           </div>
         </div>
 
@@ -353,7 +353,7 @@ export default function AdminBeneficiaires() {
           </div>
           <div>
             <div className="text-xl font-bold text-gray-900">{countAlimentaire}</div>
-            <div className="text-[11px] font-medium text-gray-500">Aide Alimentaire</div>
+            <div className="text-xs font-medium text-gray-500">Aide Alimentaire</div>
           </div>
         </div>
 
@@ -363,7 +363,7 @@ export default function AdminBeneficiaires() {
           </div>
           <div>
             <div className="text-xl font-bold text-gray-900">{countMedicale}</div>
-            <div className="text-[11px] font-medium text-gray-500">Soutien Médical</div>
+            <div className="text-xs font-medium text-gray-500">Soutien Médical</div>
           </div>
         </div>
 
@@ -373,7 +373,7 @@ export default function AdminBeneficiaires() {
           </div>
           <div>
             <div className="text-xl font-bold text-gray-900">{countEducative}</div>
-            <div className="text-[11px] font-medium text-gray-500">Kits Scolaires / Éduc.</div>
+            <div className="text-xs font-medium text-gray-500">Kits Scolaires / Éduc.</div>
           </div>
         </div>
       </div>
@@ -424,7 +424,7 @@ export default function AdminBeneficiaires() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-gray-100 bg-gray-50/50 text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
+                <tr className="border-b border-gray-100 bg-gray-50/50 text-xs font-semibold text-gray-500 uppercase tracking-wider">
                   <th className="py-3 px-4">Bénéficiaire</th>
                   <th className="py-3 px-4">Type d'aide</th>
                   <th className="py-3 px-4">Contact</th>
@@ -446,12 +446,12 @@ export default function AdminBeneficiaires() {
                           </div>
                           <div>
                             <div>{b.anonymise ? `Bénéficiaire #${b.id}` : `${b.prenom} ${b.nom}`}</div>
-                            {b.email && <div className="text-[11px] font-normal text-gray-400">{b.email}</div>}
+                            {b.email && <div className="text-xs font-normal text-gray-400">{b.email}</div>}
                           </div>
                         </div>
                       </td>
                       <td className="py-3.5 px-4">
-                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-medium ${cfg.color}`}>
+                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-medium ${cfg.color}`}>
                           <Icon className="w-3 h-3" />
                           {cfg.label}
                         </span>
@@ -471,7 +471,7 @@ export default function AdminBeneficiaires() {
                       <td className="py-3.5 px-4">
                         {b.anonymise ? (
                           <span
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200"
                             title={b.date_anonymisation ? `Anonymisé le ${new Date(b.date_anonymisation).toLocaleDateString('fr-FR')}` : 'Anonymisé'}
                           >
                             <EyeOff className="w-3 h-3" />
@@ -480,7 +480,7 @@ export default function AdminBeneficiaires() {
                         ) : (
                         <button
                           onClick={() => toggleStatut(b)}
-                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium transition-all ${
+                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium transition-all ${
                             b.statut 
                               ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' 
                               : 'bg-gray-100 text-gray-500 border border-gray-200'
@@ -557,7 +557,7 @@ export default function AdminBeneficiaires() {
             <form onSubmit={handleSave} className="space-y-3">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-gray-700 mb-1">Prénom *</label>
+                  <label className="block text-xs font-semibold text-gray-700 mb-1">Prénom *</label>
                   <input
                     type="text"
                     required
@@ -568,7 +568,7 @@ export default function AdminBeneficiaires() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-gray-700 mb-1">Nom *</label>
+                  <label className="block text-xs font-semibold text-gray-700 mb-1">Nom *</label>
                   <input
                     type="text"
                     required
@@ -581,7 +581,7 @@ export default function AdminBeneficiaires() {
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-gray-700 mb-1">Type d'assistance *</label>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">Type d'assistance *</label>
                 <select
                   value={formTypeAide}
                   onChange={e => setFormTypeAide(e.target.value as any)}
@@ -596,7 +596,7 @@ export default function AdminBeneficiaires() {
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-gray-700 mb-1">Téléphone de contact *</label>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">Téléphone de contact *</label>
                 <input
                   type="text"
                   required
@@ -608,7 +608,7 @@ export default function AdminBeneficiaires() {
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-gray-700 mb-1">Adresse / Quartier / Ville</label>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">Adresse / Quartier / Ville</label>
                 <input
                   type="text"
                   value={formAdresse}
@@ -619,7 +619,7 @@ export default function AdminBeneficiaires() {
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-gray-700 mb-1">Email (facultatif)</label>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">Email (facultatif)</label>
                 <input
                   type="email"
                   value={formEmail}

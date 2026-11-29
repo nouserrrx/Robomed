@@ -5,7 +5,7 @@ export default function Legal() {
   const [activeSection, setActiveSection] = useState<'mentions' | 'privacy' | 'dons'>('mentions')
 
   return (
-    <div className="bg-slate-50 dark:bg-[#080D18] min-h-screen py-10 transition-colors">
+    <div className="bg-slate-50 dark:bg-navy-950 min-h-screen py-10 transition-colors">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
 
         {/* ──────────────── HEADER ──────────────── */}
@@ -120,6 +120,12 @@ export default function Legal() {
             </div>
           )}
 
+          {/* Crédit requis par la licence CC-BY 4.0 de la police des drapeaux */}
+          <p className="mt-10 pt-4 border-t border-gray-100 dark:border-gray-800 text-xs text-gray-500 dark:text-gray-400">
+            Drapeaux : <a href="https://github.com/twitter/twemoji" target="_blank" rel="noreferrer" className="underline">Twemoji</a>
+            {' '}(Twitter, Inc. et contributeurs), licence{' '}
+            <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer" className="underline">CC-BY 4.0</a>.
+          </p>
         </div>
 
       </div>

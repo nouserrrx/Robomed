@@ -207,7 +207,7 @@ export default function VolunteerPortal() {
   }
 
   return (
-    <div className="bg-slate-50 dark:bg-[#080D18] min-h-screen py-10 transition-colors">
+    <div className="bg-slate-50 dark:bg-navy-950 min-h-screen py-10 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
 
         {!isApprovedAmbassador ? (
@@ -216,7 +216,7 @@ export default function VolunteerPortal() {
              ════════════════════════════════════════════════════════════════════════ */
           <>
             {/* ── 1. Hero Showcase ── */}
-            <div className="relative rounded-3xl bg-gradient-to-r from-[#061B36] via-[#092B54] to-[#04162C] text-white p-8 sm:p-12 overflow-hidden shadow-2xl border border-white/10">
+            <div className="relative rounded-3xl bg-gradient-to-r from-navy-900 via-navy-700 to-navy-900 text-white p-8 sm:p-12 overflow-hidden shadow-2xl border border-white/10">
               <div className="absolute top-0 right-0 w-96 h-96 bg-secondary/15 rounded-full blur-3xl pointer-events-none" />
               
               <div className="relative z-10 max-w-3xl space-y-4">
@@ -392,7 +392,7 @@ export default function VolunteerPortal() {
 
                     <div className="flex flex-wrap gap-1.5 pt-2 border-t border-gray-100 dark:border-gray-800">
                       {m.skills.map((s) => (
-                        <span key={s} className="px-2.5 py-0.5 rounded-lg bg-gray-100 dark:bg-gray-800 text-[10px] font-bold text-gray-600 dark:text-gray-300">
+                        <span key={s} className="px-2.5 py-0.5 rounded-lg bg-gray-100 dark:bg-gray-800 text-xs font-bold text-gray-600 dark:text-gray-300">
                           #{s}
                         </span>
                       ))}
@@ -403,7 +403,7 @@ export default function VolunteerPortal() {
             </div>
 
             {/* ── 5. Message Chaleureux & Invitation à Postuler ── */}
-            <div className="rounded-3xl bg-gradient-to-br from-[#0B2447] via-[#0A3663] to-[#041D3B] text-white p-8 sm:p-12 shadow-xl border border-white/10 relative overflow-hidden">
+            <div className="rounded-3xl bg-gradient-to-br from-primary via-navy-700 to-navy-900 text-white p-8 sm:p-12 shadow-xl border border-white/10 relative overflow-hidden">
               <div className="absolute top-0 right-0 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
 
               <div className="relative z-10 max-w-3xl mx-auto text-center space-y-6">
@@ -454,7 +454,7 @@ export default function VolunteerPortal() {
              ════════════════════════════════════════════════════════════════════════ */
           <>
             {/* ──────────────── PORTAL HERO BANNER ──────────────── */}
-            <div className="relative rounded-3xl bg-gradient-to-r from-[#061B36] via-[#092B54] to-[#04162C] text-white p-8 sm:p-10 overflow-hidden shadow-2xl border border-white/10">
+            <div className="relative rounded-3xl bg-gradient-to-r from-navy-900 via-navy-700 to-navy-900 text-white p-8 sm:p-10 overflow-hidden shadow-2xl border border-white/10">
               <div className="absolute top-0 right-0 w-96 h-96 bg-secondary/15 rounded-full blur-3xl pointer-events-none" />
 
               <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -544,7 +544,7 @@ export default function VolunteerPortal() {
                           </p>
                           {cand.heures_validees > 0 && (
                             <p className="text-xs text-emerald-600 font-bold mt-1">
-                              🎖️ {cand.heures_validees} heures de bénévolat validées
+                              {cand.heures_validees} heures de bénévolat validées
                             </p>
                           )}
                         </div>
@@ -622,7 +622,7 @@ export default function VolunteerPortal() {
                         : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700'
                     }`}
                   >
-                    🌐 Campus / Distance (1)
+                    Campus / Distance (1)
                   </button>
                 </div>
               </div>
@@ -670,7 +670,7 @@ export default function VolunteerPortal() {
                         {/* Skill Tags */}
                         <div className="flex flex-wrap gap-1.5 pt-2">
                           {m.skills.map((s) => (
-                            <span key={s} className="px-2.5 py-1 rounded-lg bg-gray-100 dark:bg-gray-800 text-[11px] font-semibold text-gray-700 dark:text-gray-300">
+                            <span key={s} className="px-2.5 py-1 rounded-lg bg-gray-100 dark:bg-gray-800 text-xs font-semibold text-gray-700 dark:text-gray-300">
                               #{s}
                             </span>
                           ))}

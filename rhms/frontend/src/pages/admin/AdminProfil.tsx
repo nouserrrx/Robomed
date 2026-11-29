@@ -130,7 +130,7 @@ export default function AdminProfil() {
         {overlay && (
           <div className={`absolute inset-0 rounded-full bg-black/50 flex flex-col items-center justify-center gap-1 transition-opacity duration-200 ${photoHover ? 'opacity-100' : 'opacity-0'}`}>
             <Camera className="w-5 h-5 text-white" />
-            <span className="text-white text-[9px] font-bold">Changer</span>
+            <span className="text-white text-xs font-bold">Changer</span>
           </div>
         )}
       </div>
@@ -150,7 +150,7 @@ export default function AdminProfil() {
       />
 
       {/* Header card */}
-      <div className="bg-gradient-to-br from-[#0f1729] to-[#0B4F9C] rounded-3xl p-8 text-white shadow-xl flex flex-col sm:flex-row items-center gap-6">
+      <div className="bg-gradient-to-br from-navy-900 to-navy-600 rounded-3xl p-8 text-white shadow-xl flex flex-col sm:flex-row items-center gap-6">
         
         {/* Avatar with click-to-upload */}
         <div className="relative">
@@ -158,7 +158,7 @@ export default function AdminProfil() {
           {/* Camera badge */}
           <button
             onClick={() => fileInputRef.current?.click()}
-            className="absolute -bottom-1 -right-1 w-7 h-7 bg-secondary hover:bg-emerald-500 rounded-full border-2 border-[#0f1729] flex items-center justify-center transition-colors shadow-lg"
+            className="absolute -bottom-1 -right-1 w-7 h-7 bg-secondary hover:bg-emerald-500 rounded-full border-2 border-navy-900 flex items-center justify-center transition-colors shadow-lg"
             title="Changer la photo de profil"
           >
             <Camera className="w-3.5 h-3.5 text-white" />
@@ -167,17 +167,17 @@ export default function AdminProfil() {
 
         <div className="text-center sm:text-left">
           <div className="flex items-center gap-2 justify-center sm:justify-start mb-1">
-            <span className="text-[10px] font-bold bg-secondary/20 text-secondary border border-secondary/30 px-2 py-0.5 rounded-full flex items-center gap-1">
+            <span className="text-xs font-bold bg-secondary/20 text-secondary border border-secondary/30 px-2 py-0.5 rounded-full flex items-center gap-1">
               <Shield className="w-3 h-3" /> Super Administrateur
             </span>
           </div>
           <h1 className="text-2xl font-extrabold">{name}</h1>
           <p className="text-white/60 text-sm mt-0.5">{email}</p>
-          <p className="text-white/40 text-xs mt-1">📍 {address}</p>
+          <p className="text-white/50 text-xs mt-1">{address}</p>
           {/* Upload hint */}
           <button
             onClick={() => fileInputRef.current?.click()}
-            className="mt-2 inline-flex items-center gap-1.5 text-[10px] text-white/40 hover:text-white/70 transition-colors"
+            className="mt-2 inline-flex items-center gap-1.5 text-xs text-white/50 hover:text-white/70 transition-colors"
           >
             <Upload className="w-3 h-3" />
             Cliquez sur l'avatar pour changer la photo
@@ -208,7 +208,7 @@ export default function AdminProfil() {
                 {photoPreview ? (
                   <img src={photoPreview} alt="Aperçu" className="w-full h-full object-cover" />
                 ) : (
-                  <div className="w-full h-full bg-[#0f1729] flex items-center justify-center text-secondary font-extrabold text-xl">
+                  <div className="w-full h-full bg-navy-900 flex items-center justify-center text-secondary font-extrabold text-xl">
                     {initials}
                   </div>
                 )}
@@ -225,14 +225,14 @@ export default function AdminProfil() {
                   </div>
                   <div className="text-center">
                     <p className="text-xs font-bold text-gray-700">Cliquez pour choisir une photo</p>
-                    <p className="text-[10px] text-gray-400 mt-0.5">JPG, PNG, WebP · Max 5 Mo</p>
+                    <p className="text-xs text-gray-400 mt-0.5">JPG, PNG, WebP · Max 5 Mo</p>
                   </div>
                 </button>
                 {photoPreview && (
                   <button
                     type="button"
                     onClick={() => { setPhotoPreview(null); setSelectedPhotoFile(null) }}
-                    className="mt-2 w-full text-center text-[10px] text-red-500 hover:text-red-700 font-semibold transition-colors"
+                    className="mt-2 w-full text-center text-xs text-red-500 hover:text-red-700 font-semibold transition-colors"
                   >
                     ✕ Supprimer la photo
                   </button>
@@ -249,7 +249,7 @@ export default function AdminProfil() {
       <div className="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
         <div className="px-6 py-4 border-b border-gray-50">
           <h2 className="text-sm font-bold text-gray-900">Informations du compte</h2>
-          <p className="text-[11px] text-gray-400 mt-0.5">
+          <p className="text-xs text-gray-400 mt-0.5">
             {editMode ? 'Modifiez vos informations puis enregistrez.' : "Vos informations personnelles et d'accès."}
           </p>
         </div>
@@ -359,7 +359,7 @@ export default function AdminProfil() {
                   <row.icon className="w-4 h-4 text-gray-400" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">{row.label}</p>
+                  <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">{row.label}</p>
                   <p className="text-sm font-semibold text-gray-800 truncate capitalize">{row.value}</p>
                 </div>
               </div>

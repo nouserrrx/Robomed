@@ -97,11 +97,11 @@ export default function DonorPortal() {
   }
 
   return (
-    <div className="bg-slate-50 dark:bg-[#080D18] min-h-screen py-10 transition-colors">
+    <div className="bg-slate-50 dark:bg-navy-950 min-h-screen py-10 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
 
         {/* ──────────────── PORTAL HEADER BANNER ──────────────── */}
-        <div className="relative rounded-3xl bg-gradient-to-r from-[#0B2447] via-[#09315D] to-[#041D3B] text-white p-8 sm:p-10 overflow-hidden shadow-2xl border border-white/10">
+        <div className="relative rounded-3xl bg-gradient-to-r from-primary via-navy-700 to-navy-900 text-white p-8 sm:p-10 overflow-hidden shadow-2xl border border-white/10">
           <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
           
           <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">

@@ -297,7 +297,7 @@ export default function AdminDistributions() {
               ) : (
                 filtered.map((d) => (
                   <tr key={d.id} className="hover:bg-gray-50/80 dark:hover:bg-gray-700/30 transition">
-                    <td className="py-3.5 px-4 font-mono text-[11px] text-gray-500 dark:text-gray-400">
+                    <td className="py-3.5 px-4 font-mono text-xs text-gray-500 dark:text-gray-400">
                       {d.date_distribution ? d.date_distribution.split('T')[0] : 'N/A'}
                     </td>
                     <td className="py-3.5 px-4 font-bold text-gray-900 dark:text-white flex items-center gap-2">
@@ -374,7 +374,7 @@ export default function AdminDistributions() {
                   ))}
                 </select>
                 {selectedStockItem && (
-                  <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium mt-1">
+                  <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium mt-1">
                     ✓ Stock actuel disponible : {selectedStockItem.quantite} {selectedStockItem.unite_mesure || 'unités'}
                   </p>
                 )}

@@ -169,7 +169,7 @@ export default function AdminMessages() {
               onClick={() => setFilter(c)}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border ${
                 filter === c
-                  ? 'bg-[#0B2447] text-white border-[#0B2447]'
+                  ? 'bg-primary text-white border-primary'
                   : 'bg-white text-gray-500 border-gray-200 hover:border-gray-300'
               }`}
             >
@@ -203,30 +203,30 @@ export default function AdminMessages() {
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className={`text-xs font-bold text-gray-900 truncate ${!m.lu ? 'font-extrabold' : ''}`}>{m.nom}</p>
-                      <p className="text-[10px] text-gray-400 truncate">{m.email}</p>
+                      <p className="text-xs text-gray-400 truncate">{m.email}</p>
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
                       <button
                         onClick={() => toggleLu(m.id, m.lu)}
-                        className={`text-[9px] font-bold px-2 py-0.5 rounded-full border ${m.lu ? 'bg-slate-100 text-slate-500 border-slate-200' : 'bg-emerald-100 text-emerald-800 border-emerald-200'}`}
+                        className={`text-xs font-bold px-2 py-0.5 rounded-full border ${m.lu ? 'bg-slate-100 text-slate-500 border-slate-200' : 'bg-emerald-100 text-emerald-800 border-emerald-200'}`}
                       >
                         {m.lu ? 'Lu' : 'Nouveau'}
                       </button>
-                      <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold border ${catColor[m.categorie] ?? 'bg-gray-50 text-gray-600 border-gray-200'}`}>
+                      <span className={`px-2 py-0.5 rounded-full text-xs font-bold border ${catColor[m.categorie] ?? 'bg-gray-50 text-gray-600 border-gray-200'}`}>
                         {m.categorie || 'Général'}
                       </span>
                     </div>
                   </div>
                   <p className="text-xs font-semibold text-gray-800 truncate">{m.sujet}</p>
-                  <p className="text-[10px] text-gray-400 truncate">{m.message}</p>
+                  <p className="text-xs text-gray-400 truncate">{m.message}</p>
                   <div className="flex items-center justify-between pt-1">
-                    <span className="text-[10px] text-gray-400">
+                    <span className="text-xs text-gray-400">
                       {m.date_envoi ? new Date(m.date_envoi).toLocaleDateString('fr-FR') : '—'}
                     </span>
                     <div className="flex gap-1.5">
                       <button
                         onClick={() => handleOpenDetail(m)}
-                        className="flex items-center gap-1 px-2.5 py-1 bg-slate-100 text-gray-700 rounded-lg text-[10px] font-semibold hover:bg-slate-200 transition-colors"
+                        className="flex items-center gap-1 px-2.5 py-1 bg-slate-100 text-gray-700 rounded-lg text-xs font-semibold hover:bg-slate-200 transition-colors"
                       >
                         <Eye className="w-3 h-3" /> Lire
                       </button>
@@ -247,7 +247,7 @@ export default function AdminMessages() {
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left">
                 <thead className="bg-slate-50 border-b border-gray-100">
-                  <tr className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+                  <tr className="text-xs font-bold text-gray-400 uppercase tracking-wider">
                     <th className="px-4 py-3">Statut</th>
                     <th className="px-4 py-3">Expéditeur</th>
                     <th className="px-4 py-3">Catégorie</th>
@@ -265,23 +265,23 @@ export default function AdminMessages() {
                       <td className="px-4 py-3">
                         <button
                           onClick={() => toggleLu(m.id, m.lu)}
-                          className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border ${m.lu ? 'bg-slate-100 text-slate-500 border-slate-200' : 'bg-emerald-100 text-emerald-800 border-emerald-200'}`}
+                          className={`inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full border ${m.lu ? 'bg-slate-100 text-slate-500 border-slate-200' : 'bg-emerald-100 text-emerald-800 border-emerald-200'}`}
                         >
                           {m.lu ? 'Lu' : 'Nouveau'}
                         </button>
                       </td>
                       <td className="px-4 py-3">
                         <div className="font-semibold text-gray-900 text-xs">{m.nom}</div>
-                        <div className="text-gray-400 text-[10px]">{m.email}</div>
+                        <div className="text-gray-400 text-xs">{m.email}</div>
                       </td>
                       <td className="px-4 py-3">
-                        <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold border ${catColor[m.categorie] ?? 'bg-gray-50 text-gray-600 border-gray-200'}`}>
+                        <span className={`px-2.5 py-1 rounded-full text-xs font-bold border ${catColor[m.categorie] ?? 'bg-gray-50 text-gray-600 border-gray-200'}`}>
                           {m.categorie || 'Général'}
                         </span>
                       </td>
                       <td className="px-4 py-3 max-w-xs">
                         <div className="font-semibold text-gray-800 text-xs truncate">{m.sujet}</div>
-                        <div className="text-gray-400 text-[10px] truncate mt-0.5">{m.message}</div>
+                        <div className="text-gray-400 text-xs truncate mt-0.5">{m.message}</div>
                       </td>
                       <td className="px-4 py-3 text-gray-400 text-xs whitespace-nowrap">
                         {m.date_envoi ? new Date(m.date_envoi).toLocaleDateString('fr-FR') : '—'}
@@ -323,7 +323,7 @@ export default function AdminMessages() {
 
             <div className="flex items-center gap-2 mb-3">
               <span
-                className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
+                className={`px-2.5 py-0.5 rounded-full text-xs font-bold border ${
                   catColor[selectedMsg.categorie] ?? 'bg-gray-50 text-gray-600 border-gray-200'
                 }`}
               >
@@ -364,7 +364,7 @@ export default function AdminMessages() {
                   href={`mailto:${selectedMsg.email}?subject=Re: ${encodeURIComponent(selectedMsg.sujet)}&body=${encodeURIComponent(replyText || `Bonjour ${selectedMsg.nom},\n\n`)}`}
                   className="flex items-center gap-1.5 px-3 py-2 bg-slate-100 text-gray-700 text-xs font-bold rounded-xl hover:bg-slate-200 transition-colors"
                 >
-                  📧 Client Mail
+                  Client Mail
                 </a>
                 <button
                   type="button"

@@ -102,7 +102,7 @@ export default function Projects() {
           className="absolute inset-0 bg-cover bg-center"
           style={{ backgroundImage: "url('https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=1400&q=80')" }}
         />
-        <div className="absolute inset-0 bg-[#0B2447]/75" />
+        <div className="absolute inset-0 bg-primary/75" />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="max-w-xl">
             <p className="text-secondary text-xs font-semibold uppercase tracking-widest mb-2">
@@ -222,7 +222,7 @@ export default function Projects() {
                       {/* Image + badge */}
                       <div className="relative h-44 overflow-hidden">
                         <img src={project.image} alt={titre} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                        <span className={`absolute top-3 left-3 ${s.bg} ${s.text} text-[10px] font-semibold px-2.5 py-1 rounded-full`}>
+                        <span className={`absolute top-3 left-3 ${s.bg} ${s.text} text-xs font-semibold px-2.5 py-1 rounded-full`}>
                           {statusLabels[project.statut] || project.statut}
                         </span>
                         <button className="absolute top-3 right-3 w-8 h-8 bg-white/80 rounded-full flex items-center justify-center hover:bg-white transition-colors cursor-pointer">
@@ -264,7 +264,7 @@ export default function Projects() {
                               <span className="hidden sm:inline">{t('volunteersLabel')}</span>
                             </span>
                           </div>
-                          <button className="inline-flex items-center gap-1 px-3 py-1.5 bg-primary text-white text-[10px] font-semibold rounded-lg hover:bg-primary-dark transition-colors cursor-pointer">
+                          <button className="inline-flex items-center gap-1 px-3 py-1.5 bg-primary text-white text-xs font-semibold rounded-lg hover:bg-primary-dark transition-colors cursor-pointer">
                             {t('viewDetailsBtn')}
                           </button>
                         </div>
@@ -283,7 +283,7 @@ export default function Projects() {
                     <span>{t('loadMoreProjects') || 'Afficher plus de projets'}</span>
                     <ChevronDown className="w-4 h-4 text-secondary group-hover:translate-y-0.5 transition-transform" />
                   </button>
-                  <p className="text-[11px] text-gray-400 mt-2">
+                  <p className="text-xs text-gray-400 mt-2">
                     Affichage de {Math.min(visibleCount, filtered.length)} sur {filtered.length} projets
                   </p>
                 </div>
@@ -317,7 +317,7 @@ export default function Projects() {
                         <Icon className="w-4 h-4 shrink-0" style={{ color: s.color }} />
                         <div>
                           <div className="text-sm font-bold text-gray-900">{s.value}</div>
-                          <p className="text-[10px] text-gray-500 leading-tight">{s.label}</p>
+                          <p className="text-xs text-gray-500 leading-tight">{s.label}</p>
                         </div>
                       </div>
                     )
@@ -346,7 +346,7 @@ export default function Projects() {
       </section>
 
       {/* ──────────────── CTA ──────────────── */}
-      <section className="bg-[#0B2447] py-8">
+      <section className="bg-primary py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row items-center gap-6">
             <div className="w-14 h-14 rounded-full bg-white/10 flex items-center justify-center shrink-0">

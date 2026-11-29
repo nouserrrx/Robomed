@@ -34,7 +34,7 @@ export default function CertificateModal({
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
       <div className="bg-white rounded-3xl max-w-4xl w-full shadow-2xl overflow-hidden border border-amber-200/50 my-8">
         {/* Header Actions */}
-        <div className="bg-[#0B2447] text-white px-6 py-4 flex items-center justify-between">
+        <div className="bg-primary text-white px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-amber-400/20 text-amber-300 flex items-center justify-center">
               <Award className="w-5 h-5" />
@@ -65,16 +65,16 @@ export default function CertificateModal({
           <div className="border-8 double border-amber-600/30 p-6 sm:p-10 rounded-2xl relative bg-white shadow-inner">
             {/* Top Seal / Logo Header */}
             <div className="text-center mb-6">
-              <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-[#0B2447] text-amber-400 mb-3 shadow-lg ring-4 ring-amber-100">
+              <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary text-amber-400 mb-3 shadow-lg ring-4 ring-amber-100">
                 <Award className="w-9 h-9" />
               </div>
               <p className="text-xs font-extrabold uppercase tracking-widest text-amber-700">
                 Organisation Humanitaire & Éducative Internationale
               </p>
-              <h1 className="text-3xl sm:text-4xl font-black text-[#0B2447] tracking-tight mt-1">
+              <h1 className="text-3xl sm:text-4xl font-black text-primary tracking-tight mt-1">
                 RoBomed (RHMS)
               </h1>
-              <p className="text-[11px] text-gray-500 font-medium">Canada 🇨🇦 — 🇹🇩 Tchad</p>
+              <p className="text-xs text-gray-500 font-medium">Canada 🇨🇦 — 🇹🇩 Tchad</p>
             </div>
 
             {/* Certificate Title */}
@@ -90,7 +90,7 @@ export default function CertificateModal({
                 Le Bureau Exécutif International de l'organisation <strong>RoBomed</strong> decerne la présente attestation à :
               </p>
               <div className="py-2">
-                <h3 className="text-2xl sm:text-3xl font-bold text-[#0B2447] font-serif underline decoration-amber-400 decoration-2 underline-offset-8">
+                <h3 className="text-2xl sm:text-3xl font-bold text-primary font-serif underline decoration-amber-400 decoration-2 underline-offset-8">
                   {recipientName || 'Nom du Bénévole'}
                 </h3>
                 <p className="text-xs text-amber-800 font-semibold mt-2">
@@ -109,8 +109,8 @@ export default function CertificateModal({
                   Co-présidence Canada
                 </div>
                 <div className="w-32 h-0.5 bg-gray-300 mx-auto mb-1" />
-                <p className="text-[10px] font-bold text-gray-700">Direction Canada 🇨🇦</p>
-                <p className="text-[9px] text-gray-400">Coordinateur International</p>
+                <p className="text-xs font-bold text-gray-700">Direction Canada 🇨🇦</p>
+                <p className="text-xs text-gray-400">Coordinateur International</p>
               </div>
 
               <div className="text-center">
@@ -118,13 +118,13 @@ export default function CertificateModal({
                   Co-présidence Tchad
                 </div>
                 <div className="w-32 h-0.5 bg-gray-300 mx-auto mb-1" />
-                <p className="text-[10px] font-bold text-gray-700">Direction Tchad 🇹🇩</p>
-                <p className="text-[9px] text-gray-400">Opérations Terrain</p>
+                <p className="text-xs font-bold text-gray-700">Direction Tchad 🇹🇩</p>
+                <p className="text-xs text-gray-400">Opérations Terrain</p>
               </div>
             </div>
 
             {/* Metadata & Stamp */}
-            <div className="mt-8 flex items-center justify-between text-[10px] text-gray-400 pt-4 border-t border-gray-100">
+            <div className="mt-8 flex items-center justify-between text-xs text-gray-400 pt-4 border-t border-gray-100">
               <div className="flex items-center gap-1.5 text-emerald-700 font-semibold">
                 <CheckCircle2 className="w-3.5 h-3.5" /> Document Officiel Vérifié - Réf: {stableCertId}
               </div>

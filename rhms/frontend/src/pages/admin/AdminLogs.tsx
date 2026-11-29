@@ -226,10 +226,10 @@ export default function AdminLogs() {
                     <div className="space-y-1.5">
                       <div className="flex flex-wrap items-center gap-2">
                         {getLevelBadge(log.level)}
-                        <span className="px-2 py-0.5 rounded bg-gray-100 dark:bg-gray-950/80 text-gray-500 dark:text-gray-400 text-[10px] font-bold uppercase tracking-wider border border-gray-200/50 dark:border-gray-800">
+                        <span className="px-2 py-0.5 rounded-lg bg-gray-100 dark:bg-gray-950/80 text-gray-500 dark:text-gray-400 text-xs font-bold uppercase tracking-wider border border-gray-200/50 dark:border-gray-800">
                           {log.source}
                         </span>
-                        <span className="text-[10px] text-gray-400">
+                        <span className="text-xs text-gray-400">
                           {new Date(log.created_at).toLocaleString('fr-FR')}
                         </span>
                       </div>
@@ -239,7 +239,7 @@ export default function AdminLogs() {
                       </p>
 
                       {log.user_name && (
-                        <span className="text-[10px] text-emerald-500 font-bold block">
+                        <span className="text-xs text-emerald-500 font-bold block">
                           Déclenché par: @{log.user_name}
                         </span>
                       )}

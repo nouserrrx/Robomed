@@ -136,7 +136,7 @@ export default function ImpactMap() {
   const totalBeneficiaries = impactLocations.reduce((sum, item) => sum + item.beneficiaries, 0)
 
   return (
-    <div className="relative bg-gradient-to-br from-[#061224] via-[#091D3A] to-[#040C18] text-white rounded-3xl p-6 sm:p-10 border border-white/10 overflow-hidden shadow-2xl">
+    <div className="relative bg-gradient-to-br from-navy-950 via-navy-900 to-navy-950 text-white rounded-3xl p-6 sm:p-10 border border-white/10 overflow-hidden shadow-2xl">
       {/* Background radial highlights */}
       <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-emerald-500/10 rounded-full blur-[140px] pointer-events-none" />
       <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-blue-500/10 rounded-full blur-[120px] pointer-events-none" />
@@ -234,7 +234,7 @@ export default function ImpactMap() {
       </div>
 
       {/* Map Interactive Canvas */}
-      <div className="relative z-10 w-full min-h-[380px] sm:min-h-[460px] rounded-2xl bg-[#040C1A]/90 border border-white/10 overflow-hidden flex items-center justify-center p-4">
+      <div className="relative z-10 w-full min-h-[380px] sm:min-h-[460px] rounded-2xl bg-navy-950/90 border border-white/10 overflow-hidden flex items-center justify-center p-4">
         
         {/* World Grid Lines Background */}
         <div className="absolute inset-0 opacity-20 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:24px_24px]" />
@@ -292,7 +292,7 @@ export default function ImpactMap() {
               <div
                 className={`relative flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full shadow-xl transition-all ${
                   isSelected
-                    ? 'bg-emerald-400 text-[#061224] ring-4 ring-white shadow-emerald-400/50 scale-110'
+                    ? 'bg-emerald-400 text-navy-950 ring-4 ring-white shadow-emerald-400/50 scale-110'
                     : loc.country === 'tchad'
                     ? 'bg-emerald-500 text-white hover:bg-emerald-400 ring-2 ring-white/60'
                     : 'bg-blue-500 text-white hover:bg-blue-400 ring-2 ring-white/60'

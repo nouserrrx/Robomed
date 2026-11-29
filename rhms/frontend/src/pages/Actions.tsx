@@ -94,9 +94,9 @@ export default function Actions() {
   ]
 
   return (
-    <div className="bg-slate-50 dark:bg-[#071325] text-slate-800 dark:text-slate-100 transition-colors duration-300">
+    <div className="bg-slate-50 dark:bg-navy-900 text-slate-800 dark:text-slate-100 transition-colors duration-300">
       {/* ──────────────── HERO ──────────────── */}
-      <section className="relative bg-[#071325] text-white overflow-hidden py-16 sm:py-24 lg:py-28">
+      <section className="relative bg-navy-900 text-white overflow-hidden py-16 sm:py-24 lg:py-28">
         {/* Glow & Ambient Background Effects */}
         <div
           className="absolute inset-0 bg-cover bg-center opacity-25 mix-blend-overlay"
@@ -106,7 +106,7 @@ export default function Actions() {
         />
         <div className="absolute top-0 right-0 w-[550px] h-[550px] bg-secondary/15 rounded-full blur-[130px] pointer-events-none" />
         <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-blue-500/15 rounded-full blur-[120px] pointer-events-none" />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#071325]/85 via-[#071325]/95 to-[#071325]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-navy-900/85 via-navy-900/95 to-navy-900" />
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
@@ -364,7 +364,7 @@ export default function Actions() {
       </section>
 
       {/* ──────────────── NOTRE DÉMARCHE EN 4 PILIERS ──────────────── */}
-      <section className="py-16 sm:py-20 bg-white dark:bg-[#06101E] border-y border-slate-200/80 dark:border-slate-800">
+      <section className="py-16 sm:py-20 bg-white dark:bg-navy-950 border-y border-slate-200/80 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 text-xs font-bold uppercase tracking-wider mb-3">
@@ -445,7 +445,7 @@ export default function Actions() {
       </section>
 
       {/* ──────────────── IMPACT COLLECTIF EN CHIFFRES ──────────────── */}
-      <section className="py-12 sm:py-16 bg-white dark:bg-[#06101E] border-y border-slate-200/80 dark:border-slate-800">
+      <section className="py-12 sm:py-16 bg-white dark:bg-navy-950 border-y border-slate-200/80 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col lg:flex-row items-center gap-8 lg:gap-12">
             {/* Left Narrative */}
@@ -508,7 +508,7 @@ export default function Actions() {
       </section>
 
       {/* ──────────────── CTA FINAL DUAL ──────────────── */}
-      <section className="bg-gradient-to-br from-[#071325] via-[#0B2447] to-[#071325] py-14 sm:py-16 text-white relative overflow-hidden">
+      <section className="bg-gradient-to-br from-navy-900 via-primary to-navy-900 py-14 sm:py-16 text-white relative overflow-hidden">
         {/* Glow Effects */}
         <div className="absolute top-0 right-1/4 w-96 h-96 bg-emerald-500/10 rounded-full blur-[100px] pointer-events-none" />
         <div className="absolute bottom-0 left-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-[100px] pointer-events-none" />

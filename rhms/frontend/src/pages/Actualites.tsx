@@ -119,7 +119,7 @@ export default function Actualites() {
           className="absolute inset-0 bg-cover bg-center"
           style={{ backgroundImage: "url('https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=1400&q=80')" }}
         />
-        <div className="absolute inset-0 bg-[#0B2447]/75" />
+        <div className="absolute inset-0 bg-primary/75" />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="max-w-xl">
             <div className="flex items-center gap-2 text-xs text-white/60 mb-2">
@@ -214,7 +214,7 @@ export default function Actualites() {
                           <div>
                             <div className="relative h-40 overflow-hidden">
                               <img src={image} alt={titre} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                              <span className={`absolute top-3 left-3 ${cat.bg} ${cat.text} text-[10px] font-semibold px-2.5 py-1 rounded-full uppercase`}>
+                              <span className={`absolute top-3 left-3 ${cat.bg} ${cat.text} text-xs font-semibold px-2.5 py-1 rounded-full uppercase`}>
                                 {getCategoryLabel(article.categorie)}
                               </span>
                             </div>
@@ -230,7 +230,7 @@ export default function Actualites() {
 
                           <div className="p-4 pt-0 border-t border-gray-50 flex items-center justify-between mt-auto">
                             <div className="flex gap-3">
-                              <span className="inline-flex items-center gap-1 text-[10px] text-gray-400">
+                              <span className="inline-flex items-center gap-1 text-xs text-gray-400">
                                 <Eye className="w-3 h-3" /> {(article.vues || 0).toLocaleString(language === 'ar' ? 'ar-SA' : language === 'en' ? 'en-US' : 'fr-FR')} {t('viewsLabel')}
                               </span>
                             </div>
@@ -264,7 +264,7 @@ export default function Actualites() {
                           >
                             <div className="relative w-36 sm:w-44 shrink-0 overflow-hidden">
                               <img src={image} alt={titre} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                              <span className={`absolute top-2 left-2 ${cat.bg} ${cat.text} text-[9px] font-semibold px-2 py-0.5 rounded-full uppercase`}>
+                              <span className={`absolute top-2 left-2 ${cat.bg} ${cat.text} text-xs font-semibold px-2 py-0.5 rounded-full uppercase`}>
                                 {getCategoryLabel(article.categorie)}
                               </span>
                             </div>
@@ -278,7 +278,7 @@ export default function Actualites() {
                                 <p className="text-gray-500 text-xs leading-relaxed line-clamp-2">{resume}</p>
                               </div>
                               <div className="flex gap-3 mt-2">
-                                <span className="inline-flex items-center gap-1 text-[10px] text-gray-400">
+                                <span className="inline-flex items-center gap-1 text-xs text-gray-400">
                                   <Eye className="w-3 h-3" /> {(article.vues || 0).toLocaleString(language === 'ar' ? 'ar-SA' : language === 'en' ? 'en-US' : 'fr-FR')} {t('viewsLabel')}
                                 </span>
                               </div>
@@ -301,7 +301,7 @@ export default function Actualites() {
                   {categoryCounts.map(({ label, count }) => (
                     <li key={label} className="flex items-center justify-between text-xs">
                       <span className="text-gray-600">{label}</span>
-                      <span className="bg-primary/10 text-primary font-semibold px-2 py-0.5 rounded-full text-[10px]">{count}</span>
+                      <span className="bg-primary/10 text-primary font-semibold px-2 py-0.5 rounded-full text-xs">{count}</span>
                     </li>
                   ))}
                 </ul>
@@ -313,7 +313,7 @@ export default function Actualites() {
       </section>
 
       {/* ──────────────── NEWSLETTER CTA ──────────────── */}
-      <section className="bg-[#0B2447] py-8">
+      <section className="bg-primary py-8">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row items-center gap-6">
             <div className="w-14 h-14 rounded-full bg-white/10 flex items-center justify-center shrink-0">

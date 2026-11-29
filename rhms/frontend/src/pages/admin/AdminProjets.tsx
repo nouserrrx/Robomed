@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { Plus, Search, Filter, Trash2, Edit3, MapPin, Loader2, AlertCircle, RefreshCw, ListTodo } from 'lucide-react'
+import { Plus, Search, Filter, Trash2, Edit3, MapPin, Loader2, AlertCircle, RefreshCw, ListTodo, Rocket, CheckCircle2, ClipboardList, Pin, Globe } from 'lucide-react'
 import { useToast } from '../../context/ToastContext'
 import { projectsAPI, missionsAPI } from '../../services/api'
 
@@ -33,10 +33,11 @@ const progressColors: Record<string, string> = {
   a_venir: 'bg-blue-500',
 }
 
-const emojisMap: Record<string, string> = {
-  en_cours: '🚀',
-  termine: '✅',
-  a_venir: '📋',
+// Icône par statut de projet (remplace des émojis)
+const statutIcons: Record<string, typeof Rocket> = {
+  en_cours: Rocket,
+  termine: CheckCircle2,
+  a_venir: ClipboardList,
 }
 
 export default function AdminProjets() {
@@ -291,7 +292,7 @@ export default function AdminProjets() {
               onClick={() => setStatusFilter(s.key)}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border ${
                 statusFilter === s.key
-                  ? 'bg-[#0B2447] text-white border-[#0B2447]'
+                  ? 'bg-primary text-white border-primary'
                   : 'bg-white text-gray-600 border-gray-200 hover:bg-slate-50'
               }`}
             >
@@ -312,7 +313,7 @@ export default function AdminProjets() {
       {/* Empty State */}
       {!loading && !error && filtered.length === 0 && (
         <div className="text-center py-20 bg-white rounded-3xl border border-dashed border-gray-200">
-          <div className="text-5xl mb-4">🌍</div>
+          <Globe className="w-12 h-12 mx-auto mb-4 text-gray-300" />
           <h3 className="text-gray-900 font-bold text-base mb-1">Aucun projet trouvé</h3>
           <p className="text-gray-400 text-xs max-w-xs mx-auto mb-5">
             {projets.length === 0
@@ -341,16 +342,20 @@ export default function AdminProjets() {
               <div>
                 <div className="flex items-start justify-between gap-3 mb-3">
                   <div className="flex items-center gap-3">
-                    <span className="text-3xl">{emojisMap[p.statut] || '📌'}</span>
+                    {(() => { const StatutIcon = statutIcons[p.statut] || Pin; return (
+                      <span className="w-10 h-10 rounded-xl bg-primary/5 text-primary dark:bg-white/5 dark:text-white flex items-center justify-center shrink-0">
+                        <StatutIcon className="w-5 h-5" />
+                      </span>
+                    ) })()}
                     <div>
                       <h3 className="font-extrabold text-gray-900 text-sm">{p.titre}</h3>
-                      <p className="text-gray-400 text-[11px] flex items-center gap-1 mt-0.5">
+                      <p className="text-gray-400 text-xs flex items-center gap-1 mt-0.5">
                         <MapPin className="w-3 h-3 text-secondary" />
                         Budget: {parseFloat(p.budget).toLocaleString('fr-FR')} · {p.date_debut} → {p.date_fin}
                       </p>
                     </div>
                   </div>
-                  <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold border shrink-0 ${statusStyles[p.statut] || 'bg-gray-50 text-gray-700'}`}>
+                  <span className={`px-2.5 py-1 rounded-full text-xs font-bold border shrink-0 ${statusStyles[p.statut] || 'bg-gray-50 text-gray-700'}`}>
                     {statusLabels[p.statut] || p.statut}
                   </span>
                 </div>
@@ -358,7 +363,7 @@ export default function AdminProjets() {
               </div>
 
               <div>
-                <div className="flex justify-between text-[10px] text-gray-400 mb-1">
+                <div className="flex justify-between text-xs text-gray-400 mb-1">
                   <span>Progression</span>
                   <span className="font-bold text-gray-700">{p.progression}%</span>
                 </div>
@@ -401,7 +406,7 @@ export default function AdminProjets() {
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl p-6 w-full max-w-lg shadow-2xl border border-gray-100 max-h-[90vh] overflow-y-auto">
             <h3 className="text-lg font-extrabold text-gray-900 mb-1">
-              {editingProjet ? '✏️ Modifier le projet' : '🆕 Créer un nouveau projet'}
+              {editingProjet ? 'Modifier le projet' : 'Créer un nouveau projet'}
             </h3>
             <p className="text-gray-400 text-xs mb-5">Tous les champs sont requis pour créer un projet.</p>
 
@@ -560,7 +565,7 @@ export default function AdminProjets() {
                       <div>
                         <div className="font-bold text-gray-900 dark:text-white flex items-center gap-2">
                           {m.titre}
-                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                          <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${
                             m.statut === 'terminee'
                               ? 'bg-emerald-100 text-emerald-800'
                               : m.statut === 'en_cours'
@@ -570,9 +575,9 @@ export default function AdminProjets() {
                             {m.statut === 'terminee' ? 'Terminée' : m.statut === 'en_cours' ? 'En cours' : 'À faire'}
                           </span>
                         </div>
-                        {m.description && <p className="text-gray-500 text-[11px] mt-0.5">{m.description}</p>}
-                        <div className="text-[10px] text-gray-400 mt-1">
-                          📅 {m.date_debut} → {m.date_fin} · Bénévole : <span className="font-semibold text-gray-700 dark:text-gray-300">{m.benevole_nom || 'Non assigné'}</span>
+                        {m.description && <p className="text-gray-500 text-xs mt-0.5">{m.description}</p>}
+                        <div className="text-xs text-gray-400 mt-1">
+                          {m.date_debut} → {m.date_fin} · Bénévole : <span className="font-semibold text-gray-700 dark:text-gray-300">{m.benevole_nom || 'Non assigné'}</span>
                         </div>
                       </div>
                       <button

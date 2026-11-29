@@ -262,7 +262,7 @@ export default function AdminLayout() {
             {/* Desktop collapse button */}
             <button
               onClick={() => setDesktopCollapsed(true)}
-              className="hidden lg:flex shrink-0 p-1.5 rounded-lg text-white/40 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
+              className="hidden lg:flex shrink-0 p-1.5 rounded-lg text-white/50 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
               title="Réduire le menu"
               aria-label="Réduire le menu"
             >
@@ -271,14 +271,14 @@ export default function AdminLayout() {
             {/* Mobile close button */}
             <button
               onClick={() => setMobileOpen(false)}
-              className="flex lg:hidden shrink-0 p-1.5 rounded-lg text-white/40 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
+              className="flex lg:hidden shrink-0 p-1.5 rounded-lg text-white/50 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
               aria-label="Fermer le menu"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
           <div className="mt-3">
-            <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border text-[10px] font-bold tracking-wide whitespace-nowrap ${roleBadge.className}`}>
+            <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg border text-xs font-bold tracking-wide whitespace-nowrap ${roleBadge.className}`}>
               <roleBadge.icon className="w-3 h-3 shrink-0" />
               {roleBadge.label}
             </span>
@@ -288,7 +288,7 @@ export default function AdminLayout() {
         <div className="h-16 flex items-center justify-center border-b border-white/[0.08]">
           <button
             onClick={() => setDesktopCollapsed(false)}
-            className="p-2 rounded-lg text-white/40 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
+            className="p-2 rounded-lg text-white/50 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
             title="Agrandir le menu"
             aria-label="Agrandir le menu"
           >
@@ -308,7 +308,7 @@ export default function AdminLayout() {
           return (
             <div key={sIdx} className="space-y-1">
               {showLabels && (
-                <p className="text-white/30 text-[10px] font-bold uppercase tracking-wider px-2.5 mb-1.5 font-display">
+                <p className="text-white/50 text-xs font-bold uppercase tracking-wider px-2.5 mb-1.5 font-display">
                   {section.title}
                 </p>
               )}
@@ -339,7 +339,7 @@ export default function AdminLayout() {
                         <span className="flex-1 truncate">{item.label}</span>
                         {badgeCount > 0 && (
                           <span
-                            className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full shrink-0 ${
+                            className={`text-xs font-bold px-1.5 py-0.5 rounded-full shrink-0 ${
                               item.badgeKey === 'stocks'
                                 ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
                                 : 'bg-red-500 text-white shadow-sm shadow-red-500/30'
@@ -380,7 +380,7 @@ export default function AdminLayout() {
             </div>
             <div className="overflow-hidden">
               <p className="text-white text-xs font-bold truncate">{user.name}</p>
-              <p className="text-white/40 text-[10px] truncate capitalize">
+              <p className="text-white/50 text-xs truncate capitalize">
                 {user.role === 'superadmin' ? 'Super Administrateur' : user.role}
               </p>
             </div>
@@ -402,7 +402,7 @@ export default function AdminLayout() {
 
   return (
     <div
-      className="flex h-screen bg-[#F8FAFC] dark:bg-[#070E1A] overflow-hidden text-slate-800 dark:text-slate-100 transition-colors duration-300"
+      className="flex h-screen bg-light dark:bg-navy-950 overflow-hidden text-slate-800 dark:text-slate-100 transition-colors duration-300"
       style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}
     >
       {/* ── Mobile Overlay Backdrop ── */}
@@ -415,7 +415,7 @@ export default function AdminLayout() {
 
       {/* ── Mobile Drawer ── */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 w-64 bg-[#0B1528] flex flex-col transition-transform duration-300 ease-in-out shadow-2xl lg:hidden ${
+        className={`fixed inset-y-0 left-0 z-40 w-64 bg-navy-900 flex flex-col transition-transform duration-300 ease-in-out shadow-2xl lg:hidden ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
@@ -424,7 +424,7 @@ export default function AdminLayout() {
 
       {/* ── Desktop Sidebar ── */}
       <aside
-        className={`hidden lg:flex flex-col shrink-0 bg-[#0B1528] border-r border-white/5 transition-all duration-300 ease-in-out ${
+        className={`hidden lg:flex flex-col shrink-0 bg-navy-900 border-r border-white/5 transition-all duration-300 ease-in-out ${
           desktopCollapsed ? 'w-[72px]' : 'w-64'
         }`}
       >
@@ -434,7 +434,7 @@ export default function AdminLayout() {
       {/* ── MAIN CONTENT ── */}
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
         {/* Topbar */}
-        <header className="h-16 bg-white dark:bg-[#091322] border-b border-slate-200/80 dark:border-slate-800 flex items-center px-4 sm:px-6 shrink-0 gap-3 justify-between z-20 transition-colors">
+        <header className="h-16 bg-white dark:bg-navy-900 border-b border-slate-200/80 dark:border-slate-800 flex items-center px-4 sm:px-6 shrink-0 gap-3 justify-between z-20 transition-colors">
           <div className="flex items-center gap-3 min-w-0">
             {/* Mobile hamburger */}
             <button
@@ -450,7 +450,7 @@ export default function AdminLayout() {
               <h2 className="text-sm font-extrabold text-slate-900 dark:text-white truncate">
                 {currentPage.title}
               </h2>
-              <p className="text-[11px] text-slate-400 dark:text-slate-400 truncate hidden sm:block">
+              <p className="text-xs text-slate-400 dark:text-slate-400 truncate hidden sm:block">
                 {currentPage.subtitle}
               </p>
             </div>
@@ -463,7 +463,7 @@ export default function AdminLayout() {
           >
             <Search className="w-3.5 h-3.5 text-slate-400" />
             <span>Rechercher un module...</span>
-            <kbd className="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-bold bg-white dark:bg-slate-900 rounded border border-slate-200 dark:border-slate-700 text-slate-400">
+            <kbd className="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-xs font-bold bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-400">
               <Command className="w-2.5 h-2.5" /> K
             </kbd>
           </button>
@@ -509,7 +509,7 @@ export default function AdminLayout() {
               </button>
               {settingsOpen && (
                 <div className="absolute right-0 top-12 w-56 bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 z-50 overflow-hidden py-1">
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-4 py-2">
+                  <p className="text-xs font-bold text-slate-400 uppercase tracking-wider px-4 py-2">
                     Préférences
                   </p>
                   <button
@@ -564,7 +564,7 @@ export default function AdminLayout() {
                   return photo ? (
                     <img src={photo} alt="Profil" className="w-full h-full object-cover" />
                   ) : (
-                    <div className="w-full h-full bg-[#0B1528] flex items-center justify-center text-white text-xs font-bold">
+                    <div className="w-full h-full bg-navy-900 flex items-center justify-center text-white text-xs font-bold">
                       {initials}
                     </div>
                   )
@@ -572,7 +572,7 @@ export default function AdminLayout() {
               </button>
               {profileOpen && (
                 <div className="absolute right-0 top-12 w-64 bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 z-50 overflow-hidden">
-                  <div className="px-4 py-4 bg-gradient-to-br from-[#0B1528] to-[#0B4F9C] text-white">
+                  <div className="px-4 py-4 bg-gradient-to-br from-navy-900 to-navy-600 text-white">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-emerald-400/40 shrink-0">
                         {(() => {
@@ -588,7 +588,7 @@ export default function AdminLayout() {
                       </div>
                       <div className="overflow-hidden">
                         <p className="text-sm font-bold truncate">{user?.name || 'Superadmin'}</p>
-                        <p className="text-[11px] text-white/60 capitalize">
+                        <p className="text-xs text-white/60 capitalize">
                           {user?.role === 'superadmin' ? 'Super Administrateur' : user?.role || 'Superadmin'}
                         </p>
                       </div>
@@ -634,7 +634,7 @@ export default function AdminLayout() {
         </header>
 
         {/* Page content */}
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#F8FAFC] dark:bg-[#070E1A]">
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6 bg-light dark:bg-navy-950">
           <OfflineStatusBanner />
           <Outlet />
         </main>
@@ -662,7 +662,7 @@ export default function AdminLayout() {
               />
               <button
                 onClick={() => setCommandPaletteOpen(false)}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700"
+                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs px-1.5 py-0.5 rounded-lg border border-slate-200 dark:border-slate-700"
               >
                 ESC
               </button>
@@ -689,7 +689,7 @@ export default function AdminLayout() {
                         <Icon className="w-3.5 h-3.5" />
                       </div>
                       <span className="flex-1 truncate">{item.label}</span>
-                      <span className="text-[10px] text-slate-400 font-mono">{item.to}</span>
+                      <span className="text-xs text-slate-400 font-mono">{item.to}</span>
                     </button>
                   )
                 })

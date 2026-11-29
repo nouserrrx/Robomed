@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { Search, Filter, Trash2, Edit3, Mail, UserPlus, Award, Upload } from 'lucide-react'
+import { Search, Filter, Trash2, Edit3, Mail, UserPlus, Award, Upload, UserRound } from 'lucide-react'
 import CertificateModal from '../../components/CertificateModal'
 import { useToast } from '../../context/ToastContext'
 import { loadTeamMembers, saveTeamMembers, type TeamMember } from '../../data/team'
@@ -257,7 +257,7 @@ export default function AdminEquipe() {
               onClick={() => setBranchFilter(b)}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border ${
                 branchFilter === b
-                  ? 'bg-[#0B2447] text-white border-[#0B2447]'
+                  ? 'bg-primary text-white border-primary'
                   : 'bg-white text-gray-600 border-gray-200 hover:bg-slate-50'
               }`}
             >
@@ -289,15 +289,15 @@ export default function AdminEquipe() {
                 }}
               />
             ) : (
-              <div className="w-16 h-16 rounded-full bg-slate-100 border-4 border-white shadow flex items-center justify-center text-2xl font-bold text-gray-400">
-                👤
+              <div className="w-16 h-16 rounded-full bg-slate-100 border-4 border-white shadow flex items-center justify-center text-gray-400">
+                <UserRound className="w-7 h-7" />
               </div>
             )}
 
             <div>
               <p className="font-bold text-gray-900 text-xs">{m.name}</p>
-              <p className="text-gray-500 text-[10px] mt-0.5">{m.role}</p>
-              <span className="inline-block text-[9px] font-semibold text-gray-400 mt-1">
+              <p className="text-gray-500 text-xs mt-0.5">{m.role}</p>
+              <span className="inline-block text-xs font-semibold text-gray-400 mt-1">
                 {m.branch}
               </span>
             </div>
@@ -306,7 +306,7 @@ export default function AdminEquipe() {
               {m.tags.map(t => (
                 <span
                   key={t}
-                  className="text-[9px] bg-slate-50 border border-gray-200 text-gray-600 px-2 py-0.5 rounded-full font-medium"
+                  className="text-xs bg-slate-50 border border-gray-200 text-gray-600 px-2 py-0.5 rounded-full font-medium"
                 >
                   {t}
                 </span>
@@ -316,7 +316,7 @@ export default function AdminEquipe() {
             {m.email && (
               <a
                 href={`mailto:${m.email}`}
-                className="text-[10px] text-secondary hover:underline truncate max-w-full flex items-center gap-1"
+                className="text-xs text-secondary hover:underline truncate max-w-full flex items-center gap-1"
               >
                 <Mail className="w-3 h-3 shrink-0" /> {m.email}
               </a>
@@ -325,7 +325,7 @@ export default function AdminEquipe() {
             <div className="pt-2 border-t border-gray-100 w-full flex items-center justify-center gap-2 mt-auto">
               <button
                 onClick={() => setCertMember(m)}
-                className="px-2.5 py-1 bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 rounded-lg text-[10px] font-bold transition-all inline-flex items-center gap-1"
+                className="px-2.5 py-1 bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 rounded-lg text-xs font-bold transition-all inline-flex items-center gap-1"
                 title="Générer Certificat PDF"
               >
                 <Award className="w-3 h-3 text-amber-600" /> Certificat PDF
@@ -443,7 +443,7 @@ export default function AdminEquipe() {
                       <button
                         type="button"
                         onClick={() => { setFormFile(null); setPreviewUrl(null); setFormPhoto('') }}
-                        className="absolute top-0 right-0 bg-red-600 text-white rounded-full p-1 text-[10px] shadow"
+                        className="absolute top-0 right-0 bg-red-600 text-white rounded-full p-1 text-xs shadow"
                       >
                         ✕
                       </button>
@@ -454,7 +454,7 @@ export default function AdminEquipe() {
                       <span className="text-xs font-medium text-gray-600">
                         Glissez une photo ou cliquez ici
                       </span>
-                      <span className="text-[10px] text-gray-400">JPG, PNG, WebP (max 5 Mo)</span>
+                      <span className="text-xs text-gray-400">JPG, PNG, WebP (max 5 Mo)</span>
                       <input
                         type="file"
                         accept="image/*"

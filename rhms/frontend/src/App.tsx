@@ -73,7 +73,7 @@ class ErrorBoundary extends Component<{children: ReactNode}, {hasError: boolean,
             </button>
             {/* Détails techniques uniquement en développement : jamais exposés aux visiteurs. */}
             {import.meta.env.DEV && this.state.error && (
-              <pre className="text-left text-xs bg-red-50 text-red-900 p-3 rounded border border-red-200 overflow-auto">
+              <pre className="text-left text-xs bg-red-50 text-red-900 p-3 rounded-lg border border-red-200 overflow-auto">
                 {String(this.state.error)}
                 {'\n'}
                 {this.state.error.stack}

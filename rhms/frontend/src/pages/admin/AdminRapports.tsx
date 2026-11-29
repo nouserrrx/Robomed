@@ -88,7 +88,7 @@ export default function AdminRapports() {
           <div className="text-xl font-extrabold text-gray-900 dark:text-white">
             {stats?.beneficiaires ?? '—'}
           </div>
-          <span className="text-[10px] text-gray-400">Total enregistré</span>
+          <span className="text-xs text-gray-400">Total enregistré</span>
         </div>
 
         <div className="bg-white dark:bg-gray-800 p-4 rounded-xl border border-gray-100 dark:border-gray-700 shadow-sm">
@@ -99,7 +99,7 @@ export default function AdminRapports() {
           <div className="text-xl font-extrabold text-gray-900 dark:text-white">
             {stats?.dons ?? '—'}
           </div>
-          <span className="text-[10px] text-gray-400">Transparence financière</span>
+          <span className="text-xs text-gray-400">Transparence financière</span>
         </div>
 
         <div className="bg-white dark:bg-gray-800 p-4 rounded-xl border border-gray-100 dark:border-gray-700 shadow-sm">
@@ -110,7 +110,7 @@ export default function AdminRapports() {
           <div className="text-xl font-extrabold text-gray-900 dark:text-white">
             {stats?.articles_distribues ?? '—'}
           </div>
-          <span className="text-[10px] text-gray-400">Kits & vivres</span>
+          <span className="text-xs text-gray-400">Kits & vivres</span>
         </div>
 
         <div className="bg-white dark:bg-gray-800 p-4 rounded-xl border border-gray-100 dark:border-gray-700 shadow-sm">
@@ -121,7 +121,7 @@ export default function AdminRapports() {
           <div className="text-xl font-extrabold text-gray-900 dark:text-white">
             {stats?.benevoles ?? '—'}
           </div>
-          <span className="text-[10px] text-gray-400">Canada & Tchad</span>
+          <span className="text-xs text-gray-400">Canada & Tchad</span>
         </div>
       </div>
 

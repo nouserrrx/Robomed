@@ -31,7 +31,7 @@ function BarChart({ data }: { data: { label: string; value: number; color: strin
     <div className="flex items-end gap-3 h-32 mt-4 px-2">
       {data.map((d) => (
         <div key={d.label} className="flex-1 flex flex-col items-center gap-1 group cursor-pointer">
-          <span className="text-[10px] text-slate-500 dark:text-slate-400 font-bold opacity-0 group-hover:opacity-100 transition-opacity duration-200 mb-0.5">
+          <span className="text-xs text-slate-500 dark:text-slate-400 font-bold opacity-0 group-hover:opacity-100 transition-opacity duration-200 mb-0.5">
             {d.value.toLocaleString()}
           </span>
           <div
@@ -41,7 +41,7 @@ function BarChart({ data }: { data: { label: string; value: number; color: strin
               backgroundColor: d.color,
             }}
           />
-          <span className="text-[10px] text-slate-400 dark:text-slate-400 text-center leading-tight mt-1 font-medium">
+          <span className="text-xs text-slate-400 dark:text-slate-400 text-center leading-tight mt-1 font-medium">
             {d.label}
           </span>
         </div>
@@ -92,7 +92,7 @@ function DonutChart({ segments }: { segments: { value: number; color: string; la
           <span className="text-sm font-extrabold text-slate-900 dark:text-white leading-none">
             {total}
           </span>
-          <span className="text-[8px] text-slate-400 font-bold uppercase tracking-wider mt-0.5">
+          <span className="text-xs text-slate-400 font-bold uppercase tracking-wider mt-0.5">
             Total
           </span>
         </div>
@@ -365,14 +365,14 @@ export default function AdminOverview() {
   return (
     <div className="space-y-6">
       {/* ── Welcome Banner ── */}
-      <div className="bg-gradient-to-r from-[#071325] via-[#0B2447] to-[#123668] rounded-3xl p-6 sm:p-7 text-white relative overflow-hidden shadow-xl border border-white/10">
+      <div className="bg-gradient-to-r from-navy-900 via-primary to-navy-700 rounded-3xl p-6 sm:p-7 text-white relative overflow-hidden shadow-xl border border-white/10">
         <div className="absolute right-0 top-0 bottom-0 w-96 opacity-15 bg-[url('https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=600')] bg-cover bg-center pointer-events-none" />
         <div className="absolute top-0 right-1/3 w-64 h-64 bg-emerald-500/10 rounded-full blur-[80px] pointer-events-none" />
 
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 relative z-10">
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <span className="bg-emerald-500 text-white text-[9px] font-extrabold uppercase tracking-widest px-2.5 py-0.5 rounded-full flex items-center gap-1.5 shadow-sm shadow-emerald-500/20">
+              <span className="bg-emerald-500 text-white text-xs font-extrabold uppercase tracking-widest px-2.5 py-0.5 rounded-full flex items-center gap-1.5 shadow-sm shadow-emerald-500/20">
                 <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" />
                 Live
               </span>
@@ -397,7 +397,7 @@ export default function AdminOverview() {
               <div className="text-xs font-bold text-white capitalize leading-tight">
                 {formattedDate}
               </div>
-              <div className="text-[10px] text-white/70 flex items-center gap-1 mt-0.5 font-semibold">
+              <div className="text-xs text-white/70 flex items-center gap-1 mt-0.5 font-semibold">
                 <Clock className="w-3 h-3 text-emerald-400" /> {formattedTime}
               </div>
             </div>
@@ -425,11 +425,11 @@ export default function AdminOverview() {
                 {k.label}
               </div>
               {k.trend ? (
-                <div className="flex items-center gap-1 mt-2 text-emerald-600 dark:text-emerald-400 text-[11px] font-bold line-clamp-1">
+                <div className="flex items-center gap-1 mt-2 text-emerald-600 dark:text-emerald-400 text-xs font-bold line-clamp-1">
                   <TrendingUp className="w-3.5 h-3.5 shrink-0" /> {k.sub}
                 </div>
               ) : (
-                <div className="text-[10px] text-slate-400 dark:text-slate-500 mt-2 font-medium line-clamp-1">
+                <div className="text-xs text-slate-400 dark:text-slate-500 mt-2 font-medium line-clamp-1">
                   {k.sub}
                 </div>
               )}
@@ -521,7 +521,7 @@ export default function AdminOverview() {
                     <h4 className="font-bold text-xs text-slate-900 dark:text-white truncate">
                       {c.titre}
                     </h4>
-                    <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 shrink-0">
+                    <span className="text-xs font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 shrink-0">
                       {pct}%
                     </span>
                   </div>
@@ -531,7 +531,7 @@ export default function AdminOverview() {
                       style={{ width: `${pct}%` }}
                     />
                   </div>
-                  <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                  <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                     <span>{raised.toLocaleString()} FCFA</span>
                     <span className="font-semibold text-slate-400">Obj: {goal.toLocaleString()} FCFA</span>
                   </div>
@@ -598,12 +598,12 @@ export default function AdminOverview() {
                       <p className="font-bold text-slate-900 dark:text-white text-xs truncate">
                         {p.titre}
                       </p>
-                      <p className="text-slate-400 text-[10px] truncate mt-0.5">
+                      <p className="text-slate-400 text-xs truncate mt-0.5">
                         {p.description || p.lieu || 'Action humanitaire directe'}
                       </p>
                     </div>
                     <span
-                      className={`text-[9px] font-bold px-2 py-0.5 rounded-full border shrink-0 ${
+                      className={`text-xs font-bold px-2 py-0.5 rounded-full border shrink-0 ${
                         isCompleted
                           ? 'text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800'
                           : 'text-amber-600 bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800'
@@ -625,7 +625,7 @@ export default function AdminOverview() {
           <h3 className="font-extrabold text-slate-900 dark:text-white text-sm flex items-center gap-2">
             <CheckCircle className="w-4.5 h-4.5 text-emerald-500" /> Flux d'Activité Récente
           </h3>
-          <span className="text-[10px] text-slate-500 dark:text-slate-400 font-bold bg-slate-100 dark:bg-slate-700 px-2.5 py-1 rounded-lg">
+          <span className="text-xs text-slate-500 dark:text-slate-400 font-bold bg-slate-100 dark:bg-slate-700 px-2.5 py-1 rounded-lg">
             Temps Réel
           </span>
         </div>
@@ -639,7 +639,7 @@ export default function AdminOverview() {
               <p className="text-slate-500 dark:text-slate-400 text-xs font-semibold">
                 Système opérationnel et à l'écoute des nouvelles actions.
               </p>
-              <p className="text-slate-400 dark:text-slate-500 text-[10px] mt-1">
+              <p className="text-slate-400 dark:text-slate-500 text-xs mt-1">
                 Les dons, messages de bénévoles et distributions enregistrés apparaîtront ici automatiquement.
               </p>
             </div>
@@ -655,7 +655,7 @@ export default function AdminOverview() {
                     <p className="text-slate-800 dark:text-slate-200">
                       Nouveau message de <span className="font-bold text-purple-600 dark:text-purple-400">{m.nom}</span> : « {m.sujet} »
                     </p>
-                    <p className="text-[10px] text-slate-400 mt-0.5">
+                    <p className="text-xs text-slate-400 mt-0.5">
                       {new Date(m.date_envoi).toLocaleDateString('fr-FR', {
                         day: 'numeric',
                         month: 'short',
@@ -666,7 +666,7 @@ export default function AdminOverview() {
                   </div>
                   <Link
                     to="/admin/messages"
-                    className="text-[10px] text-emerald-500 font-bold hover:underline shrink-0"
+                    className="text-xs text-emerald-500 font-bold hover:underline shrink-0"
                   >
                     Consulter
                   </Link>
@@ -688,13 +688,13 @@ export default function AdminOverview() {
                       {d.donateur_nom ? ` par ${d.donateur_nom}` : ''}
                       {d.message ? ` — ${d.message.substring(0, 50)}...` : ''}
                     </p>
-                    <p className="text-[10px] text-slate-400 mt-0.5">
+                    <p className="text-xs text-slate-400 mt-0.5">
                       Réf. {d.reference} · {new Date(d.date_don).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}
                     </p>
                   </div>
                   <Link
                     to="/admin/dons"
-                    className="text-[10px] text-emerald-500 font-bold hover:underline shrink-0"
+                    className="text-xs text-emerald-500 font-bold hover:underline shrink-0"
                   >
                     Voir
                   </Link>
@@ -715,13 +715,13 @@ export default function AdminOverview() {
                       </span>
                       {dist.beneficiaire_nom ? ` à ${dist.beneficiaire_nom}` : ''}
                     </p>
-                    <p className="text-[10px] text-slate-400 mt-0.5">
+                    <p className="text-xs text-slate-400 mt-0.5">
                       Lieu: {dist.lieu || 'Terrain'} · {new Date(dist.date_distribution || dist.date || Date.now()).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}
                     </p>
                   </div>
                   <Link
                     to="/admin/distributions"
-                    className="text-[10px] text-emerald-500 font-bold hover:underline shrink-0"
+                    className="text-xs text-emerald-500 font-bold hover:underline shrink-0"
                   >
                     Détails
                   </Link>

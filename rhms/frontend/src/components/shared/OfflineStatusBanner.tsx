@@ -99,14 +99,14 @@ export default function OfflineStatusBanner() {
               {!online ? (
                 <>
                   <span>Mode Terrain Hors-Ligne (Tchad / Zones Isolées)</span>
-                  <span className="px-2 py-0.5 text-[10px] uppercase font-extrabold tracking-wider bg-amber-200 dark:bg-amber-900/60 text-amber-900 dark:text-amber-100 rounded-full">
+                  <span className="px-2 py-0.5 text-xs uppercase font-extrabold tracking-wider bg-amber-200 dark:bg-amber-900/60 text-amber-900 dark:text-amber-100 rounded-full">
                     Actif
                   </span>
                 </>
               ) : (
                 <>
                   <span>Connexion Rétablie</span>
-                  <span className="px-2 py-0.5 text-[10px] uppercase font-extrabold tracking-wider bg-blue-200 dark:bg-blue-900/60 text-blue-900 dark:text-blue-100 rounded-full">
+                  <span className="px-2 py-0.5 text-xs uppercase font-extrabold tracking-wider bg-blue-200 dark:bg-blue-900/60 text-blue-900 dark:text-blue-100 rounded-full">
                     En Ligne
                   </span>
                 </>
@@ -190,17 +190,17 @@ export default function OfflineStatusBanner() {
                       </span>
                     </div>
                     {item.payload?.nom && (
-                      <div className="text-[11px] text-gray-500 truncate">
+                      <div className="text-xs text-gray-500 truncate">
                         Nom: {item.payload.prenom} {item.payload.nom}
                       </div>
                     )}
                     {item.payload?.lieu && (
-                      <div className="text-[11px] text-gray-500 truncate">
+                      <div className="text-xs text-gray-500 truncate">
                         Lieu: {item.payload.lieu} | Quantité: {item.payload.quantite}
                       </div>
                     )}
                     {item.lastError && (
-                      <div className="text-[10px] text-red-500 font-medium">
+                      <div className="text-xs text-red-500 font-medium">
                         Erreur : {item.lastError}
                       </div>
                     )}

@@ -86,7 +86,7 @@ export default function Footer() {
   ]
 
   return (
-    <footer className="bg-[#050D1A] text-gray-300 border-t border-white/10 relative overflow-hidden">
+    <footer className="bg-navy-950 text-gray-300 border-t border-white/10 relative overflow-hidden">
       {/* Glow background accent */}
       <div className="absolute bottom-0 right-0 w-96 h-96 bg-emerald-500/5 rounded-full blur-3xl pointer-events-none" />
 

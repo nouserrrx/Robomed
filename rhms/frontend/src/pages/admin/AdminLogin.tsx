@@ -33,7 +33,7 @@ export default function AdminLogin() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0B2447] flex items-center justify-center p-4 relative overflow-hidden">
+    <div className="min-h-screen bg-primary flex items-center justify-center p-4 relative overflow-hidden">
       {/* Background decoration */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -right-40 w-80 h-80 bg-white/5 rounded-full blur-3xl" />
@@ -68,7 +68,7 @@ export default function AdminLogin() {
             <div>
               <label className="block text-white/70 text-xs font-medium mb-1.5">Adresse email</label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-white/30 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Mail className="w-4 h-4 text-white/50 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={email}
@@ -84,7 +84,7 @@ export default function AdminLogin() {
             <div>
               <label className="block text-white/70 text-xs font-medium mb-1.5">Mot de passe</label>
               <div className="relative">
-                <Lock className="w-4 h-4 text-white/30 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Lock className="w-4 h-4 text-white/50 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type={showPass ? 'text' : 'password'}
                   value={password}
@@ -96,7 +96,7 @@ export default function AdminLogin() {
                 <button
                   type="button"
                   onClick={() => setShowPass(!showPass)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/30 hover:text-white/60 transition-colors"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/50 hover:text-white/60 transition-colors"
                 >
                   {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -138,7 +138,7 @@ export default function AdminLogin() {
           />
 
           <div className="mt-6 pt-5 border-t border-white/10 text-center">
-            <a href="/" className="text-white/40 hover:text-white/70 text-xs transition-colors">
+            <a href="/" className="text-white/50 hover:text-white/70 text-xs transition-colors">
               ← Retour au site public RoBomed
             </a>
           </div>
@@ -146,7 +146,7 @@ export default function AdminLogin() {
 
         {/* Security badge */}
         <div className="text-center mt-5">
-          <p className="text-white/25 text-[10px] flex items-center justify-center gap-1.5">
+          <p className="text-white/50 text-xs flex items-center justify-center gap-1.5">
             <Shield className="w-3 h-3" /> Connexion sécurisée · RoBomed Admin Panel © 2025
           </p>
         </div>

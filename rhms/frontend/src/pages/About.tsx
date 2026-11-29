@@ -384,13 +384,13 @@ export default function About() {
     <div className="min-h-screen bg-slate-50 dark:bg-gray-900 transition-colors duration-300">
       
       {/* ──────────────── HERO SECTION ──────────────── */}
-      <section className="relative overflow-hidden bg-[#0F172A] text-white py-20 lg:py-28">
+      <section className="relative overflow-hidden bg-navy-900 text-white py-20 lg:py-28">
         {/* Background image & gradient overlay */}
         <div 
           className="absolute inset-0 bg-cover bg-center opacity-30 mix-blend-overlay"
           style={{ backgroundImage: "url('https://images.unsplash.com/photo-1559027615-cd4628902d4a?w=1600&q=80')" }}
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0F172A] via-[#0F172A]/90 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-navy-900 via-navy-900/90 to-transparent" />
         
         {/* Glow effect */}
         <div className="absolute top-1/4 right-1/4 w-96 h-96 bg-primary/20 rounded-full blur-3xl" />
@@ -510,11 +510,11 @@ export default function About() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: 0.1 }}
-              className="group bg-slate-50 dark:bg-gray-700/50 hover:bg-white dark:hover:bg-gray-700 rounded-3xl p-8 border border-gray-100 dark:border-gray-700 hover:border-[#0284C7] dark:hover:border-[#0284C7] shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between"
+              className="group bg-slate-50 dark:bg-gray-700/50 hover:bg-white dark:hover:bg-gray-700 rounded-3xl p-8 border border-gray-100 dark:border-gray-700 hover:border-accent-blue dark:hover:border-accent-blue shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between"
             >
               <div>
                 <div className="w-14 h-14 rounded-2xl bg-blue-50 dark:bg-blue-950/50 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
-                  <Eye className="w-7 h-7 text-[#0284C7]" />
+                  <Eye className="w-7 h-7 text-accent-blue" />
                 </div>
                 <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4 font-serif">
                   {currentLang.visionTitle}
@@ -558,7 +558,7 @@ export default function About() {
       </section>
 
       {/* ──────────────── LES 3 BRANCHES DE ROBOMED ──────────────── */}
-      <section className="py-20 lg:py-24 bg-gradient-to-b from-slate-900 to-[#0F172A] text-white relative overflow-hidden">
+      <section className="py-20 lg:py-24 bg-gradient-to-b from-slate-900 to-navy-900 text-white relative overflow-hidden">
         {/* Glow background effects */}
         <div className="absolute top-1/3 left-10 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-10 right-10 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
@@ -591,7 +591,7 @@ export default function About() {
                 <div className="w-14 h-14 rounded-2xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                   <Heart className="w-7 h-7 text-emerald-400 fill-emerald-400" />
                 </div>
-                <div className="inline-block px-2.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-[10px] font-bold uppercase tracking-wider mb-3">
+                <div className="inline-block px-2.5 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300 text-xs font-bold uppercase tracking-wider mb-3">
                   Pôle 01 · Terrain & Urgence
                 </div>
                 <h3 className="text-2xl font-bold text-white mb-3 font-serif">
@@ -619,7 +619,7 @@ export default function About() {
                 <div className="w-14 h-14 rounded-2xl bg-blue-500/20 border border-blue-500/30 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                   <GraduationCap className="w-7 h-7 text-blue-400" />
                 </div>
-                <div className="inline-block px-2.5 py-0.5 rounded-md bg-blue-500/20 text-blue-300 text-[10px] font-bold uppercase tracking-wider mb-3">
+                <div className="inline-block px-2.5 py-0.5 rounded-lg bg-blue-500/20 text-blue-300 text-xs font-bold uppercase tracking-wider mb-3">
                   Pôle 02 · Sensibilisation & Formation
                 </div>
                 <h3 className="text-2xl font-bold text-white mb-3 font-serif">
@@ -647,7 +647,7 @@ export default function About() {
                 <div className="w-14 h-14 rounded-2xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                   <Cpu className="w-7 h-7 text-amber-400" />
                 </div>
-                <div className="inline-block px-2.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 text-[10px] font-bold uppercase tracking-wider mb-3">
+                <div className="inline-block px-2.5 py-0.5 rounded-lg bg-amber-500/20 text-amber-300 text-xs font-bold uppercase tracking-wider mb-3">
                   Pôle 03 · Solutions Technologiques
                 </div>
                 <h3 className="text-2xl font-bold text-white mb-3 font-serif">
@@ -804,7 +804,7 @@ export default function About() {
                   </div>
                   
                   <p className="text-xs font-bold text-gray-800 dark:text-gray-200 leading-tight">{s.text.label}</p>
-                  {s.text.sub && <p className="text-[10px] text-gray-400 dark:text-gray-500 mt-1">{s.text.sub}</p>}
+                  {s.text.sub && <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">{s.text.sub}</p>}
                 </motion.div>
               )
             })}
@@ -816,7 +816,7 @@ export default function About() {
       <section className="py-20 lg:py-28 bg-white dark:bg-gray-850 transition-colors duration-300">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
-          <div className="bg-gradient-to-br from-[#0F172A] to-[#1E293B] rounded-[32px] overflow-hidden text-white p-8 lg:p-14 relative shadow-2xl">
+          <div className="bg-gradient-to-br from-navy-900 to-slate-800 rounded-[32px] overflow-hidden text-white p-8 lg:p-14 relative shadow-2xl">
             {/* Blurry decorations */}
             <div className="absolute right-0 top-0 w-80 h-80 bg-secondary/10 rounded-full blur-3xl" />
             <div className="absolute left-1/3 bottom-0 w-96 h-96 bg-primary/10 rounded-full blur-3xl" />
@@ -851,8 +851,8 @@ export default function About() {
                 
                 {/* 2. Branche Éducative */}
                 <div className="bg-white/5 border border-white/10 rounded-2xl p-6 hover:bg-white/10 hover:border-blue-500/40 transition-all duration-300">
-                  <h3 className="font-bold text-[#0284C7] text-base mb-2.5 flex items-center gap-2 font-serif">
-                    <GraduationCap className="w-5 h-5 text-[#0284C7]" /> 
+                  <h3 className="font-bold text-accent-blue text-base mb-2.5 flex items-center gap-2 font-serif">
+                    <GraduationCap className="w-5 h-5 text-accent-blue" /> 
                     {currentLang.eduTitle}
                   </h3>
                   <p className="text-gray-300 text-xs leading-relaxed">
@@ -879,21 +879,21 @@ export default function About() {
                   
                   <div className="text-left">
                     <div className="text-base font-bold text-secondary">{currentLang.expLabel}</div>
-                    <div className="text-[10px] text-gray-400">{currentLang.expSub}</div>
+                    <div className="text-xs text-gray-400">{currentLang.expSub}</div>
                   </div>
                   
                   <div className="w-px h-8 bg-white/20 hidden sm:block" />
                   
                   <div className="text-left">
-                    <div className="text-base font-bold text-[#0284C7]">{currentLang.compLabel}</div>
-                    <div className="text-[10px] text-gray-400">{currentLang.compSub}</div>
+                    <div className="text-base font-bold text-accent-blue">{currentLang.compLabel}</div>
+                    <div className="text-xs text-gray-400">{currentLang.compSub}</div>
                   </div>
                   
                   <div className="w-px h-8 bg-white/20 hidden sm:block" />
                   
                   <div className="text-left">
                     <div className="text-base font-bold text-emerald-400">{currentLang.certLabel}</div>
-                    <div className="text-[10px] text-gray-400">{currentLang.certSub}</div>
+                    <div className="text-xs text-gray-400">{currentLang.certSub}</div>
                   </div>
 
                 </div>

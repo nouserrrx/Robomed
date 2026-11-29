@@ -157,7 +157,7 @@ export default function Navbar() {
 
             {/* Login / Auth Button */}
             <Link to="/connexion">
-              <button className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold bg-[#0B2447] text-white hover:bg-emerald-600 border border-[#0B2447] hover:border-emerald-600 shadow-md hover:shadow-emerald-500/20 transition-all duration-200 cursor-pointer shrink-0">
+              <button className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold bg-primary text-white hover:bg-emerald-600 border border-primary hover:border-emerald-600 shadow-md hover:shadow-emerald-500/20 transition-all duration-200 cursor-pointer shrink-0">
                 <User className="w-3.5 h-3.5" />
                 <span>{t('login')}</span>
               </button>
@@ -173,7 +173,7 @@ export default function Navbar() {
                 <button
                   key={l.id}
                   onClick={() => setLanguage(l.id)}
-                  className={`px-2 py-1 rounded-lg text-[10px] font-extrabold transition-all ${
+                  className={`px-2 py-1 rounded-lg text-xs font-extrabold transition-all ${
                     language === l.id
                       ? 'bg-secondary text-white shadow-sm'
                       : 'text-gray-500 dark:text-gray-400'
@@ -240,7 +240,7 @@ export default function Navbar() {
                   </Button>
                 </Link>
                 <Link to="/connexion" onClick={() => setMenuOpen(false)}>
-                  <button className="w-full py-3 rounded-2xl text-xs font-extrabold bg-[#0B2447] text-white hover:bg-secondary transition-all flex items-center justify-center gap-2">
+                  <button className="w-full py-3 rounded-2xl text-xs font-extrabold bg-primary text-white hover:bg-secondary transition-all flex items-center justify-center gap-2">
                     <User className="w-4 h-4" />
                     <span>{t('login')}</span>
                   </button>

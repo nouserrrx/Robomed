@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { Heart, Plus, Search, Filter, Trash2, CheckCircle2, Clock, Download, Loader2, AlertCircle, RefreshCw, FileText } from 'lucide-react'
+import { Heart, Plus, Search, Filter, Trash2, CheckCircle2, Clock, Download, Loader2, AlertCircle, RefreshCw, FileText, Users, Coins } from 'lucide-react'
 import { exportToCSV } from '../../utils/exportCsv'
 import { useToast } from '../../context/ToastContext'
 import { donationsAPI, projectsAPI } from '../../services/api'
@@ -220,16 +220,16 @@ export default function AdminDons() {
             <h3 className="text-2xl font-extrabold text-gray-900">
               {loading ? '...' : totalConfirme.toLocaleString('fr-FR')}
             </h3>
-            <p className="text-emerald-600 text-[10px] font-semibold mt-0.5">Dons validés</p>
+            <p className="text-emerald-600 text-xs font-semibold mt-0.5">Dons validés</p>
           </div>
         </div>
 
         <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl shrink-0">👥</div>
+          <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0"><Users className="w-5 h-5" /></div>
           <div>
             <p className="text-gray-400 text-xs font-medium">Nombre de contributions</p>
             <h3 className="text-2xl font-extrabold text-gray-900">{loading ? '...' : donations.length}</h3>
-            <p className="text-blue-600 text-[10px] font-semibold mt-0.5">Donateurs & ventes</p>
+            <p className="text-blue-600 text-xs font-semibold mt-0.5">Donateurs & ventes</p>
           </div>
         </div>
 
@@ -240,7 +240,7 @@ export default function AdminDons() {
             <h3 className="text-2xl font-extrabold text-gray-900">
               {loading ? '...' : donations.filter(d => d.statut === 'en_attente').length}
             </h3>
-            <p className="text-amber-600 text-[10px] font-semibold mt-0.5">À valider</p>
+            <p className="text-amber-600 text-xs font-semibold mt-0.5">À valider</p>
           </div>
         </div>
       </div>
@@ -271,7 +271,7 @@ export default function AdminDons() {
               onClick={() => setStatusFilter(s.key)}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border ${
                 statusFilter === s.key
-                  ? 'bg-[#0B2447] text-white border-[#0B2447]'
+                  ? 'bg-primary text-white border-primary'
                   : 'bg-white text-gray-600 border-gray-200 hover:bg-slate-50'
               }`}
             >
@@ -292,7 +292,7 @@ export default function AdminDons() {
       {/* Empty State */}
       {!loading && !error && filtered.length === 0 && (
         <div className="text-center py-20 bg-white rounded-3xl border border-dashed border-gray-200">
-          <div className="text-5xl mb-4">💰</div>
+          <Coins className="w-12 h-12 mx-auto mb-4 text-gray-300" />
           <h3 className="text-gray-900 font-bold text-base mb-1">Aucun don enregistré</h3>
           <p className="text-gray-400 text-xs max-w-xs mx-auto mb-5">
             Enregistrez votre premier don ou vente solidaire pour commencer le suivi financier.
@@ -316,14 +316,14 @@ export default function AdminDons() {
               <div key={d.id} className="p-4 space-y-2">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-[10px] font-mono text-gray-400">{d.reference}</p>
+                    <p className="text-xs font-mono text-gray-400">{d.reference}</p>
                     <p className="text-xl font-extrabold text-gray-900">
                       {parseFloat(d.montant).toLocaleString('fr-FR')}
                     </p>
                   </div>
                   <button
                     onClick={() => toggleStatus(d.id, d.statut)}
-                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold border shrink-0 ${
+                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold border shrink-0 ${
                       d.statut === 'confirme'
                         ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                         : d.statut === 'annule'
@@ -335,10 +335,10 @@ export default function AdminDons() {
                     {statutLabels[d.statut] || d.statut}
                   </button>
                 </div>
-                {d.donateur_nom && <p className="text-[11px] font-semibold text-gray-700 truncate">{d.donateur_nom}</p>}
-                {d.message && <p className="text-[10px] text-gray-500 truncate">{d.message}</p>}
+                {d.donateur_nom && <p className="text-xs font-semibold text-gray-700 truncate">{d.donateur_nom}</p>}
+                {d.message && <p className="text-xs text-gray-500 truncate">{d.message}</p>}
                 <div className="flex items-center justify-between pt-1">
-                  <span className="text-[10px] text-gray-400 font-mono">
+                  <span className="text-xs text-gray-400 font-mono">
                     {d.date_don ? new Date(d.date_don).toLocaleDateString('fr-FR') : '—'}
                   </span>
                   <button
@@ -357,7 +357,7 @@ export default function AdminDons() {
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left">
               <thead className="bg-slate-50 border-b border-gray-100">
-                <tr className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+                <tr className="text-xs font-bold text-gray-400 uppercase tracking-wider">
                   <th className="px-5 py-3.5">Référence</th>
                   <th className="px-5 py-3.5">Montant</th>
                   <th className="px-5 py-3.5">Notes / Message</th>
@@ -370,7 +370,7 @@ export default function AdminDons() {
                 {filtered.map(d => (
                   <tr key={d.id} className="hover:bg-slate-50/60 transition-colors">
                     <td className="px-5 py-4">
-                      <div className="font-bold text-gray-900 font-mono text-[11px]">{d.reference}</div>
+                      <div className="font-bold text-gray-900 font-mono text-xs">{d.reference}</div>
                     </td>
                     <td className="px-5 py-4">
                       <span className="font-extrabold text-gray-900 text-sm">
@@ -379,16 +379,16 @@ export default function AdminDons() {
                     </td>
                     <td className="px-5 py-4 text-gray-500 max-w-xs">
                       {d.donateur_nom && <div className="font-semibold text-gray-700 truncate">{d.donateur_nom}</div>}
-                      {d.email_donateur && <div className="text-[10px] text-gray-400 truncate">{d.email_donateur}</div>}
+                      {d.email_donateur && <div className="text-xs text-gray-400 truncate">{d.email_donateur}</div>}
                       <div className="truncate">{d.message || '—'}</div>
                     </td>
-                    <td className="px-5 py-4 text-gray-400 font-mono text-[11px]">
+                    <td className="px-5 py-4 text-gray-400 font-mono text-xs">
                       {d.date_don ? new Date(d.date_don).toLocaleDateString('fr-FR') : '—'}
                     </td>
                     <td className="px-5 py-4">
                       <button
                         onClick={() => toggleStatus(d.id, d.statut)}
-                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold border transition-colors ${
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold border transition-colors ${
                           d.statut === 'confirme'
                             ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
                             : d.statut === 'annule'
@@ -432,7 +432,7 @@ export default function AdminDons() {
       {isModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl p-6 w-full max-w-md shadow-2xl border border-gray-100">
-            <h3 className="text-lg font-extrabold text-gray-900 mb-1">💰 Enregistrer un don</h3>
+            <h3 className="text-lg font-extrabold text-gray-900 mb-1">Enregistrer un don</h3>
             <p className="text-gray-400 text-xs mb-5">Ajoutez manuellement un financement, une vente solidaire ou une contribution.</p>
 
             <form onSubmit={handleAddDonation} className="space-y-4">
@@ -501,7 +501,7 @@ export default function AdminDons() {
                         <option key={p.id} value={p.titre}>{p.titre}</option>
                       ))}
                       <option value="__fonds__">Fonds général RoBomed</option>
-                      <option value="__custom__">✏️ Autre (saisir manuellement)…</option>
+                      <option value="__custom__">Autre (saisir manuellement)…</option>
                     </>
                   )}
                 </select>
@@ -517,8 +517,8 @@ export default function AdminDons() {
                       autoFocus
                       className="w-full px-3.5 py-2.5 bg-amber-50 border border-amber-300 rounded-xl text-xs text-gray-900 placeholder-gray-400 outline-none focus:ring-2 focus:ring-amber-400/40 focus:border-amber-400 transition-all"
                     />
-                    <p className="text-[10px] text-amber-600 mt-1 font-medium">
-                      💡 Ce projet sera noté dans le message du don. Pour l'ajouter officiellement, créez-le dans la section Projets.
+                    <p className="text-xs text-amber-600 mt-1 font-medium">
+                      Ce projet sera noté dans le message du don. Pour l'ajouter officiellement, créez-le dans la section Projets.
                     </p>
                   </div>
                 )}
