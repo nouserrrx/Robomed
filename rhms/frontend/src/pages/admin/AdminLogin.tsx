@@ -45,7 +45,7 @@ export default function AdminLogin() {
       <div className="relative w-full max-w-md">
         {/* Logo / Brand */}
         <div className="text-center mb-8 flex flex-col items-center">
-          <LogoSVG className="h-12 w-auto text-white mb-2" />
+          <LogoSVG variant="light" className="h-12 w-auto mb-2" />
           <p className="text-white/70 text-sm font-semibold">Espace Administrateur</p>
         </div>
 

@@ -96,7 +96,7 @@ export default function Footer() {
           {/* Brand column */}
           <div className="space-y-4">
             <div className="flex items-center gap-2">
-              <LogoSVG className="h-11 w-auto text-white" />
+              <LogoSVG variant="light" className="h-11 w-auto" />
             </div>
             <p className="text-xs leading-relaxed text-gray-400 font-medium">
               {t('footerSlogan')}

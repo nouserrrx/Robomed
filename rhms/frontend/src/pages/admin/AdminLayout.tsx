@@ -29,6 +29,10 @@ import {
   Coins,
   Search,
   Command,
+  Crown,
+  ShieldCheck,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useTheme } from '../../context/ThemeContext'
@@ -236,49 +240,62 @@ export default function AdminLayout() {
     return allNavItems.filter((i) => i.label.toLowerCase().includes(q) || i.to.toLowerCase().includes(q))
   }, [searchQuery, allNavItems])
 
+  // Badge de rôle affiché sous le logo
+  const roleBadge =
+    user?.role === 'superadmin' || user?.is_superuser
+      ? { label: 'Super administrateur', icon: Crown, className: 'bg-amber-400/10 text-amber-300 border-amber-400/25' }
+      : user?.role === 'coordinateur'
+      ? { label: 'Coordinateur', icon: UserCog, className: 'bg-sky-400/10 text-sky-300 border-sky-400/25' }
+      : { label: 'Administrateur', icon: ShieldCheck, className: 'bg-emerald-400/10 text-emerald-300 border-emerald-400/25' }
+
   // ── Shared Sidebar Content ──────────────────────────────────────────────────
   const SidebarContent = ({ showLabels }: { showLabels: boolean }) => (
     <>
       {/* Logo Header */}
-      <div
-        className={`h-16 flex items-center border-b border-white/[0.08] px-4 ${
-          showLabels ? 'justify-between' : 'justify-center'
-        }`}
-      >
-        {showLabels ? (
-          <>
-            <div className="flex items-center gap-2.5">
-              <LogoSVG className="h-7 w-auto text-white" />
-              <span className="text-[9px] bg-secondary/20 text-emerald-400 border border-secondary/30 px-2 py-0.5 rounded-full font-extrabold tracking-wider">
-                {user?.role === 'superadmin' ? 'SUPERADMIN' : 'ADMIN'}
-              </span>
-            </div>
+      {showLabels ? (
+        <div className="px-4 pt-5 pb-4 border-b border-white/[0.08]">
+          <div className="flex items-center justify-between gap-3">
+            <Link to="/admin" className="min-w-0 flex-1" title="Vue d'ensemble">
+              {/* Version blanche du logo : la barre latérale est toujours sombre */}
+              <LogoSVG variant="light" className="h-9 w-auto max-w-full" />
+            </Link>
             {/* Desktop collapse button */}
             <button
               onClick={() => setDesktopCollapsed(true)}
-              className="hidden lg:flex text-white/40 hover:text-white transition-colors cursor-pointer"
+              className="hidden lg:flex shrink-0 p-1.5 rounded-lg text-white/40 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
               title="Réduire le menu"
+              aria-label="Réduire le menu"
             >
-              <X className="w-4 h-4" />
+              <PanelLeftClose className="w-4 h-4" />
             </button>
             {/* Mobile close button */}
             <button
               onClick={() => setMobileOpen(false)}
-              className="flex lg:hidden text-white/40 hover:text-white transition-colors cursor-pointer"
+              className="flex lg:hidden shrink-0 p-1.5 rounded-lg text-white/40 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
+              aria-label="Fermer le menu"
             >
               <X className="w-4 h-4" />
             </button>
-          </>
-        ) : (
+          </div>
+          <div className="mt-3">
+            <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border text-[10px] font-bold tracking-wide whitespace-nowrap ${roleBadge.className}`}>
+              <roleBadge.icon className="w-3 h-3 shrink-0" />
+              {roleBadge.label}
+            </span>
+          </div>
+        </div>
+      ) : (
+        <div className="h-16 flex items-center justify-center border-b border-white/[0.08]">
           <button
             onClick={() => setDesktopCollapsed(false)}
-            className="text-white/40 hover:text-white transition-colors cursor-pointer"
+            className="p-2 rounded-lg text-white/40 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
             title="Agrandir le menu"
+            aria-label="Agrandir le menu"
           >
-            <Menu className="w-4 h-4" />
+            <PanelLeftOpen className="w-4 h-4" />
           </button>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* Nav items categorized */}
       <nav className="flex-1 px-3 py-4 space-y-5 overflow-y-auto scrollbar-thin">
