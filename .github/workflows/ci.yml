@@ -1,0 +1,98 @@
+# Intégration continue RoBomed (RHMS) : chaque push sur main et chaque pull request
+# lance les tests backend (sur PostgreSQL, en mode production), le build du frontend
+# et la construction des images Docker. Une PR dont un de ces contrôles échoue est signalée en rouge.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Un nouveau push sur la même branche annule l'exécution précédente devenue inutile.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend (Django + PostgreSQL)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: rhms
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: robomed_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # Mode production : mêmes réglages que le déploiement (clé générée à chaque exécution).
+      DEBUG: "False"
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/robomed_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"   # même version que l'image Docker du backend
+          cache: pip
+          cache-dependency-path: rhms/requirements.txt
+      - name: Installer les dépendances
+        run: pip install -r requirements.txt
+      - name: Générer une SECRET_KEY de test
+        run: echo "SECRET_KEY=$(python -c 'import secrets; print(secrets.token_urlsafe(50))')" >> "$GITHUB_ENV"
+      - name: Contrôles Django
+        run: python manage.py check
+      - name: Aucune migration manquante
+        run: python manage.py makemigrations --check --dry-run
+      - name: Tests
+        run: python manage.py test --noinput
+
+  frontend:
+    name: Frontend (lint, typage, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: rhms/frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"   # même version que l'image Docker du frontend
+          cache: npm
+          cache-dependency-path: rhms/frontend/package-lock.json
+      - name: Installer les dépendances
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Typage et build de production
+        run: npm run build
+
+  docker:
+    name: Images Docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: rhms
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construire l'image backend
+        run: docker build -f Dockerfile.backend -t rhms-backend:ci .
+      - name: Construire l'image frontend (nginx)
+        run: docker build -f Dockerfile.frontend -t rhms-frontend:ci .
+      - name: Vérifier la configuration nginx
+        # nginx résout le nom « backend » au démarrage : on le fait pointer vers localhost pour le test.
+        run: docker run --rm --add-host backend:127.0.0.1 rhms-frontend:ci nginx -t
