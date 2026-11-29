@@ -34,7 +34,8 @@ class MouvementStock(models.Model):
         ('ajustement', 'Ajustement inventaire'),
         ('retour', 'Retour en stock'),
     ]
-    produit = models.ForeignKey(Produit, on_delete=models.CASCADE, related_name='mouvements')
+    # PROTECT : le registre des mouvements ne doit jamais disparaître avec un produit.
+    produit = models.ForeignKey(Produit, on_delete=models.PROTECT, related_name='mouvements')
     stock = models.ForeignKey(Stock, on_delete=models.SET_NULL, null=True, blank=True, related_name='mouvements')
     type_mouvement = models.CharField(max_length=20, choices=TYPE_CHOICES)
     quantite = models.DecimalField(max_digits=10, decimal_places=2)

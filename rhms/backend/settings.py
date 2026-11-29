@@ -137,6 +137,8 @@ REST_FRAMEWORK = {
     'DEFAULT_FILTER_BACKENDS': [
         'django_filters.rest_framework.DjangoFilterBackend',
     ],
+    # Convertit les ValidationError Django (règles métier des modèles) en 400 et ProtectedError en 409.
+    'EXCEPTION_HANDLER': 'backend.exceptions.api_exception_handler',
 }
 
 # ── Email Configuration (SMTP & Notifications) ──
