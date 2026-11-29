@@ -51,7 +51,12 @@ export default function Projects() {
   useEffect(() => {
     async function loadProjects() {
       setLoading(true)
-      const data = await projectsAPI.getAll()
+      let data: any = null
+      try {
+        data = await projectsAPI.getAll()
+      } catch {
+        // Serveur injoignable : on garde la liste de projets par défaut.
+      }
       if (Array.isArray(data)) {
         const mapped = data.map((p: any) => ({
           id: p.id || String(p.titre),

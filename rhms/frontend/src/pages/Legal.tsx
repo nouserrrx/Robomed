@@ -115,7 +115,7 @@ export default function Legal() {
 
               <h2 className="text-xl font-bold text-gray-900 dark:text-white pt-4">2. Sécurité des Paiements</h2>
               <p>
-                Les transactions sont sécurisées par chiffrement AES-256. RoBomed ne conserve aucun numéro de carte bancaire sur ses serveurs.
+                Aucun paiement n'est effectué sur ce site : les dons sont réglés par virement (dont Interac) ou Mobile Money. RoBomed ne collecte ni ne conserve aucune donnée de carte bancaire.
               </p>
             </div>
           )}

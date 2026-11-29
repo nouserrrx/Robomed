@@ -4,7 +4,7 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.permissions import AllowAny
-from rest_framework.throttling import AnonRateThrottle
+from rest_framework.throttling import SimpleRateThrottle
 from django.core.mail import send_mail
 from django.conf import settings
 from .models import Contact
@@ -14,8 +14,17 @@ from accounts.permissions import IsAdminOrCoordinator
 logger = logging.getLogger(__name__)
 
 
-class ContactAnonThrottle(AnonRateThrottle):
+class ContactThrottle(SimpleRateThrottle):
+    """5 messages/minute par compte (si connecté) ou par adresse IP. AnonRateThrottle ignorait
+    les utilisateurs connectés, qui pouvaient donc envoyer des messages sans limite."""
     scope = 'contact'
+
+    def get_cache_key(self, request, view):
+        if request.user and request.user.is_authenticated:
+            ident = f'user-{request.user.pk}'
+        else:
+            ident = self.get_ident(request)
+        return self.cache_format % {'scope': self.scope, 'ident': ident}
 
 
 class ContactViewSet(ModelViewSet):
@@ -34,11 +43,12 @@ class ContactViewSet(ModelViewSet):
 
     def get_throttles(self):
         if self.action == 'create':
-            return [ContactAnonThrottle()]
+            return [ContactThrottle()]
         return super().get_throttles()
 
     def perform_create(self, serializer):
-        contact = serializer.save()
+        # Un message reçu n'est jamais « lu » à sa création, quoi qu'envoie le formulaire.
+        contact = serializer.save(lu=False)
         from backend.emails import send_contact_acknowledgement_email
         send_contact_acknowledgement_email(contact)
 

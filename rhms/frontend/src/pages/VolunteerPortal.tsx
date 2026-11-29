@@ -11,7 +11,7 @@ import Button from '../components/ui/Button'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import CertificateModal from '../components/CertificateModal'
-import { api, missionsAPI, candidaturesAPI } from '../services/api'
+import { api, missionsAPI, candidaturesAPI, apiErrorMessage } from '../services/api'
 
 interface Mission {
   id: string
@@ -85,6 +85,14 @@ const openMissions: Mission[] = [
 export default function VolunteerPortal() {
   const { user } = useAuth()
   const toast = useToast()
+
+  const downloadAttestation = async (id: number) => {
+    try {
+      await candidaturesAPI.openAttestation(id)
+    } catch (err) {
+      toast.error('Attestation indisponible', apiErrorMessage(err, "Impossible de générer l'attestation pour le moment."))
+    }
+  }
 
   const [missionsList, setMissionsList] = useState<Mission[]>(openMissions)
   const [selectedFilter, setSelectedFilter] = useState<'all' | 'tchad' | 'canada' | 'remote'>('all')
@@ -545,15 +553,14 @@ export default function VolunteerPortal() {
                           <span className={`px-3 py-1 rounded-full text-xs font-bold border ${statusStyles[cand.statut] || 'bg-slate-100'}`}>
                             {statusLabels[cand.statut] || cand.statut}
                           </span>
-                          {(cand.statut === 'terminee' || cand.statut === 'validee') && (
-                            <a
-                              href={candidaturesAPI.getAttestationUrl(cand.id)}
-                              target="_blank"
-                              rel="noreferrer"
+                          {cand.statut === 'terminee' && (
+                            <button
+                              type="button"
+                              onClick={() => downloadAttestation(cand.id)}
                               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all shadow-sm"
                             >
                               <Download className="w-3.5 h-3.5" /> Attestation PDF
-                            </a>
+                            </button>
                           )}
                         </div>
                       </div>

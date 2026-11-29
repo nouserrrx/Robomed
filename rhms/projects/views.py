@@ -1,3 +1,4 @@
+from django.db.models import Prefetch
 from django.http import HttpResponse
 from rest_framework.viewsets import ModelViewSet
 from rest_framework.decorators import action
@@ -9,14 +10,20 @@ from .serializers import ProjetSerializer, MissionSerializer, MissionCandidature
 from accounts.permissions import IsAdminOrReadOnly, IsAdminOrCoordinator, is_staff_member
 
 
+MISSIONS_QS = Mission.objects.select_related('projet', 'benevole__utilisateur').prefetch_related('candidatures')
+
+
 class ProjetViewSet(ModelViewSet):
-    queryset = Projet.objects.all().order_by('-date_debut')
+    # Missions imbriquées chargées en 2 requêtes au total, quel que soit le nombre de projets.
+    queryset = Projet.objects.all().order_by('-date_debut').prefetch_related(
+        Prefetch('missions', queryset=MISSIONS_QS)
+    )
     serializer_class = ProjetSerializer
     permission_classes = [IsAdminOrReadOnly]
 
 
 class MissionViewSet(ModelViewSet):
-    queryset = Mission.objects.all().order_by('-date_debut').prefetch_related('candidatures')
+    queryset = MISSIONS_QS.order_by('-date_debut')
     serializer_class = MissionSerializer
     permission_classes = [IsAdminOrReadOnly]
 
@@ -54,11 +61,6 @@ class MissionViewSet(ModelViewSet):
             candidature.disponibilites = disponibilites
             candidature.save()
 
-        # Si aucune affectation directe, assigner le bénévole principal
-        if not mission.benevole:
-            mission.benevole = benevole
-            mission.save(update_fields=['benevole'])
-
         return Response({
             'status': 'applied',
             'candidature_id': candidature.id,
@@ -76,9 +78,7 @@ class MissionCandidatureViewSet(ModelViewSet):
     def get_permissions(self):
         # La création directe est réservée à la coordination ; les bénévoles postulent
         # via /missions/<id>/apply/, qui utilise toujours leur propre compte.
-        if self.action == 'attestation':
-            return [AllowAny()]
-        if self.action in ['list', 'retrieve']:
+        if self.action in ['list', 'retrieve', 'attestation']:
             return [IsAuthenticated()]
         return [IsAdminOrCoordinator()]
 
@@ -101,6 +101,11 @@ class MissionCandidatureViewSet(ModelViewSet):
         cand.statut = 'validee'
         cand.notes_coordination = request.data.get('notes', cand.notes_coordination)
         cand.save()
+        # Le bénévole n'est affecté à la mission qu'une fois sa candidature validée.
+        mission = cand.mission
+        if mission.benevole_id is None:
+            mission.benevole = cand.benevole
+            mission.save(update_fields=['benevole'])
         return Response({'status': 'validee', 'message': f'Candidature de {cand.benevole} validée pour {cand.mission.titre}.'})
 
     @action(detail=True, methods=['post'], permission_classes=[IsAdminOrCoordinator])
@@ -114,8 +119,14 @@ class MissionCandidatureViewSet(ModelViewSet):
     @action(detail=True, methods=['post'], permission_classes=[IsAdminOrCoordinator])
     def complete(self, request, pk=None):
         cand = self.get_object()
-        raw_h = request.data.get('heures') or request.data.get('heures_validees') or 10
-        heures = int(raw_h)
+        raw_h = request.data.get('heures', request.data.get('heures_validees'))
+        try:
+            heures = int(str(raw_h).strip())
+        except (TypeError, ValueError):
+            heures = 0
+        if heures <= 0:
+            return Response({'error': "Indiquez un nombre entier d'heures supérieur à zéro."},
+                            status=status.HTTP_400_BAD_REQUEST)
         cand.statut = 'terminee'
         cand.heures_validees = heures
         cand.save()
@@ -125,11 +136,14 @@ class MissionCandidatureViewSet(ModelViewSet):
             'message': f'Mission marquée accomplie avec {heures}h certifiées pour {cand.benevole}.'
         })
 
-    @action(detail=True, methods=['get'], permission_classes=[AllowAny])
+    @action(detail=True, methods=['get'], permission_classes=[IsAuthenticated])
     def attestation(self, request, pk=None):
-        """Génère l'attestation PDF officielle d'engagement communautaire pour cette candidature."""
+        """Attestation PDF officielle : uniquement pour une mission terminée dont les heures sont certifiées."""
         from reports.generators import build_volunteer_certificate_pdf
         cand = self.get_object()
+        if cand.statut != 'terminee' or cand.heures_validees <= 0:
+            return Response({'error': "L'attestation est disponible une fois la mission terminée et les heures certifiées."},
+                            status=status.HTTP_400_BAD_REQUEST)
         pdf_buffer = build_volunteer_certificate_pdf(cand)
         resp = HttpResponse(pdf_buffer.read(), content_type='application/pdf')
         resp['Content-Disposition'] = f'inline; filename="Attestation_Benevolat_RoBomed_{cand.id}.pdf"'

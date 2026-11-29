@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
-  Heart, CreditCard, CheckCircle2, ShieldCheck,
+  Heart, CheckCircle2, ShieldCheck,
   Sparkles, FileText,
   Lock, ArrowRight, Smartphone, Building, RefreshCw
 } from 'lucide-react'
@@ -43,11 +43,9 @@ export default function Don() {
   const [customAmount, setCustomAmount] = useState('')
   const [project, setProject] = useState("Puits d'eau potable Tchad")
   const [liveCampaigns, setLiveCampaigns] = useState<any[]>([])
-  const [paymentMethod, setPaymentMethod] = useState<'card' | 'mobile' | 'bank'>('card')
+  // Aucun paiement n'est encaissé sur le site : le donateur choisit comment il réglera.
+  const [paymentMethod, setPaymentMethod] = useState<'mobile' | 'bank'>('bank')
   const [submitted, setSubmitted] = useState(false)
-  const [simulatedCardNumber, setSimulatedCardNumber] = useState('')
-  const [cardExpiry, setCardExpiry] = useState('')
-  const [cardCvc, setCardCvc] = useState('')
   const [simulatedMobileOperator, setSimulatedMobileOperator] = useState<'airtel' | 'moov' | 'wave'>('airtel')
   const [lastSubmission, setLastSubmission] = useState<{
     ref: string
@@ -65,39 +63,6 @@ export default function Don() {
     setCurrency(newCurrency)
     setCustomAmount('')
     setAmount(newCurrency === 'FCFA' ? 5000 : 50)
-  }
-
-  // Handlers pour bloquer les lettres et formater strictement les champs bancaires
-  const handleNumericKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if ([
-      'Backspace', 'Delete', 'Tab', 'Escape', 'Enter',
-      'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown',
-      'Home', 'End'
-    ].includes(e.key) || (e.ctrlKey || e.metaKey)) {
-      return
-    }
-    if (!/^\d$/.test(e.key)) {
-      e.preventDefault()
-    }
-  }
-
-  const handleCardNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const digitsOnly = e.target.value.replace(/\D/g, '').slice(0, 16)
-    const formatted = digitsOnly.match(/.{1,4}/g)?.join(' ') || digitsOnly
-    setSimulatedCardNumber(formatted)
-  }
-
-  const handleExpiryChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const digitsOnly = e.target.value.replace(/\D/g, '').slice(0, 4)
-    if (digitsOnly.length > 2) {
-      setCardExpiry(`${digitsOnly.slice(0, 2)}/${digitsOnly.slice(2)}`)
-    } else {
-      setCardExpiry(digitsOnly)
-    }
-  }
-
-  const handleCvcChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setCardCvc(e.target.value.replace(/\D/g, '').slice(0, 4))
   }
 
   useEffect(() => {
@@ -494,11 +459,14 @@ export default function Don() {
                 {/* 3. Payment Method Tabs */}
                 <div className="mb-6">
                   <label className="block text-xs font-bold text-gray-700 dark:text-gray-200 mb-2">
-                    Moyen de Règlement Sécurisé
+                    Comment souhaitez-vous régler ?
                   </label>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <p className="text-[11px] text-gray-500 dark:text-gray-400 mb-2">
+                    Aucun paiement n'est prélevé sur ce site. Après l'envoi du formulaire, effectuez votre don
+                    avec le moyen choisi ; votre reçu fiscal vous est envoyé par email dès réception.
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     {[
-                      { id: 'card' as const, name: 'Carte Bancaire / Stripe', icon: '💳', desc: 'Visa, Mastercard, Amex' },
                       { id: 'mobile' as const, name: 'Mobile Money (Afrique)', icon: '📱', desc: 'Airtel, Moov, Wave' },
                       { id: 'bank' as const, name: 'Virement / Interac', icon: '🏛️', desc: 'Canada & Europe' },
                     ].map(method => (
@@ -523,58 +491,6 @@ export default function Don() {
                     ))}
                   </div>
                 </div>
-
-                {/* Realistic Simulator per Payment Method */}
-                {paymentMethod === 'card' && (
-                  <div className="mb-6 p-4 rounded-2xl bg-slate-50 dark:bg-gray-800/80 border border-gray-200 dark:border-gray-700 text-xs space-y-3">
-                    <div className="flex items-center justify-between text-gray-700 dark:text-gray-300 font-bold">
-                      <span className="flex items-center gap-1.5"><CreditCard className="w-4 h-4 text-emerald-500" /> Numéro de carte bancaire</span>
-                      <span className="text-[10px] text-gray-400">Chiffrement SSL 3D-Secure</span>
-                    </div>
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      pattern="[0-9 ]*"
-                      placeholder="4532 •••• •••• 8921"
-                      maxLength={19}
-                      value={simulatedCardNumber}
-                      onKeyDown={handleNumericKeyDown}
-                      onChange={handleCardNumberChange}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 font-mono text-sm tracking-wider"
-                    />
-                    <div className="grid grid-cols-2 gap-3">
-                      <input
-                        type="text"
-                        inputMode="numeric"
-                        placeholder="MM/AA"
-                        maxLength={5}
-                        value={cardExpiry}
-                        onKeyDown={(e) => {
-                          if ([
-                            'Backspace', 'Delete', 'Tab', 'Escape', 'Enter',
-                            'ArrowLeft', 'ArrowRight'
-                          ].includes(e.key) || (e.ctrlKey || e.metaKey)) return
-                          if (!/[\d/]/.test(e.key)) e.preventDefault()
-                        }}
-                        onChange={handleExpiryChange}
-                        className="px-3.5 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-xs font-mono"
-                      />
-                      <input
-                        type="password"
-                        inputMode="numeric"
-                        placeholder="CVC (3 ou 4 chiffres)"
-                        maxLength={4}
-                        value={cardCvc}
-                        onKeyDown={handleNumericKeyDown}
-                        onChange={handleCvcChange}
-                        className="px-3.5 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-xs font-mono"
-                      />
-                    </div>
-                    <p className="text-[11px] text-gray-400 italic">
-                      Conformité bancaire : seuls les chiffres et séparateurs sont acceptés.
-                    </p>
-                  </div>
-                )}
 
                 {paymentMethod === 'mobile' && (
                   <div className="mb-6 p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200 space-y-3">
@@ -616,7 +532,7 @@ export default function Don() {
                       <Building className="w-4 h-4" /> Virement Bancaire & Virement Interac (Canada)
                     </p>
                     <p className="text-[11px] text-blue-700 dark:text-blue-300">
-                      Pour le Canada, envoyez votre virement Interac à <strong>robomedx@gmail.com</strong> (Dépôt direct sans question de sécurité). Le reçu fiscal officiel vous sera transmis instantanément.
+                      Pour le Canada, envoyez votre virement Interac à <strong>robomedx@gmail.com</strong> (Dépôt direct sans question de sécurité). Le reçu fiscal officiel vous sera envoyé par email dès réception du virement.
                     </p>
                     <p className="text-[11px] text-blue-700 dark:text-blue-300">
                       🇨🇦 Contact et coordination Canada : <strong>+1 (514) 819-4823</strong>

@@ -190,7 +190,7 @@ def send_contact_acknowledgement_email(contact) -> bool:
     if not contact.email:
         return False
 
-    name = f"{contact.prenom} {contact.nom}".strip() or "Visiteur"
+    name = (contact.nom or "").strip() or "Visiteur"
     safe_name = escape(name)
     safe_sujet = escape(contact.sujet)
     subject = f"Accusé de réception — Votre message à RoBomed : {contact.sujet.replace(chr(10), ' ').replace(chr(13), ' ')}"
