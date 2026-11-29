@@ -17,6 +17,11 @@ class SimpleTokenAuthentication(BaseAuthentication):
     Authentification sécurisée par jeton signé avec horodatage et invalidation automatique
     en cas de changement de mot de passe ou de modification des privilèges.
     """
+    def authenticate_header(self, request):
+        # Sans cet en-tête, DRF répond 403 au lieu de 401 pour un jeton invalide ou révoqué,
+        # et le frontend (qui se déconnecte sur 401) garderait un jeton mort.
+        return 'Bearer realm="api"'
+
     def authenticate(self, request):
         auth_header = request.headers.get('Authorization')
         if not auth_header:
@@ -41,7 +46,7 @@ class SimpleTokenAuthentication(BaseAuthentication):
 
                 user = CustomUser.objects.get(id=int(user_id))
                 
-                if not user.is_active:
+                if not user.is_active or not user.statut:
                     raise AuthenticationFailed('Compte utilisateur désactivé.')
                 
                 if not user.is_approved and not user.is_superuser:

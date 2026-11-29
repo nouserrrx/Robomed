@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback } from 'react'
 import { Users, Plus, Search, Filter, Trash2, Edit3, Shield, ShieldCheck, ShieldX, Loader2, AlertCircle, RefreshCw, UserCheck, UserX, Mail, Phone } from 'lucide-react'
 import { useToast } from '../../context/ToastContext'
-import { usersAPI } from '../../services/api'
+import { usersAPI, apiErrorMessage } from '../../services/api'
+import { useAuth } from '../../context/AuthContext'
 
 interface Utilisateur {
   id: number
@@ -41,6 +42,7 @@ const avatarColors = [
 ]
 
 const DEFAULT_INITIAL_USERS: Utilisateur[] = []
+const ADMIN_ROLES: string[] = ['administrateur', 'superadmin']
 
 export default function AdminUtilisateurs() {
   const [users, setUsers] = useState<Utilisateur[]>(DEFAULT_INITIAL_USERS)
@@ -48,6 +50,11 @@ export default function AdminUtilisateurs() {
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const { success, error: toastError } = useToast()
+  const { user: me } = useAuth()
+  // Miroir de la hiérarchie du backend (qui reste seul juge) : superadmin > administrateur > reste.
+  const iAmSuperadmin = me?.role === 'superadmin' || !!me?.is_superuser
+  const isSelf = (u: Utilisateur) => me?.id != null && u.id === me.id
+  const canManage = (u: Utilisateur) => iAmSuperadmin || isSelf(u) || !ADMIN_ROLES.includes(u.role)
 
   const [search, setSearch] = useState('')
   const [roleFilter, setRoleFilter] = useState('Tous')
@@ -124,8 +131,8 @@ export default function AdminUtilisateurs() {
       await fetchUsers()
       setIsModalOpen(false)
       success(editingUser ? 'Utilisateur mis à jour' : 'Utilisateur créé')
-    } catch {
-      toastError('Erreur', 'Impossible de sauvegarder l\'utilisateur.')
+    } catch (err) {
+      toastError('Erreur', apiErrorMessage(err, 'Impossible de sauvegarder l\'utilisateur.'))
     } finally {
       setSaving(false)
     }
@@ -135,8 +142,8 @@ export default function AdminUtilisateurs() {
     try {
       await usersAPI.update(u.id, { statut: !u.statut })
       setUsers(prev => prev.map(x => x.id === u.id ? { ...x, statut: !u.statut } : x))
-    } catch {
-      toastError('Erreur', 'Impossible de changer le statut.')
+    } catch (err) {
+      toastError('Erreur', apiErrorMessage(err, 'Impossible de changer le statut.'))
     }
   }
 
@@ -145,8 +152,8 @@ export default function AdminUtilisateurs() {
       await usersAPI.update(u.id, { is_approved: true, statut: true })
       setUsers(prev => prev.map(x => x.id === u.id ? { ...x, is_approved: true, statut: true } : x))
       success('Utilisateur approuvé', `${u.username} a maintenant accès à la plateforme.`)
-    } catch {
-      toastError('Erreur', 'Impossible d\'approuver cet utilisateur.')
+    } catch (err) {
+      toastError('Erreur', apiErrorMessage(err, 'Impossible d\'approuver cet utilisateur.'))
     }
   }
 
@@ -156,8 +163,8 @@ export default function AdminUtilisateurs() {
       await usersAPI.delete(id)
       setUsers(prev => prev.filter(u => u.id !== id))
       success('Utilisateur supprimé')
-    } catch {
-      toastError('Erreur', 'Impossible de supprimer l\'utilisateur.')
+    } catch (err) {
+      toastError('Erreur', apiErrorMessage(err, 'Impossible de supprimer l\'utilisateur.'))
     }
   }
 
@@ -356,7 +363,11 @@ export default function AdminUtilisateurs() {
                 {/* Actions */}
                 <div className="border-t border-gray-50 pt-3 flex items-center justify-between gap-2">
                   {/* Approve button — shown only for pending users */}
-                  {!u.is_approved ? (
+                  {!canManage(u) || isSelf(u) ? (
+                    <span className="text-[10px] text-gray-400 font-semibold">
+                      {isSelf(u) ? 'Votre compte' : 'Géré par un super administrateur'}
+                    </span>
+                  ) : !u.is_approved ? (
                     <button
                       onClick={() => approveUser(u)}
                       className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-bold border bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100 transition-colors"
@@ -380,11 +391,13 @@ export default function AdminUtilisateurs() {
                     </button>
                   )}
                   <div className="flex gap-1">
-                    <button onClick={() => openEditModal(u)}
-                      className="flex items-center gap-1 px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-gray-700 rounded-lg text-[10px] font-semibold transition-colors">
-                      <Edit3 className="w-3 h-3" /> Modifier
-                    </button>
-                    {u.role !== 'administrateur' && (
+                    {canManage(u) && (
+                      <button onClick={() => openEditModal(u)}
+                        className="flex items-center gap-1 px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-gray-700 rounded-lg text-[10px] font-semibold transition-colors">
+                        <Edit3 className="w-3 h-3" /> Modifier
+                      </button>
+                    )}
+                    {canManage(u) && !isSelf(u) && (
                       <button onClick={() => handleDelete(u.id)}
                         className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                         title="Supprimer">
@@ -440,13 +453,19 @@ export default function AdminUtilisateurs() {
                 <div>
                   <label className="block text-xs font-bold text-gray-700 mb-1">Rôle</label>
                   <select value={formRole} onChange={e => setFormRole(e.target.value as Utilisateur['role'])}
+                    disabled={!!editingUser && isSelf(editingUser)}
+                    title={editingUser && isSelf(editingUser) ? 'Vous ne pouvez pas modifier votre propre rôle' : undefined}
                     className={selectClass}>
                     <option value="visiteur">Visiteur</option>
                     <option value="donateur">Donateur</option>
                     <option value="benevole">Bénévole</option>
                     <option value="coordinateur">Coordinateur</option>
-                    <option value="administrateur">Administrateur</option>
-                    <option value="superadmin">Super Administrateur</option>
+                    {(iAmSuperadmin || ADMIN_ROLES.includes(formRole)) && (
+                      <>
+                        <option value="administrateur" disabled={!iAmSuperadmin}>Administrateur</option>
+                        <option value="superadmin" disabled={!iAmSuperadmin}>Super Administrateur</option>
+                      </>
+                    )}
                   </select>
                 </div>
                 <div>

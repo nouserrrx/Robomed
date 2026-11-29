@@ -83,7 +83,7 @@ class BenevoleViewSet(ModelViewSet):
             u = benevole.utilisateur
             u.is_approved = True
             # Protection contre la rétrogradation de privilèges
-            if u.role not in ['administrateur', 'superadmin', 'coordinateur'] and not u.is_superuser and not u.is_staff:
+            if not is_staff_member(u):
                 u.role = 'benevole'
             token = None
             if not u.has_usable_password() or not u.password:

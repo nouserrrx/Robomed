@@ -32,6 +32,18 @@ api.interceptors.response.use(
   }
 )
 
+/** Message lisible à partir d'une erreur axios renvoyée par DRF (detail, error ou premier champ en erreur). */
+export function apiErrorMessage(err: any, fallback: string): string {
+  const data = err?.response?.data
+  if (!data) return fallback
+  if (typeof data === 'string') return fallback
+  if (data.detail) return String(data.detail)
+  if (data.error) return Array.isArray(data.error) ? data.error.join(' ') : String(data.error)
+  const first = Object.values(data)[0]
+  if (Array.isArray(first) && first.length) return String(first[0])
+  return fallback
+}
+
 export const authAPI = {
   login: async (email: string, password: string) => {
     try {

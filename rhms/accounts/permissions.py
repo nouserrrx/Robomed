@@ -1,65 +1,66 @@
+"""Règles d'accès centralisées de RHMS.
+
+Hiérarchie : superadmin > administrateur > coordinateur > (bénévole, donateur, visiteur).
+Toute vérification de rôle du backend doit passer par les fonctions ci-dessous plutôt
+que par des listes de rôles recopiées.
+"""
 from rest_framework.permissions import BasePermission, SAFE_METHODS
 
-STAFF_ROLES = ('administrateur', 'superadmin', 'coordinateur')
+ADMIN_ROLES = ('administrateur', 'superadmin')
+STAFF_ROLES = ADMIN_ROLES + ('coordinateur',)
 
 
-def is_staff_member(user) -> bool:
-    """Vrai pour l'équipe RoBomed (administrateurs, superadmins, coordinateurs, comptes Django staff)."""
-    return bool(
-        user and user.is_authenticated and
-        (getattr(user, 'role', None) in STAFF_ROLES or user.is_superuser or user.is_staff)
+def _authenticated(user) -> bool:
+    return bool(user and user.is_authenticated)
+
+
+def is_superadmin(user) -> bool:
+    """Super administrateur : seul habilité à gérer les comptes administrateurs."""
+    return _authenticated(user) and (getattr(user, 'role', None) == 'superadmin' or user.is_superuser)
+
+
+def is_admin(user) -> bool:
+    """Administrateur ou super administrateur (le drapeau Django is_staff compte comme administrateur)."""
+    return _authenticated(user) and (
+        getattr(user, 'role', None) in ADMIN_ROLES or user.is_superuser or user.is_staff
     )
 
 
+def is_staff_member(user) -> bool:
+    """Équipe RoBomed : administrateurs, superadmins et coordinateurs."""
+    return is_admin(user) or (_authenticated(user) and getattr(user, 'role', None) == 'coordinateur')
+
+
+def has_admin_rank(user) -> bool:
+    """Le compte (cible) est-il de rang administrateur ? Utilisé pour protéger ces comptes."""
+    return bool(user) and (getattr(user, 'role', None) in ADMIN_ROLES or user.is_superuser or user.is_staff)
+
+
 class IsAdmin(BasePermission):
-    """
-    Autorise uniquement les utilisateurs ayant le rôle 'administrateur', 'superadmin' ou is_superuser.
-    """
+    """Administrateurs et super administrateurs."""
     def has_permission(self, request, view):
-        return bool(
-            request.user and
-            request.user.is_authenticated and
-            (request.user.role in ['administrateur', 'superadmin'] or request.user.is_superuser or request.user.is_staff)
-        )
+        return is_admin(request.user)
 
 
 class IsAdminOrCoordinator(BasePermission):
-    """
-    Autorise les administrateurs, superadmins et coordinateurs de missions.
-    """
+    """Toute l'équipe : administrateurs, superadmins et coordinateurs."""
     def has_permission(self, request, view):
-        return bool(
-            request.user and
-            request.user.is_authenticated and
-            (request.user.role in ['administrateur', 'superadmin', 'coordinateur'] or request.user.is_superuser or request.user.is_staff)
-        )
+        return is_staff_member(request.user)
 
 
 class IsAdminOrReadOnly(BasePermission):
-    """
-    Autorise la lecture (GET, HEAD, OPTIONS) à tous,
-    mais réserve les modifications (POST, PUT, PATCH, DELETE) aux administrateurs/coordinateurs.
-    """
+    """Lecture publique ; écriture réservée à l'équipe (coordinateurs inclus)."""
     def has_permission(self, request, view):
-        if request.method in SAFE_METHODS:
-            return True
-        return bool(
-            request.user and
-            request.user.is_authenticated and
-            (request.user.role in ['administrateur', 'superadmin', 'coordinateur'] or request.user.is_superuser or request.user.is_staff)
-        )
+        return request.method in SAFE_METHODS or is_staff_member(request.user)
 
 
 class IsSelfOrAdmin(BasePermission):
-    """
-    Autorise un utilisateur à voir/modifier son propre compte ou profil,
-    et permet à l'administrateur de gérer tous les comptes.
-    """
+    """Un utilisateur gère son propre compte ; un administrateur gère tous les comptes."""
     def has_permission(self, request, view):
-        return bool(request.user and request.user.is_authenticated)
+        return _authenticated(request.user)
 
     def has_object_permission(self, request, view, obj):
-        if request.user.role in ['administrateur', 'superadmin'] or request.user.is_superuser or request.user.is_staff:
+        if is_admin(request.user):
             return True
         target_user = getattr(obj, 'user', obj)
         return target_user == request.user
