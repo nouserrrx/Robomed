@@ -1,4 +1,5 @@
-from rest_framework.viewsets import ModelViewSet
+from rest_framework.viewsets import ModelViewSet, GenericViewSet
+from rest_framework import mixins
 from rest_framework.exceptions import ValidationError
 from django.db import transaction
 from .models import Produit, Stock, MouvementStock
@@ -19,10 +20,11 @@ class StockViewSet(ModelViewSet):
     permission_classes = [IsAdminOrCoordinator]
 
 
-class MouvementStockViewSet(ModelViewSet):
+class MouvementStockViewSet(mixins.CreateModelMixin, mixins.ListModelMixin, mixins.RetrieveModelMixin, GenericViewSet):
     """
-    Journal d'audit et traçabilité de tous les mouvements de stock.
+    Journal d'audit et traçabilité de tous les mouvements de stock (immuable / append-only).
     Gère les entrées, sorties, pertes et ajustements avec calcul automatique des soldes.
+    Toute modification ou suppression d'un mouvement passé est interdite pour préserver l'intégrité comptable.
     """
     queryset = MouvementStock.objects.all().select_related('produit', 'stock', 'auteur')
     serializer_class = MouvementStockSerializer

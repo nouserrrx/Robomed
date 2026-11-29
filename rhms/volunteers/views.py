@@ -1,7 +1,6 @@
 from rest_framework.viewsets import ModelViewSet
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 import time
 from .models import Benevole
@@ -43,18 +42,23 @@ class BenevoleViewSet(ModelViewSet):
 
         if not user and applicant_email:
             from accounts.models import CustomUser
-            username = applicant_email.split('@')[0].lower().replace('.', '_')
-            user, _ = CustomUser.objects.get_or_create(
-                email=applicant_email,
-                defaults={
-                    'username': f"{username}_{int(time.time())}",
-                    'first_name': applicant_name.split()[0] if applicant_name else '',
-                    'last_name': ' '.join(applicant_name.split()[1:]) if applicant_name else '',
-                    'phone': applicant_phone,
-                    'role': 'benevole',
-                    'is_approved': False,
-                }
-            )
+            from rest_framework.exceptions import ValidationError
+            existing_user = CustomUser.objects.filter(email__iexact=applicant_email).first()
+            if existing_user:
+                if existing_user.role in ['administrateur', 'superadmin', 'coordinateur'] or existing_user.is_staff or existing_user.is_superuser:
+                    raise ValidationError({'applicant_email': "Cette adresse email appartient à un membre de l'équipe RoBomed. Veuillez vous connecter pour postuler."})
+                user = existing_user
+            else:
+                username = applicant_email.split('@')[0].lower().replace('.', '_')
+                user = CustomUser.objects.create(
+                    email=applicant_email,
+                    username=f"{username}_{int(time.time())}",
+                    first_name=applicant_name.split()[0] if applicant_name else '',
+                    last_name=' '.join(applicant_name.split()[1:]) if applicant_name else '',
+                    phone=applicant_phone,
+                    role='benevole',
+                    is_approved=False,
+                )
 
         serializer.save(
             utilisateur=serializer.validated_data.get('utilisateur') or user,
@@ -69,7 +73,9 @@ class BenevoleViewSet(ModelViewSet):
         if benevole.utilisateur:
             u = benevole.utilisateur
             u.is_approved = True
-            u.role = 'benevole'
+            # Protection contre la rétrogradation de privilèges
+            if u.role not in ['administrateur', 'superadmin', 'coordinateur'] and not u.is_superuser and not u.is_staff:
+                u.role = 'benevole'
             token = None
             if not u.has_usable_password() or not u.password:
                 from accounts.views import reset_signer

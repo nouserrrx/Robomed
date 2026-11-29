@@ -21,7 +21,7 @@ export interface ImpactLocation {
   year: string
 }
 
-export const impactLocations: ImpactLocation[] = [
+const impactLocations: ImpactLocation[] = [
   // ── TCHAD 🇹🇩 ──
   {
     id: 'tchad-1',

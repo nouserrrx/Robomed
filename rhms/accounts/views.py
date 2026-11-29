@@ -14,6 +14,10 @@ class LoginAnonThrottle(AnonRateThrottle):
     rate = '10/minute'
 
 
+class PasswordResetThrottle(AnonRateThrottle):
+    rate = '10/hour'
+
+
 class CustomUserViewSet(ModelViewSet):
     queryset = CustomUser.objects.all().order_by('-date_creation')
     serializer_class = CustomUserSerializer
@@ -56,6 +60,13 @@ class CustomUserViewSet(ModelViewSet):
         user = serializer.save()
 
         if password:
+            from django.contrib.auth.password_validation import validate_password
+            from django.core.exceptions import ValidationError as DjangoValidationError
+            try:
+                validate_password(password, user)
+            except DjangoValidationError as val_err:
+                user.delete()
+                return Response({'error': val_err.messages}, status=status.HTTP_400_BAD_REQUEST)
             user.set_password(password)
 
         if not is_request_admin:
@@ -98,6 +109,12 @@ class CustomUserViewSet(ModelViewSet):
         user = serializer.save()
 
         if password:
+            from django.contrib.auth.password_validation import validate_password
+            from django.core.exceptions import ValidationError as DjangoValidationError
+            try:
+                validate_password(password, user)
+            except DjangoValidationError as val_err:
+                return Response({'error': val_err.messages}, status=status.HTTP_400_BAD_REQUEST)
             user.set_password(password)
             user.save()
 
@@ -210,6 +227,12 @@ def api_me(request):
 
         if password:
             pwd_val = password[0] if isinstance(password, list) else password
+            from django.contrib.auth.password_validation import validate_password
+            from django.core.exceptions import ValidationError as DjangoValidationError
+            try:
+                validate_password(pwd_val, user)
+            except DjangoValidationError as val_err:
+                return Response({'error': val_err.messages}, status=status.HTTP_400_BAD_REQUEST)
             user.set_password(pwd_val)
             user.save()
 
@@ -260,8 +283,9 @@ reset_signer = TimestampSigner(salt='password-reset-salt')
 
 @api_view(['POST'])
 @permission_classes([AllowAny])
+@throttle_classes([PasswordResetThrottle])
 def api_password_reset_request(request):
-    """Demande de réinitialisation de mot de passe par email."""
+    """Demande de réinitialisation de mot de passe par email protégée par Throttling."""
     email = (request.data.get('email') or '').strip().lower()
     if not email:
         return Response({'error': 'Email requis.'}, status=status.HTTP_400_BAD_REQUEST)
@@ -285,8 +309,9 @@ def api_password_reset_request(request):
 
 @api_view(['POST'])
 @permission_classes([AllowAny])
+@throttle_classes([PasswordResetThrottle])
 def api_password_reset_confirm(request):
-    """Confirmation et application du nouveau mot de passe sécurisé."""
+    """Confirmation et application du nouveau mot de passe sécurisé avec validation stricte."""
     token = (request.data.get('token') or '').strip()
     new_password = (request.data.get('new_password') or '').strip()
 
@@ -303,6 +328,13 @@ def api_password_reset_confirm(request):
 
         if user.password[-12:] != pwd_sig:
             return Response({'error': 'Ce jeton a déjà été utilisé ou est obsolète.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        from django.contrib.auth.password_validation import validate_password
+        from django.core.exceptions import ValidationError as DjangoValidationError
+        try:
+            validate_password(new_password, user)
+        except DjangoValidationError as val_err:
+            return Response({'error': val_err.messages}, status=status.HTTP_400_BAD_REQUEST)
 
         user.set_password(new_password)
         user.save()

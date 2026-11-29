@@ -1,7 +1,7 @@
 import logging
 from django.conf import settings
 from django.core.mail import EmailMultiAlternatives
-from django.utils.html import strip_tags
+from django.utils.html import strip_tags, escape
 
 logger = logging.getLogger(__name__)
 
@@ -36,6 +36,10 @@ def send_donation_receipt_email(don, recipient_email: str | None = None, recipie
 
     subject = f"Merci pour votre don à RoBomed — Reçu Fiscal n° {don.reference}"
     
+    safe_name = escape(name)
+    safe_ref = escape(don.reference)
+    safe_campagne = escape(campagne_nom)
+
     html_content = f"""
     <!DOCTYPE html>
     <html>
@@ -64,13 +68,13 @@ def send_donation_receipt_email(don, recipient_email: str | None = None, recipie
           <p>Association Humanitaire Internationale • Rép. du Tchad & International</p>
         </div>
         <div class="content">
-          <p>Bonjour <strong>{name}</strong>,</p>
+          <p>Bonjour <strong>{safe_name}</strong>,</p>
           <p>Au nom de toute l'équipe de <strong>RoBomed</strong> et des populations que nous accompagnons sur le terrain, nous vous remercions chaleureusement pour votre précieux soutien.</p>
           
           <div class="details-box">
-            <div class="details-row"><span class="label">Référence du don :</span> <span class="value">{don.reference}</span></div>
+            <div class="details-row"><span class="label">Référence du don :</span> <span class="value">{safe_ref}</span></div>
             <div class="details-row"><span class="label">Montant du don :</span> <span class="value" style="color: #16a34a; font-size: 16px;">{montant_str}</span></div>
-            <div class="details-row"><span class="label">Projet soutenu :</span> <span class="value">{campagne_nom}</span></div>
+            <div class="details-row"><span class="label">Projet soutenu :</span> <span class="value">{safe_campagne}</span></div>
             <div class="details-row"><span class="label">Date de versement :</span> <span class="value">{don.date_don.strftime('%d/%m/%Y')}</span></div>
             <div class="details-row"><span class="label">Statut :</span> <span class="badge">Confirmé</span></div>
           </div>
@@ -121,16 +125,18 @@ def send_volunteer_approval_email(benevole, activation_token: str | None = None)
     if not user or not user.email:
         return False
 
-    name = f"{user.first_name} {user.last_name}".strip() or user.username
+    safe_name = escape(f"{user.first_name} {user.last_name}".strip() or user.username)
+    safe_competences = escape(benevole.competences or 'Solidarité / Terrain')
     subject = "Félicitations ! Votre candidature bénévole chez RoBomed est approuvée 🎉"
 
     activation_html = ""
     if activation_token:
+        safe_token = escape(activation_token)
         activation_html = f"""
         <div style="background-color: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 8px; padding: 15px; margin: 20px 0;">
           <h4 style="margin: 0 0 8px 0; color: #065f46;">Activation de votre compte</h4>
           <p style="margin: 0 0 10px 0; font-size: 14px; color: #047857;">Pour définir votre mot de passe et vous connecter, utilisez le jeton de sécurité suivant :</p>
-          <div style="background:#ffffff; font-family:monospace; padding:10px; border-radius:6px; font-weight:bold; color:#1e293b; border:1px solid #d1fae5; word-break:break-all;">{activation_token}</div>
+          <div style="background:#ffffff; font-family:monospace; padding:10px; border-radius:6px; font-weight:bold; color:#1e293b; border:1px solid #d1fae5; word-break:break-all;">{safe_token}</div>
         </div>
         """
 
@@ -151,10 +157,10 @@ def send_volunteer_approval_email(benevole, activation_token: str | None = None)
           <h2 style="margin:0;">Bienvenue dans l'équipe RoBomed !</h2>
         </div>
         <div class="content">
-          <p>Bonjour <strong>{name}</strong>,</p>
+          <p>Bonjour <strong>{safe_name}</strong>,</p>
           <p>Nous avons le grand plaisir de vous informer que votre candidature au titre de <strong>Bénévole RoBomed</strong> a été officiellement <strong>validée et approuvée</strong> par notre équipe de coordination.</p>
           
-          <p>Vos compétences ({benevole.competences or 'Solidarité / Terrain'}) sont un atout formidable pour nos missions humanitaires.</p>
+          <p>Vos compétences ({safe_competences}) sont un atout formidable pour nos missions humanitaires.</p>
 
           {activation_html}
 
@@ -187,7 +193,9 @@ def send_contact_acknowledgement_email(contact) -> bool:
         return False
 
     name = f"{contact.prenom} {contact.nom}".strip() or "Visiteur"
-    subject = f"Accusé de réception — Votre message à RoBomed : {contact.sujet}"
+    safe_name = escape(name)
+    safe_sujet = escape(contact.sujet)
+    subject = f"Accusé de réception — Votre message à RoBomed : {contact.sujet.replace(chr(10), ' ').replace(chr(13), ' ')}"
 
     html_content = f"""
     <!DOCTYPE html>
@@ -206,8 +214,8 @@ def send_contact_acknowledgement_email(contact) -> bool:
           <h2 style="margin:0;">RoBomed — Message bien reçu</h2>
         </div>
         <div class="content">
-          <p>Bonjour <strong>{name}</strong>,</p>
-          <p>Nous avons bien reçu votre message concernant : <em>"{contact.sujet}"</em>.</p>
+          <p>Bonjour <strong>{safe_name}</strong>,</p>
+          <p>Nous avons bien reçu votre message concernant : <em>"{safe_sujet}"</em>.</p>
           <p>Un membre de notre équipe de coordination prendra connaissance de votre demande et vous répondra dans les plus brefs délais.</p>
           <br>
           <p>Bien cordialement,<br><strong>L'équipe RoBomed</strong></p>
@@ -236,6 +244,8 @@ def send_password_reset_email(user, reset_token: str) -> bool:
         return False
 
     name = f"{user.first_name} {user.last_name}".strip() or user.username
+    safe_name = escape(name)
+    safe_token = escape(reset_token)
     subject = "RoBomed — Réinitialisation de votre mot de passe"
 
     html_content = f"""
@@ -256,11 +266,11 @@ def send_password_reset_email(user, reset_token: str) -> bool:
           <h2 style="margin:0;">RoBomed RHMS — Sécurité du Compte</h2>
         </div>
         <div class="content">
-          <p>Bonjour <strong>{name}</strong>,</p>
+          <p>Bonjour <strong>{safe_name}</strong>,</p>
           <p>Une demande de réinitialisation de mot de passe a été effectuée pour votre compte RoBomed.</p>
           <p>Voici votre jeton de réinitialisation sécurisé (valable 1 heure) :</p>
           
-          <div class="token-box">{reset_token}</div>
+          <div class="token-box">{safe_token}</div>
           
           <p>Si vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer ce message en toute sécurité.</p>
           <br>

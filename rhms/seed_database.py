@@ -1,7 +1,7 @@
 import os
 import sys
 import django
-from datetime import datetime, date, timedelta
+from datetime import date
 from decimal import Decimal
 
 # Configuration Django
@@ -9,7 +9,7 @@ sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'backend.settings')
 django.setup()
 
-from accounts.models import CustomUser, TeamMember, IncidentLog
+from accounts.models import CustomUser
 from projects.models import Projet, Mission
 from campaigns.models import Campagne
 from donations.models import Don

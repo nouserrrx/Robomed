@@ -43,16 +43,43 @@ class DonationCampaignTests(TestCase):
         self.assertEqual(float(self.campagne.collecte), 2500.0)
 
     def test_tax_receipt_pdf_generation(self):
+        donor_user = CustomUser.objects.create_user(
+            username='donor_test',
+            email='donor@test.org',
+            password='DonorPassword123!',
+            role='donateur',
+            is_approved=True
+        )
+        other_user = CustomUser.objects.create_user(
+            username='stranger_test',
+            email='stranger@test.org',
+            password='StrangerPassword123!',
+            role='visiteur',
+            is_approved=True
+        )
         don = Don.objects.create(
+            donateur=donor_user,
             campagne=self.campagne,
             montant=150,
             statut='confirme',
             reference='RBM-TAX-9999'
         )
-        res = self.client.get(f'/api/donations/{don.id}/recu/')
-        self.assertEqual(res.status_code, status.HTTP_200_OK)
-        self.assertEqual(res['Content-Type'], 'application/pdf')
-        self.assertTrue(len(res.content) > 1000)
+
+        # 1. Unauthenticated request must be blocked (401 or 403)
+        res_anon = self.client.get(f'/api/donations/{don.id}/recu/')
+        self.assertIn(res_anon.status_code, [status.HTTP_401_UNAUTHORIZED, status.HTTP_403_FORBIDDEN])
+
+        # 2. Another user must be blocked (404/403 - IDOR prevention)
+        self.client.force_authenticate(user=other_user)
+        res_other = self.client.get(f'/api/donations/{don.id}/recu/')
+        self.assertIn(res_other.status_code, [status.HTTP_403_FORBIDDEN, status.HTTP_404_NOT_FOUND])
+
+        # 3. Legitimate donor can download receipt (200)
+        self.client.force_authenticate(user=donor_user)
+        res_owner = self.client.get(f'/api/donations/{don.id}/recu/')
+        self.assertEqual(res_owner.status_code, status.HTTP_200_OK)
+        self.assertEqual(res_owner['Content-Type'], 'application/pdf')
+        self.assertTrue(len(res_owner.content) > 1000)
 
     def test_donation_confirmation_sends_email_with_pdf_attachment(self):
         from django.core import mail

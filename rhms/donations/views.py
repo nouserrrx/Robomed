@@ -18,15 +18,13 @@ class DonViewSet(ModelViewSet):
     serializer_class = DonSerializer
 
     def get_permissions(self):
-        if self.action in ['create', 'recu']:
+        if self.action == 'create':
             return [AllowAny()]
-        if self.action in ['list', 'retrieve']:
+        if self.action in ['list', 'retrieve', 'recu']:
             return [IsAuthenticated()]
         return [IsAdminOrCoordinator()]
 
     def get_queryset(self):
-        if self.action == 'recu':
-            return Don.objects.all()
         user = self.request.user
         if not user or not user.is_authenticated:
             return Don.objects.none()
@@ -82,12 +80,30 @@ class DonViewSet(ModelViewSet):
         campagne.collecte = total
         campagne.save(update_fields=['collecte'])
 
-    @action(detail=True, methods=['get'], permission_classes=[AllowAny])
+    @action(detail=True, methods=['get'], permission_classes=[IsAuthenticated])
     def recu(self, request, pk=None):
-        """Génère et télécharge le reçu fiscal PDF officiel pour ce don."""
+        """Génère et télécharge le reçu fiscal PDF officiel pour ce don (accès sécurisé propriétaire ou admin)."""
         from django.http import HttpResponse
+        from rest_framework.exceptions import PermissionDenied
         from reports.generators import build_tax_receipt_pdf
+
         don = self.get_object()
+        user = request.user
+        is_admin = bool(
+            user and (
+                user.role in ['administrateur', 'superadmin', 'coordinateur'] or
+                user.is_superuser or user.is_staff
+            )
+        )
+        is_owner = bool(
+            user and (
+                don.donateur_id == user.id or
+                (user.email and don.message and user.email.lower() in don.message.lower())
+            )
+        )
+        if not is_admin and not is_owner:
+            raise PermissionDenied("Vous n'êtes pas autorisé à consulter ce reçu fiscal.")
+
         pdf_buffer = build_tax_receipt_pdf(don)
         response = HttpResponse(pdf_buffer.read(), content_type='application/pdf')
         response['Content-Disposition'] = f'inline; filename="Recu_Fiscal_{don.reference}.pdf"'

@@ -4,8 +4,8 @@ import { motion, AnimatePresence } from 'framer-motion'
 import {
   Users, Award, MapPin, Clock, CheckCircle2,
   Send, Download, ArrowRight, Sparkles, Star,
-  GraduationCap, Globe, Heart, ShieldCheck, Phone, Mail,
-  Check, Lock, ChevronRight
+  Globe, Heart, ShieldCheck, Phone, Mail,
+  Lock
 } from 'lucide-react'
 import Button from '../components/ui/Button'
 import { useAuth } from '../context/AuthContext'

@@ -104,3 +104,31 @@ class AccountsAuthTests(TestCase):
             'new_password': 'SomePassword123!'
         })
         self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_password_reset_rejects_weak_password(self):
+        from accounts.views import reset_signer
+        token = reset_signer.sign(f"{self.admin_user.pk}:{self.admin_user.password[-12:]}")
+        res = self.client.post('/api/accounts/password-reset/confirm/', {
+            'token': token,
+            'new_password': '12345678'  # Common numeric password, must be rejected by validators
+        })
+        self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('error', res.data)
+
+    def test_token_invalidated_after_password_change(self):
+        from accounts.authentication import generate_user_token
+        old_token = generate_user_token(self.admin_user)
+
+        # Token works before change
+        self.client.credentials(HTTP_AUTHORIZATION=f'Bearer {old_token}')
+        res_before = self.client.get('/api/accounts/me/')
+        self.assertEqual(res_before.status_code, status.HTTP_200_OK)
+
+        # Admin changes their password
+        self.admin_user.set_password('BrandNewSuperPassword2026!')
+        self.admin_user.save()
+
+        # Old token is now immediately invalidated (revoked)
+        res_after = self.client.get('/api/accounts/me/')
+        self.assertIn(res_after.status_code, [status.HTTP_401_UNAUTHORIZED, status.HTTP_403_FORBIDDEN])
+
