@@ -1,9 +1,8 @@
 import { useState, useEffect, useCallback } from 'react'
 import { Search, Filter, Trash2, Edit3, Mail, UserPlus, Award, Upload, UserRound } from 'lucide-react'
-import CertificateModal from '../../components/CertificateModal'
 import { useToast } from '../../context/ToastContext'
 import { loadTeamMembers, saveTeamMembers, type TeamMember } from '../../data/team'
-import { teamAPI } from '../../services/api'
+import { teamAPI, certificatsAPI, apiErrorMessage } from '../../services/api'
 
 
 interface Membre {
@@ -92,7 +91,21 @@ export default function AdminEquipe() {
   const [formPhoto, setFormPhoto] = useState('')
   const [formFile, setFormFile] = useState<File | null>(null)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
-  const [certMember, setCertMember] = useState<Membre | null>(null)
+  const [issuingId, setIssuingId] = useState<number | null>(null)
+
+  // Le certificat est émis et inscrit au registre par le serveur (numéro + QR de vérification).
+  const issueCertificate = async (m: Membre) => {
+    setIssuingId(Number(m.id))
+    try {
+      const cert = await certificatsAPI.emettreEngagement(Number(m.id))
+      await certificatsAPI.openPdf(cert.id)
+      success('Certificat prêt', `N° ${cert.numero} — vérifiable par QR code.`)
+    } catch (err) {
+      toastError('Erreur', apiErrorMessage(err, "Impossible d'émettre le certificat."))
+    } finally {
+      setIssuingId(null)
+    }
+  }
 
   const openCreateModal = () => {
     setEditingMember(null)
@@ -324,9 +337,10 @@ export default function AdminEquipe() {
 
             <div className="pt-2 border-t border-gray-100 dark:border-slate-700 w-full flex items-center justify-center gap-2 mt-auto">
               <button
-                onClick={() => setCertMember(m)}
+                onClick={() => issueCertificate(m)}
+                disabled={issuingId === Number(m.id)}
                 className="px-2.5 py-1 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/50 border border-amber-200 dark:border-amber-800/60 rounded-lg text-xs font-bold transition-all inline-flex items-center gap-1"
-                title="Générer Certificat PDF"
+                title="Émettre l'attestation d'engagement (PDF vérifiable)"
               >
                 <Award className="w-3 h-3 text-amber-600 dark:text-amber-300" /> Certificat PDF
               </button>
@@ -503,16 +517,6 @@ export default function AdminEquipe() {
         </div>
       )}
 
-      {/* Certificate Generator Modal */}
-      {certMember && (
-        <CertificateModal
-          isOpen={!!certMember}
-          onClose={() => setCertMember(null)}
-          recipientName={certMember.name}
-          role={certMember.role}
-          location={certMember.branch}
-        />
-      )}
     </div>
   )
 }

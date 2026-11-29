@@ -5,7 +5,6 @@ import { Users, Award, MapPin, Clock, CheckCircle2, Send, Download, ArrowRight, 
 import Button from '../components/ui/Button'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
-import CertificateModal from '../components/CertificateModal'
 import CommunityStats from '../components/shared/CommunityStats'
 import { api, missionsAPI, candidaturesAPI, apiErrorMessage } from '../services/api'
 
@@ -93,7 +92,6 @@ export default function VolunteerPortal() {
   const [missionsList, setMissionsList] = useState<Mission[]>(openMissions)
   const [selectedFilter, setSelectedFilter] = useState<'all' | 'tchad' | 'canada' | 'remote'>('all')
   const [selectedMission, setSelectedMission] = useState<Mission | null>(null)
-  const [showCertModal, setShowCertModal] = useState(false)
   const [appliedMissions, setAppliedMissions] = useState<string[]>([])
   const [userCandidatures, setUserCandidatures] = useState<any[]>([])
   const [submittingApply, setSubmittingApply] = useState(false)
@@ -192,14 +190,6 @@ export default function VolunteerPortal() {
     } finally {
       setSubmittingApply(false)
     }
-  }
-
-  const handleCertificateClick = () => {
-    if (!user) {
-      toast.error('Connexion requise', 'Connectez-vous à votre espace bénévole pour générer votre certificat officiel.')
-      return
-    }
-    setShowCertModal(true)
   }
 
   return (
@@ -408,25 +398,23 @@ export default function VolunteerPortal() {
               <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
                 <div className="space-y-2">
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-bold uppercase tracking-wider">
-                    <Award className="w-3.5 h-3.5" /> Ambassadeur Officiel Certifié
+                    <Award className="w-3.5 h-3.5" /> Espace ambassadeur
                   </div>
                   <h1 className="text-3xl sm:text-4xl font-extrabold text-white">
                     Bienvenue, {user?.name || 'Cher Ambassadeur'}
                   </h1>
                   <p className="text-white/70 text-sm sm:text-base max-w-xl">
-                    Accédez à vos missions terrain prioritaires, suivez vos heures d'engagement citoyen et téléchargez vos attestations officielles certifiées par RoBomed.
+                    Accédez à vos missions terrain prioritaires, suivez vos heures d'engagement citoyen et téléchargez les attestations de vos missions terminées, vérifiables par QR code.
                   </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
-                  <Button
-                    variant="secondary"
-                    size="md"
-                    onClick={handleCertificateClick}
-                    className="gap-2 shadow-lg shadow-emerald-500/20"
-                  >
-                    <Award className="w-4 h-4" /> Générer mon Certificat Officiel (PDF)
-                  </Button>
+                  {/* Les attestations sont émises par RoBomed pour chaque mission terminée (voir plus bas) */}
+                  <a href="#mes-attestations">
+                    <Button variant="secondary" size="md" className="gap-2 shadow-lg shadow-emerald-500/20">
+                      <Award className="w-4 h-4" /> Mes attestations
+                    </Button>
+                  </a>
                 </div>
               </div>
             </div>
@@ -435,6 +423,7 @@ export default function VolunteerPortal() {
             <CommunityStats />
 
             {/* ──────────────── MES CANDIDATURES & ATTESTATIONS ──────────────── */}
+            <div id="mes-attestations" className="scroll-mt-24" />
             {user && userCandidatures.length > 0 && (
               <div className="bg-white dark:bg-gray-900 rounded-3xl p-6 sm:p-8 border border-gray-100 dark:border-gray-800 shadow-sm space-y-4">
                 <div className="flex items-center justify-between">
@@ -725,14 +714,6 @@ export default function VolunteerPortal() {
           )}
         </AnimatePresence>
 
-        {/* ──────────────── OFFICIAL CERTIFICATE MODAL ──────────────── */}
-        <CertificateModal
-          isOpen={showCertModal}
-          onClose={() => setShowCertModal(false)}
-          recipientName={user?.name || 'Ambassadeur RoBomed'}
-          role="Bénévole & Ambassadeur Solidaire"
-          location="Canada 🇨🇦 & Tchad 🇹🇩"
-        />
 
       </div>
     </div>

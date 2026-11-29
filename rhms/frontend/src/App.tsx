@@ -24,6 +24,7 @@ const VolunteerPortal = React.lazy(() => import('./pages/VolunteerPortal'))
 const Blog = React.lazy(() => import('./pages/Blog'))
 const Legal = React.lazy(() => import('./pages/Legal'))
 const NotFound = React.lazy(() => import('./pages/NotFound'))
+const Verifier = React.lazy(() => import('./pages/Verifier'))
 
 // Admin Components
 const AdminLayout = React.lazy(() => import('./pages/admin/AdminLayout'))
@@ -45,6 +46,7 @@ const AdminDistributions = React.lazy(() => import('./pages/admin/AdminDistribut
 const AdminCampagnes = React.lazy(() => import('./pages/admin/AdminCampagnes'))
 const AdminBenevoles = React.lazy(() => import('./pages/admin/AdminBenevoles'))
 const AdminRapports = React.lazy(() => import('./pages/admin/AdminRapports'))
+const AdminCertificats = React.lazy(() => import('./pages/admin/AdminCertificats'))
 
 
 class ErrorBoundary extends Component<{children: ReactNode}, {hasError: boolean, error: any}> {
@@ -140,6 +142,7 @@ function App() {
                       <Route path="utilisateurs" element={<AdminUtilisateurs />} />
                       <Route path="profil" element={<AdminProfil />} />
                       <Route path="logs" element={<AdminLogs />} />
+                      <Route path="certificats" element={<AdminCertificats />} />
                     </Route>
                   </Route>
 
@@ -159,6 +162,8 @@ function App() {
                     <Route path="/blog" element={<Blog />} />
                     <Route path="/transparence" element={<Navigate to="/blog" replace />} />
                     <Route path="/mentions-legales" element={<Legal />} />
+                    <Route path="/verifier" element={<Verifier />} />
+                    <Route path="/verifier/:code" element={<Verifier />} />
                     <Route path="*" element={<NotFound />} />
                   </Route>
                 </Routes>

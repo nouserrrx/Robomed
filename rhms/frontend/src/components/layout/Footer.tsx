@@ -217,6 +217,7 @@ export default function Footer() {
           <div className="flex items-center gap-5 text-xs font-semibold text-gray-500">
             <Link to="/mentions-legales" className="hover:text-gray-300 transition-colors">{t('legalNotice')}</Link>
             <Link to="/mentions-legales" className="hover:text-gray-300 transition-colors">{t('privacyPolicy')}</Link>
+            <Link to="/verifier" className="hover:text-gray-300 transition-colors">Vérifier un certificat</Link>
             <Link to="/blog" className="hover:text-gray-300 transition-colors">{t('blogNav')}</Link>
           </div>
         </div>

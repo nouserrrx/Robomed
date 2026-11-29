@@ -33,6 +33,7 @@ import {
   ShieldCheck,
   PanelLeftClose,
   PanelLeftOpen,
+  Award,
 } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useTheme } from '../../context/ThemeContext'
@@ -92,6 +93,7 @@ const navSections: NavSection[] = [
     title: 'ADMINISTRATION',
     items: [
       { to: '/admin/utilisateurs', label: 'Utilisateurs & Rôles', icon: UserCog, adminOnly: true },
+      { to: '/admin/certificats', label: 'Certificats', icon: Award, adminOnly: true },
       { to: '/admin/logs', label: 'Logs & Incidents', icon: Shield, adminOnly: true },
     ],
   },
@@ -113,6 +115,7 @@ const pageTitles: Record<string, { title: string; subtitle: string }> = {
   '/admin/galerie': { title: 'Galerie Média', subtitle: 'Gestion des photos et vidéos publicables' },
   '/admin/utilisateurs': { title: 'Utilisateurs', subtitle: 'Gestion des comptes & rôles' },
   '/admin/logs': { title: 'Logs & Incidents', subtitle: 'Historique des événements et gestion des erreurs' },
+  '/admin/certificats': { title: 'Certificats', subtitle: 'Registre des attestations émises et vérifiables' },
   '/admin/profil': { title: 'Mon Compte', subtitle: 'Informations personnelles & sécurité' },
 }
 
