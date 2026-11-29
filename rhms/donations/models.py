@@ -15,6 +15,13 @@ class Don(models.Model):
     email_donateur = models.EmailField(blank=True)
     telephone_donateur = models.CharField(max_length=30, blank=True)
     montant = models.DecimalField(max_digits=10, decimal_places=2)
+    # Devise du montant : sans elle, les totaux additionnaient CAD, euros et FCFA.
+    DEVISE_CHOICES = [
+        ('CAD', 'Dollar canadien'),
+        ('EUR', 'Euro'),
+        ('XAF', 'Franc CFA (FCFA)'),
+    ]
+    devise = models.CharField(max_length=3, choices=DEVISE_CHOICES, default='CAD')
     message = models.TextField(blank=True)
     date_don = models.DateTimeField(auto_now_add=True)
     statut = models.CharField(max_length=20, choices=STATUT_CHOICES, default='en_attente')

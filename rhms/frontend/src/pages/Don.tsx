@@ -13,6 +13,7 @@ import Button from '../components/ui/Button'
 import Input from '../components/ui/Input'
 import { useLanguage } from '../context/LanguageContext'
 import { useToast } from '../context/ToastContext'
+import { DEVISE_DEPUIS_LIBELLE } from '../utils/money'
 import { api, campaignsAPI } from '../services/api'
 import { useAuth } from '../context/AuthContext'
 
@@ -100,7 +101,8 @@ export default function Don() {
       nom_donateur: `${data.prenom} ${data.nom}`.trim(),
       email_donateur: data.email,
       telephone_donateur: data.telephone || '',
-      message: `Don ${frequency === 'monthly' ? '[MENSUEL]' : '[UNIQUE]'} — ${project} [${currency}] via ${paymentMethod}`,
+      devise: DEVISE_DEPUIS_LIBELLE[currency] || 'CAD',
+      message: `Don ${frequency === 'monthly' ? '[MENSUEL]' : '[UNIQUE]'} — ${project} via ${paymentMethod}`,
     }
     if (matchedCampagne) {
       payload.campagne = matchedCampagne.id
@@ -140,7 +142,6 @@ export default function Don() {
   }
 
   const currentImpact = getImpactDescription(amount, currency)
-  const afterTaxCost = currency === '€' ? Math.round(amount * 0.34) : currency === 'CAD' ? Math.round(amount * 0.5) : null
 
   return (
     <div className="bg-slate-50 dark:bg-navy-950 transition-colors min-h-screen">
@@ -218,19 +219,6 @@ export default function Don() {
                   </span>
                 </div>
               </motion.div>
-
-              {/* Fiscal Deduction Pill */}
-              {afterTaxCost !== null && (
-                <div className="bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-2xl p-4 flex items-start gap-3 text-amber-900 dark:text-amber-200 text-xs">
-                  <FileText className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-                  <div>
-                    <p className="font-bold text-sm">{t('donateTaxTitle')}</p>
-                    <p className="mt-0.5 text-amber-800 dark:text-amber-300">
-                      {t('donateTaxDesc1')} <strong>{amount} {currency}</strong> {t('donateTaxDesc2')} <strong>{afterTaxCost} {currency}</strong>.
-                    </p>
-                  </div>
-                </div>
-              )}
 
               {/* Quick Link to Donor Portal */}
               <div className="p-5 rounded-3xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 flex items-center justify-between">
@@ -316,7 +304,7 @@ export default function Don() {
                             {t('donateSuccessMsg')} {lastSubmission.amount.toLocaleString('fr-FR')} {lastSubmission.currency} ({lastSubmission.frequency}) !
                           </p>
                           <p className="text-emerald-700 dark:text-emerald-300 text-xs">
-                            Votre promesse de don est enregistrée. Votre reçu fiscal vous sera envoyé par email dès que votre paiement aura été confirmé par notre équipe.
+                            Votre promesse de don est enregistrée. Votre reçu de don vous sera envoyé par email dès que votre paiement aura été confirmé par notre équipe.
                           </p>
                         </div>
                       </div>
@@ -459,7 +447,7 @@ export default function Don() {
                   </label>
                   <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">
                     Aucun paiement n'est prélevé sur ce site. Après l'envoi du formulaire, effectuez votre don
-                    avec le moyen choisi ; votre reçu fiscal vous est envoyé par email dès réception.
+                    avec le moyen choisi ; votre reçu de don vous est envoyé par email dès réception.
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     {[
@@ -528,7 +516,7 @@ export default function Don() {
                       <Building className="w-4 h-4" /> Virement Bancaire & Virement Interac (Canada)
                     </p>
                     <p className="text-xs text-blue-700 dark:text-blue-300">
-                      Pour le Canada, envoyez votre virement Interac à <strong>robomedx@gmail.com</strong> (Dépôt direct sans question de sécurité). Le reçu fiscal officiel vous sera envoyé par email dès réception du virement.
+                      Pour le Canada, envoyez votre virement Interac à <strong>robomedx@gmail.com</strong> (Dépôt direct sans question de sécurité). Votre reçu de don vous sera envoyé par email dès réception du virement.
                     </p>
                     <p className="text-xs text-blue-700 dark:text-blue-300">
                       🇨🇦 Contact et coordination Canada : <strong>+1 (514) 781-5268</strong>
@@ -588,7 +576,7 @@ export default function Don() {
                         <p className="mt-1 text-sm text-red-500">{errors.email.message}</p>
                       ) : currentEmail && !isEmailValid ? (
                         <p className="mt-1 text-xs text-amber-600 dark:text-amber-400 font-medium">
-                          Syntaxe attendue : ex. contact@domaine.com (reçu fiscal envoyé ici)
+                          Syntaxe attendue : ex. contact@domaine.com (reçu de don envoyé ici)
                         </p>
                       ) : null}
                     </div>

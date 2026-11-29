@@ -3,6 +3,7 @@ import { Heart, Plus, Search, Filter, Trash2, CheckCircle2, Clock, Download, Loa
 import { exportToCSV } from '../../utils/exportCsv'
 import { useToast } from '../../context/ToastContext'
 import { donationsAPI, projectsAPI } from '../../services/api'
+import { formatMontant, totauxParDevise, DEVISE_DEPUIS_LIBELLE } from '../../utils/money'
 
 interface Donation {
   id: number
@@ -19,6 +20,7 @@ interface Donation {
   donor_name?: string
   method?: string
   currency?: string
+  devise?: string
   project_name?: string
 }
 
@@ -43,7 +45,7 @@ export default function AdminDons() {
   // Form state
   const [formDonor, setFormDonor] = useState('')
   const [formAmount, setFormAmount] = useState('')
-  const [formCurrency, setFormCurrency] = useState('FCFA')
+  const [formCurrency, setFormCurrency] = useState('CAD')
   const [formProject, setFormProject] = useState('__custom__')
   const [formCustomProject, setFormCustomProject] = useState('')
   const [formMethod, setFormMethod] = useState('Espèces / Ventes solidaires')
@@ -96,7 +98,8 @@ export default function AdminDons() {
     const payload = {
       montant: parseFloat(formAmount),
       nom_donateur: formDonor,
-      message: formMessage || `Don de ${formDonor} — ${resolvedProject} (${formCurrency})`,
+      devise: DEVISE_DEPUIS_LIBELLE[formCurrency] || 'CAD',
+      message: formMessage || `Don de ${formDonor} — ${resolvedProject}`,
       statut: 'confirme',
     }
 
@@ -129,7 +132,7 @@ export default function AdminDons() {
     try {
       await donationsAPI.openReceipt(d.id)
     } catch {
-      toastError('Erreur', 'Impossible de générer le reçu fiscal.')
+      toastError('Erreur', 'Impossible de générer le reçu de don.')
     }
   }
 
@@ -150,9 +153,8 @@ export default function AdminDons() {
     return matchSearch && matchStatus
   })
 
-  const totalConfirme = donations
-    .filter(d => d.statut === 'confirme')
-    .reduce((sum, d) => sum + parseFloat(d.montant || '0'), 0)
+  // Total par devise : on n'additionne jamais des CAD, des euros et des FCFA
+  const totalConfirme = totauxParDevise(donations.filter(d => d.statut === 'confirme'))
 
   const exportData = filtered.map(d => ({
     reference: d.reference,
@@ -218,7 +220,7 @@ export default function AdminDons() {
           <div>
             <p className="text-gray-400 dark:text-slate-400 text-xs font-medium">Total collecté (confirmé)</p>
             <h3 className="text-2xl font-extrabold text-gray-900 dark:text-white">
-              {loading ? '...' : totalConfirme.toLocaleString('fr-FR')}
+              {loading ? '...' : totalConfirme}
             </h3>
             <p className="text-emerald-600 dark:text-emerald-300 text-xs font-semibold mt-0.5">Dons validés</p>
           </div>
@@ -318,7 +320,7 @@ export default function AdminDons() {
                   <div className="min-w-0">
                     <p className="text-xs font-mono text-gray-400 dark:text-slate-400">{d.reference}</p>
                     <p className="text-xl font-extrabold text-gray-900 dark:text-white">
-                      {parseFloat(d.montant).toLocaleString('fr-FR')}
+                      {formatMontant(d.montant, d.devise || 'CAD')}
                     </p>
                   </div>
                   <button
@@ -374,7 +376,7 @@ export default function AdminDons() {
                     </td>
                     <td className="px-5 py-4">
                       <span className="font-extrabold text-gray-900 dark:text-white text-sm">
-                        {parseFloat(d.montant).toLocaleString('fr-FR')}
+                        {formatMontant(d.montant, d.devise || 'CAD')}
                       </span>
                     </td>
                     <td className="px-5 py-4 text-gray-500 dark:text-slate-400 max-w-xs">
@@ -406,7 +408,7 @@ export default function AdminDons() {
                           onClick={() => openReceipt(d)}
                           disabled={d.statut !== 'confirme'}
                           className="p-1.5 text-gray-400 dark:text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 rounded-lg transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-                          title={d.statut === 'confirme' ? 'Ouvrir le reçu fiscal officiel' : 'Reçu disponible une fois le don confirmé'}
+                          title={d.statut === 'confirme' ? 'Ouvrir le reçu de don' : 'Reçu disponible une fois le don confirmé'}
                         >
                           <FileText className="w-4 h-4" />
                         </button>
