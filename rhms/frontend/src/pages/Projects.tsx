@@ -6,9 +6,9 @@ import {
   Clock, CheckCircle, CalendarClock, HeartPulse, Droplet, BookOpen, Apple, ChevronDown
 } from 'lucide-react'
 import Button from '../components/ui/Button'
-import { projects } from '../data/projects'
+import { projects, type Project } from '../data/projects'
 import { useLanguage } from '../context/LanguageContext'
-import { projectsAPI } from '../services/api'
+import { projectsAPI, statsAPI } from '../services/api'
 
 const statusColors: Record<string, { bg: string; text: string }> = {
   'en-cours': { bg: 'bg-secondary', text: 'text-white' },
@@ -48,6 +48,11 @@ export default function Projects() {
     'a-venir': t('upcomingFilter'),
   }
 
+  const [impact, setImpact] = useState<any>(null)
+  useEffect(() => {
+    statsAPI.getImpact().then(setImpact).catch(() => setImpact(null))
+  }, [])
+
   useEffect(() => {
     async function loadProjects() {
       setLoading(true)
@@ -63,7 +68,7 @@ export default function Projects() {
           titre: p.titre || p.name,
           description: p.description || '',
           lieu: p.localisation || p.lieu || p.location || 'Tchad / Canada',
-          statut: p.statut || p.status || 'en-cours',
+          statut: String(p.statut || p.status || 'en_cours').replace('_', '-') as Project['statut'],
           categorie: p.categorie || p.category || 'Santé',
           budget: p.budget || 0,
           collecte: p.collecte || p.budget_collecte || 0,
@@ -88,11 +93,9 @@ export default function Projects() {
       return title.toLowerCase().includes(searchQuery.toLowerCase())
     })
 
-  const totalProjets = projectList.length
   const enCours = projectList.filter(p => p.statut === 'en-cours').length
   const aVenir = projectList.filter(p => p.statut === 'a-venir').length
-  const totalBeneficiaires = projectList.reduce((s, p) => s + (p.beneficiaires || 0), 0)
-  const totalBenevoles = projectList.reduce((s, p) => s + (p.benevoles || 0), 0)
+  const termines = projectList.filter(p => p.statut === 'termine').length
 
   return (
     <>
@@ -304,12 +307,14 @@ export default function Projects() {
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   {[
-                    { value: totalProjets, label: t('completedProjectsCount'), icon: CheckCircle, color: '#16A34A' },
+                    { value: termines, label: t('completedProjectsCount'), icon: CheckCircle, color: '#16A34A' },
                     { value: enCours, label: t('inProgressFilter'), icon: Clock, color: '#0B4F9C' },
                     { value: aVenir, label: t('upcomingFilter'), icon: CalendarClock, color: '#D97706' },
-                    { value: `${(totalBeneficiaires / 1000).toFixed(0)}K+`, label: t('beneficiariesLabel'), icon: Users, color: '#0B4F9C' },
-                    { value: 45, label: t('impactedLocations'), icon: MapPin, color: '#16A34A' },
-                    { value: `${totalBenevoles}+`, label: t('activeVolunteers'), icon: UserCheck, color: '#D97706' },
+                    // Chiffres réels de l'API (le « 45 lieux » et les « K+ » étaient inventés)
+                    ...(impact ? [
+                      { value: impact.beneficiaires, label: t('beneficiariesLabel'), icon: Users, color: '#0B4F9C' },
+                      { value: impact.benevoles, label: t('activeVolunteers'), icon: UserCheck, color: '#D97706' },
+                    ] : []),
                   ].map((s, i) => {
                     const Icon = s.icon
                     return (

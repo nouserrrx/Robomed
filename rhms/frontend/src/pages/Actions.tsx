@@ -253,7 +253,6 @@ export default function Actions() {
                 const photo = action.image
                 const titre = action.titre[langKey] || action.titre.fr
                 const description = action.description[langKey] || action.description.fr
-                const statLabel = action.statLabel ? action.statLabel[langKey] || action.statLabel.fr : ''
                 const scope = action.scope[langKey] || action.scope.fr
                 const highlights = action.highlights[langKey] || action.highlights.fr || []
 
@@ -304,17 +303,6 @@ export default function Actions() {
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
 
-                      {/* Stat Badge floating on image */}
-                      {action.stat && (
-                        <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-white">
-                          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/60 backdrop-blur-md border border-white/15 text-xs font-medium shadow-md">
-                            <span className="font-extrabold text-sm sm:text-base text-emerald-400">
-                              {action.stat}
-                            </span>
-                            <span className="text-slate-200 text-xs">{statLabel}</span>
-                          </div>
-                        </div>
-                      )}
                     </div>
 
                     {/* Concrete Deliverables Highlights */}

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import {
@@ -10,10 +10,22 @@ import {
 import Button from '../components/ui/Button'
 import { useLanguage } from '../context/LanguageContext'
 import ImpactMap from '../components/shared/ImpactMap'
+import { teamAPI } from '../services/api'
 
 export default function Home() {
   const { t } = useLanguage()
   const [activeImpactTab, setActiveImpactTab] = useState<'tchad' | 'canada'>('tchad')
+  const [teamStats, setTeamStats] = useState<{ total: number; canada: number; tchad: number } | null>(null)
+
+  useEffect(() => {
+    teamAPI.getAll()
+      .then((data: any) => {
+        const list: any[] = Array.isArray(data) ? data : (data?.results || [])
+        const tchad = list.filter((m) => /tchad|td/i.test(m.branch || '')).length
+        setTeamStats({ total: list.length, tchad, canada: list.length - tchad })
+      })
+      .catch(() => setTeamStats(null))
+  }, [])
 
   const quickNav = [
     {
@@ -144,16 +156,13 @@ export default function Home() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 text-center">
-                  <div className="bg-white/10 backdrop-blur-md p-3.5 rounded-2xl border border-white/10">
-                    <div className="text-xl sm:text-2xl font-black text-white whitespace-nowrap">{t('heroStatValue1')}</div>
-                    <div className="text-xs text-white/70 font-semibold">{t('heroStatLabel1')}</div>
+                {/* Effectif réel de l'équipe (liste publique des membres actifs) */}
+                {teamStats && teamStats.total > 0 && (
+                  <div className="bg-white/10 backdrop-blur-md p-3.5 rounded-2xl border border-white/10 text-center">
+                    <div className="text-xl sm:text-2xl font-black text-emerald-400 whitespace-nowrap">{teamStats.total} {t('heroMembers')}</div>
+                    <div className="text-xs text-white/70 font-semibold">Canada ({teamStats.canada}) & Tchad ({teamStats.tchad})</div>
                   </div>
-                  <div className="bg-white/10 backdrop-blur-md p-3.5 rounded-2xl border border-white/10">
-                    <div className="text-xl sm:text-2xl font-black text-emerald-400 whitespace-nowrap">{t('heroStatValue2')}</div>
-                    <div className="text-xs text-white/70 font-semibold">{t('heroStatLabel2')}</div>
-                  </div>
-                </div>
+                )}
               </div>
             </motion.div>
 
@@ -403,20 +412,6 @@ export default function Home() {
                   <p className="text-white/80 text-xs sm:text-sm leading-relaxed">
                     {t('impactChadText')}
                   </p>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">
-                    <div className="p-3 bg-white/5 rounded-2xl border border-white/10">
-                      <div className="text-xl font-black text-emerald-400">12 500+</div>
-                      <div className="text-xs text-white/60 font-semibold">{t('impactChadStat1Label')}</div>
-                    </div>
-                    <div className="p-3 bg-white/5 rounded-2xl border border-white/10">
-                      <div className="text-xl font-black text-blue-400">8 Puits</div>
-                      <div className="text-xs text-white/60 font-semibold">{t('impactChadStat2Label')}</div>
-                    </div>
-                    <div className="p-3 bg-white/5 rounded-2xl border border-white/10">
-                      <div className="text-xl font-black text-amber-400">1 200</div>
-                      <div className="text-xs text-white/60 font-semibold">{t('impactChadStat3Label')}</div>
-                    </div>
-                  </div>
                 </div>
 
                 <div className="lg:col-span-5">
@@ -447,20 +442,6 @@ export default function Home() {
                   <p className="text-white/80 text-xs sm:text-sm leading-relaxed">
                     {t('impactCanadaText')}
                   </p>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">
-                    <div className="p-3 bg-white/5 rounded-2xl border border-white/10">
-                      <div className="text-xl font-black text-red-400">45</div>
-                      <div className="text-xs text-white/60 font-semibold">{t('impactCanadaStat1Label')}</div>
-                    </div>
-                    <div className="p-3 bg-white/5 rounded-2xl border border-white/10">
-                      <div className="text-xl font-black text-pink-400">350+</div>
-                      <div className="text-xs text-white/60 font-semibold">{t('impactCanadaStat2Label')}</div>
-                    </div>
-                    <div className="p-3 bg-white/5 rounded-2xl border border-white/10">
-                      <div className="text-xl font-black text-purple-400">12 Hôpitaux</div>
-                      <div className="text-xs text-white/60 font-semibold">{t('impactCanadaStat3Label')}</div>
-                    </div>
-                  </div>
                 </div>
 
                 <div className="lg:col-span-5">

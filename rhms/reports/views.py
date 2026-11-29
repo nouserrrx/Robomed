@@ -11,7 +11,7 @@ from accounts.permissions import IsAdminOrCoordinator
 from beneficiaries.models import Beneficiaire
 from donations.models import Don
 from distributions.models import Distribution
-from projects.models import Projet
+from projects.models import Projet, Mission, MissionCandidature
 from volunteers.models import Benevole
 from accounts.models import CustomUser
 
@@ -42,7 +42,14 @@ class ImpactStatsView(APIView):
         nb_points_eau = Projet.objects.filter(Q(titre__icontains='puits') | Q(titre__icontains='eau')).count()
         nb_enfants = Beneficiaire.objects.filter(type_aide='educative').count()
 
+        # Bénévolat : uniquement les heures certifiées (missions terminées) et les missions closes.
+        heures_benevolat = MissionCandidature.objects.filter(statut='terminee').aggregate(
+            total=Sum('heures_validees'))['total'] or 0
+        missions_realisees = Mission.objects.filter(statut='terminee').count()
+
         return Response({
+            'heures_benevolat': heures_benevolat,
+            'missions_realisees': missions_realisees,
             'beneficiaires': nb_beneficiaires,
             'dons': nb_dons,
             'distributions': nb_distributions,

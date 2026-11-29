@@ -4,8 +4,6 @@ export interface Action {
   titre: { fr: string; en: string; ar: string }
   description: { fr: string; en: string; ar: string }
   couleur: string
-  stat?: string
-  statLabel?: { fr: string; en: string; ar: string }
   image: string
   scope: { fr: string; en: string; ar: string }
   category: 'all' | 'food' | 'health' | 'water' | 'clothing' | 'education' | 'community'
@@ -30,12 +28,6 @@ export const actions: Action[] = [
       ar: 'توزيع المؤن وتعزيز الأمن الغذائي المستدام للعائلات المتعففة.',
     },
     couleur: '#10B981',
-    stat: '12 540+',
-    statLabel: {
-      fr: 'bénéficiaires secourus',
-      en: 'beneficiaries assisted',
-      ar: 'مستفيد تمت مساعدتهم',
-    },
     image: 'https://images.unsplash.com/photo-1593113598332-cd288d649433?w=800&q=80',
     scope: {
       fr: 'Tchad & Canada',
@@ -77,12 +69,6 @@ export const actions: Action[] = [
       ar: 'دعم المراكز الصحية الريفية، حملات الكشف المبكر وتوفير المستلزمات الطبية الأساسية.',
     },
     couleur: '#0B4F9C',
-    stat: '8 320+',
-    statLabel: {
-      fr: 'patients pris en charge',
-      en: 'patients treated',
-      ar: 'مريض تم علاجهم',
-    },
     image: 'https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?w=800&q=80',
     scope: {
       fr: 'Tchad (N’Djamena & Provinces)',
@@ -124,12 +110,6 @@ export const actions: Action[] = [
       ar: 'حفر آبار ارتوازية عميقة بالطاقة الشمسية، إنشاء محطات مياه وتدريب لجان الصيانة المحلية.',
     },
     couleur: '#0284C7',
-    stat: '27',
-    statLabel: {
-      fr: "forages & puits solaires",
-      en: 'solar boreholes built',
-      ar: 'بئر ارتوازي ومحطة مياه',
-    },
     image: 'https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?w=800&q=80',
     scope: {
       fr: 'Tchad (Chari-Baguirmi, Guéra, Kanem)',
@@ -171,12 +151,6 @@ export const actions: Action[] = [
       ar: 'حملات تبرع بالملابس في كندا، فرز دقيق وتوزيع بكرامة على الأطفال والأيتام والمحتاجين.',
     },
     couleur: '#7C3AED',
-    stat: '18 900+',
-    statLabel: {
-      fr: 'vêtements distribués',
-      en: 'clothing items distributed',
-      ar: 'قطعة ملابس تم توزيعها',
-    },
     image: 'https://images.unsplash.com/photo-1489710437720-ebb67ec84dd2?w=800&q=80',
     scope: {
       fr: 'Canada & Tchad',
@@ -218,12 +192,6 @@ export const actions: Action[] = [
       ar: 'توزيع حقائب مدرسية متكاملة، ترميم الفصول الدراسية ومنح تعليمية للأطفال الأيتام والمحتاجين.',
     },
     couleur: '#1D4ED8',
-    stat: '1 250+',
-    statLabel: {
-      fr: 'écoliers accompagnés',
-      en: 'students supported',
-      ar: 'طالب تم دعمهم',
-    },
     image: 'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?w=800&q=80',
     scope: {
       fr: 'Tchad (Guéra, N’Djamena, Kanem)',
@@ -265,12 +233,6 @@ export const actions: Action[] = [
       ar: 'توفير الطاقة الشمسية للمنشآت الحيوية، تدريب الشباب ودعم مشاريع التمكين الاقتصادي.',
     },
     couleur: '#D97706',
-    stat: '320+',
-    statLabel: {
-      fr: 'initiatives & foyers autonomisés',
-      en: 'initiatives & families empowered',
-      ar: 'مبادرة وأسرة تم تمكينهم',
-    },
     image: 'https://images.unsplash.com/photo-1508514177221-188b1cf16e9d?w=800&q=80',
     scope: {
       fr: 'Tchad & Canada',

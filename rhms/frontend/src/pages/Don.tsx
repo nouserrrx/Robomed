@@ -165,16 +165,12 @@ export default function Don() {
               {t('donateHeroDesc')}
             </p>
 
-            <div className="pt-6 grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-6 max-w-2xl mx-auto text-left">
-              <div className="bg-white/5 border border-white/10 rounded-2xl p-3.5 backdrop-blur-sm">
-                <p className="text-2xl font-extrabold text-emerald-400">{t('donateStat1Value')}</p>
-                <p className="text-xs text-white/70 font-medium">{t('donateStat1Label')}</p>
-              </div>
+            <div className="pt-6 grid grid-cols-2 gap-3 sm:gap-6 max-w-xl mx-auto text-left">
               <div className="bg-white/5 border border-white/10 rounded-2xl p-3.5 backdrop-blur-sm">
                 <p className="text-2xl font-extrabold text-teal-300">{t('donateStat2Value')}</p>
                 <p className="text-xs text-white/70 font-medium">{t('donateStat2Label')}</p>
               </div>
-              <div className="col-span-2 sm:col-span-1 bg-white/5 border border-white/10 rounded-2xl p-3.5 backdrop-blur-sm">
+              <div className="bg-white/5 border border-white/10 rounded-2xl p-3.5 backdrop-blur-sm">
                 <p className="text-2xl font-extrabold text-amber-300">🇨🇦 🇹🇩</p>
                 <p className="text-xs text-white/70 font-medium">{t('donateStat3Label')}</p>
               </div>

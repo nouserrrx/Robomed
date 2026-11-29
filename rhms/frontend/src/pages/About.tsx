@@ -98,8 +98,8 @@ const pageTranslations = {
       { label: 'Bénéficiaires aidés', sub: 'depuis la création' },
       { label: 'Dons reçus', sub: 'grâce à votre confiance' },
       { label: 'Distributions réalisées', sub: 'sur le terrain' },
-      { label: "Points d'eau construits", sub: 'accès durable' },
-      { label: 'Vêtements distribués', sub: 'aide d\'urgence' },
+      { label: 'Projets eau potable', sub: 'accès durable' },
+      { label: 'Articles distribués', sub: 'aide d\'urgence' },
       { label: 'Enfants soutenus', sub: 'éducation & kits' },
       { label: 'Bénévoles actifs', sub: 'dans notre réseau' },
     ],
@@ -207,8 +207,8 @@ const pageTranslations = {
       { label: 'Beneficiaries helped', sub: 'since foundation' },
       { label: 'Donations received', sub: 'thanks to your trust' },
       { label: 'Distributions completed', sub: 'on the ground' },
-      { label: 'Clean water wells built', sub: 'sustainable access' },
-      { label: 'Clothing items distributed', sub: 'emergency aid' },
+      { label: 'Drinking water projects', sub: 'sustainable access' },
+      { label: 'Items distributed', sub: 'emergency aid' },
       { label: 'Children supported', sub: 'education & kits' },
       { label: 'Active volunteers', sub: 'in our network' },
     ],
@@ -315,8 +315,8 @@ const pageTranslations = {
       { label: 'مستفيد تمت مساعدتهم', sub: 'منذ التأسيس' },
       { label: 'تبرعات تم استلامها', sub: 'بفضل ثقتكم' },
       { label: 'عمليات توزيع منجزة', sub: 'على الأرض' },
-      { label: 'آبار مياه شرب تم بناؤها', sub: 'وصول مستدام' },
-      { label: 'قطع ملابس تم توزيعها', sub: 'مساعدات طارئة' },
+      { label: 'مشاريع مياه الشرب', sub: 'وصول مستدام' },
+      { label: 'مواد تم توزيعها', sub: 'مساعدات طارئة' },
       { label: 'أطفال تم دعمهم', sub: 'تعليم وحقائب' },
       { label: 'متطوعون نشطون', sub: 'في شبكتنا' },
     ],
@@ -371,13 +371,13 @@ export default function About() {
 
   // Setup stats data mapping with current translated labels and real DB values
   const statsData = [
-    { icon: Users, chiffre: realStats ? realStats.beneficiaires : 0, suffixe: (realStats?.beneficiaires ?? 0) > 0 ? '+' : '', color: '#16A34A', bg: '#DCFCE7', text: currentLang.stats[0] },
-    { icon: Heart, chiffre: realStats ? realStats.dons : 0, suffixe: (realStats?.dons ?? 0) > 0 ? '+' : '', color: '#DC2626', bg: '#FEE2E2', text: currentLang.stats[1] },
-    { icon: Package, chiffre: realStats ? realStats.distributions : 0, suffixe: (realStats?.distributions ?? 0) > 0 ? '+' : '', color: '#D97706', bg: '#FEF3C7', text: currentLang.stats[2] },
+    { icon: Users, chiffre: realStats ? realStats.beneficiaires : 0, suffixe: '', color: '#16A34A', bg: '#DCFCE7', text: currentLang.stats[0] },
+    { icon: Heart, chiffre: realStats ? realStats.dons : 0, suffixe: '', color: '#DC2626', bg: '#FEE2E2', text: currentLang.stats[1] },
+    { icon: Package, chiffre: realStats ? realStats.distributions : 0, suffixe: '', color: '#D97706', bg: '#FEF3C7', text: currentLang.stats[2] },
     { icon: Droplets, chiffre: realStats ? realStats.points_eau : 0, suffixe: '', color: '#0284C7', bg: '#DBEAFE', text: currentLang.stats[3] },
-    { icon: Shirt, chiffre: realStats ? realStats.vetements : 0, suffixe: (realStats?.vetements ?? 0) > 0 ? '+' : '', color: '#7C3AED', bg: '#EDE9FE', text: currentLang.stats[4] },
-    { icon: GraduationCap, chiffre: realStats ? realStats.enfants : 0, suffixe: (realStats?.enfants ?? 0) > 0 ? '+' : '', color: '#1D4ED8', bg: '#DBEAFE', text: currentLang.stats[5] },
-    { icon: UserCheck, chiffre: realStats ? realStats.benevoles : 0, suffixe: (realStats?.benevoles ?? 0) > 0 ? '+' : '', color: '#16A34A', bg: '#DCFCE7', text: currentLang.stats[6] },
+    { icon: Shirt, chiffre: realStats ? realStats.articles_distribues : 0, suffixe: '', color: '#7C3AED', bg: '#EDE9FE', text: currentLang.stats[4] },
+    { icon: GraduationCap, chiffre: realStats ? realStats.enfants : 0, suffixe: '', color: '#1D4ED8', bg: '#DBEAFE', text: currentLang.stats[5] },
+    { icon: UserCheck, chiffre: realStats ? realStats.benevoles : 0, suffixe: '', color: '#16A34A', bg: '#DCFCE7', text: currentLang.stats[6] },
   ]
 
   return (

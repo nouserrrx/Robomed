@@ -1,16 +1,12 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import {
-  Users, Award, MapPin, Clock, CheckCircle2,
-  Send, Download, ArrowRight, Sparkles, Star,
-  Globe, Heart, ShieldCheck, Phone, Mail,
-  Lock
-} from 'lucide-react'
+import { Users, Award, MapPin, Clock, CheckCircle2, Send, Download, ArrowRight, Sparkles, Star, Globe, Heart, Phone, Mail, Lock } from 'lucide-react'
 import Button from '../components/ui/Button'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import CertificateModal from '../components/CertificateModal'
+import CommunityStats from '../components/shared/CommunityStats'
 import { api, missionsAPI, candidaturesAPI, apiErrorMessage } from '../services/api'
 
 interface Mission {
@@ -254,56 +250,8 @@ export default function VolunteerPortal() {
               </div>
             </div>
 
-            {/* ── 2. Statistique des ambassadeurs déjà engagés auprès de nous ── */}
-            <div>
-              <div className="text-center max-w-2xl mx-auto mb-8 space-y-2">
-                <span className="text-xs font-bold uppercase tracking-widest text-secondary">Notre Communauté en Chiffres</span>
-                <h2 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white">
-                  Les Ambassadeurs Déjà Engagés Auprès de Nous
-                </h2>
-                <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
-                  Une force vive 100% jeunesse qui agit sans intermédiaire pour apporter un secours concret.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                <div className="p-6 rounded-3xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-sm space-y-1">
-                  <div className="flex items-center justify-between text-gray-500 dark:text-gray-400">
-                    <span className="text-xs font-bold uppercase tracking-wider">Jeunes Mobilisés</span>
-                    <Users className="w-4 h-4 text-emerald-500" />
-                  </div>
-                  <div className="text-3xl font-black text-gray-900 dark:text-white">120+ Ambassadeurs</div>
-                  <div className="text-xs text-emerald-600 font-semibold">Canada 🇨🇦 & Tchad 🇹🇩</div>
-                </div>
-
-                <div className="p-6 rounded-3xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-sm space-y-1">
-                  <div className="flex items-center justify-between text-gray-500 dark:text-gray-400">
-                    <span className="text-xs font-bold uppercase tracking-wider">Établissements</span>
-                    <Globe className="w-4 h-4 text-blue-500" />
-                  </div>
-                  <div className="text-3xl font-black text-blue-600">14+ Campus & Lycées</div>
-                  <div className="text-xs text-gray-500">Réseau scolaire & universitaire</div>
-                </div>
-
-                <div className="p-6 rounded-3xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-sm space-y-1">
-                  <div className="flex items-center justify-between text-gray-500 dark:text-gray-400">
-                    <span className="text-xs font-bold uppercase tracking-wider">Bénévolat Réalisé</span>
-                    <Clock className="w-4 h-4 text-amber-500" />
-                  </div>
-                  <div className="text-3xl font-black text-amber-600">1 420 Heures</div>
-                  <div className="text-xs text-gray-500">Comptabilisées en 2025-2026</div>
-                </div>
-
-                <div className="p-6 rounded-3xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-sm space-y-1">
-                  <div className="flex items-center justify-between text-gray-500 dark:text-gray-400">
-                    <span className="text-xs font-bold uppercase tracking-wider">Missions Réalisées</span>
-                    <ShieldCheck className="w-4 h-4 text-emerald-500" />
-                  </div>
-                  <div className="text-3xl font-black text-emerald-600">18 Missions</div>
-                  <div className="text-xs text-gray-500">100% d'impact direct sans frais</div>
-                </div>
-              </div>
-            </div>
+            {/* ── 2. Chiffres réels de la communauté (masqués tant qu'il n'y a pas de données) ── */}
+            <CommunityStats withHeading />
 
             {/* ── 3. Les Avantages pour les Ambassadeurs ── */}
             <div className="space-y-6">
@@ -483,24 +431,8 @@ export default function VolunteerPortal() {
               </div>
             </div>
 
-            {/* ──────────────── VOLUNTEER METRICS ──────────────── */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-              <div className="p-6 rounded-3xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-sm space-y-1">
-                <div className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Réseau d'Ambassadeurs</div>
-                <div className="text-3xl font-black text-gray-900 dark:text-white">120+ Ambassadeurs</div>
-                <div className="text-xs text-emerald-600 font-semibold">100% Jeunesse · Canada 🇨🇦 & Tchad 🇹🇩</div>
-              </div>
-              <div className="p-6 rounded-3xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-sm space-y-1">
-                <div className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Heures de Bénévolat</div>
-                <div className="text-3xl font-black text-blue-600">1 420 Heures</div>
-                <div className="text-xs text-gray-500">Comptabilisées en 2025-2026</div>
-              </div>
-              <div className="p-6 rounded-3xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-sm space-y-1">
-                <div className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Missions Réalisées</div>
-                <div className="text-3xl font-black text-emerald-600">18 Missions</div>
-                <div className="text-xs text-gray-500">100% à impact direct</div>
-              </div>
-            </div>
+            {/* ──────────────── CHIFFRES RÉELS DU BÉNÉVOLAT ──────────────── */}
+            <CommunityStats />
 
             {/* ──────────────── MES CANDIDATURES & ATTESTATIONS ──────────────── */}
             {user && userCandidatures.length > 0 && (

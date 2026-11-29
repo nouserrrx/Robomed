@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { MapPin, Droplets, Heart, BookOpen, Sparkles, X, ArrowRight, CheckCircle2, Users } from 'lucide-react'
+import { MapPin, Droplets, Heart, BookOpen, Sparkles, X, ArrowRight, CheckCircle2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import Button from '../ui/Button'
 
@@ -12,8 +12,6 @@ export interface ImpactLocation {
   type: 'water' | 'health' | 'education' | 'food'
   title: string
   description: string
-  beneficiaries: number
-  statLabel: string
   image: string
   x: number // percentage on svg canvas
   y: number
@@ -31,8 +29,6 @@ const impactLocations: ImpactLocation[] = [
     type: 'water',
     title: "Puits Solaire & Pompe d'Eau Potable",
     description: "Forage moderne équipé d'une pompe solaire et d'un réservoir de 5 000L alimentant plus de 450 familles du quartier défavorisé.",
-    beneficiaries: 2800,
-    statLabel: 'Litres/jour : 15 000L',
     image: 'https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?w=800&q=80',
     x: 52,
     y: 58,
@@ -47,8 +43,6 @@ const impactLocations: ImpactLocation[] = [
     type: 'education',
     title: 'Fournitures Scolaires & Réfection de Classes',
     description: 'Distribution de 600 cartables équipés et réfection des toitures de 3 salles de classe pour la rentrée scolaire.',
-    beneficiaries: 600,
-    statLabel: 'Élèves équipés : 600',
     image: 'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?w=800&q=80',
     x: 58,
     y: 62,
@@ -63,8 +57,6 @@ const impactLocations: ImpactLocation[] = [
     type: 'food',
     title: 'Paniers Nutritionnels & Urgence Sécheresse',
     description: "Aide d'urgence avec distribution de sacs de céréales, d'huile fortifiée et de compléments nutritionnels pour les mères et nourrissons.",
-    beneficiaries: 1200,
-    statLabel: 'Familles soutenues : 240',
     image: 'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=800&q=80',
     x: 48,
     y: 50,
@@ -80,8 +72,6 @@ const impactLocations: ImpactLocation[] = [
     type: 'health',
     title: 'Kits Réconfort Oncologie Pédiatrique',
     description: 'Distribution mensuelle de boîtes de douceurs, jeux d’éveil et mots d’encouragement personnalisés aux enfants hospitalisés en oncologie.',
-    beneficiaries: 320,
-    statLabel: 'Kits remis : 320',
     image: 'https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?w=800&q=80',
     x: 28,
     y: 35,
@@ -96,8 +86,6 @@ const impactLocations: ImpactLocation[] = [
     type: 'health',
     title: 'Fleurs au Crochet & Lettres en Soins Palliatifs',
     description: 'Confection manuelle par nos jeunes bénévoles de plus de 450 fleurs au crochet et cartes poétiques pour adoucir le quotidien des patients.',
-    beneficiaries: 450,
-    statLabel: 'Fleurs & lettres : 450+',
     image: 'https://images.unsplash.com/photo-1513151233558-d860c5398176?w=800&q=80',
     x: 32,
     y: 32,
@@ -112,8 +100,6 @@ const impactLocations: ImpactLocation[] = [
     type: 'education',
     title: 'Ventes Solidaires & Mobilisation de la Jeunesse',
     description: 'Ateliers de sensibilisation et vente de pâtisseries et créations artisanales dont 100% des bénéfices financent les puits au Tchad.',
-    beneficiaries: 1500,
-    statLabel: 'Fonds collectés : 6 500 $CAD',
     image: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=800&q=80',
     x: 25,
     y: 38,
@@ -133,7 +119,6 @@ export default function ImpactMap() {
     return true
   })
 
-  const totalBeneficiaries = impactLocations.reduce((sum, item) => sum + item.beneficiaries, 0)
 
   return (
     <div className="relative bg-gradient-to-br from-navy-950 via-navy-900 to-navy-950 text-white rounded-3xl p-6 sm:p-10 border border-white/10 overflow-hidden shadow-2xl">
@@ -156,16 +141,6 @@ export default function ImpactMap() {
           </p>
         </div>
 
-        {/* Aggregate KPI */}
-        <div className="flex items-center gap-4 bg-white/5 border border-white/10 rounded-2xl p-4 backdrop-blur-md">
-          <div className="w-12 h-12 rounded-xl bg-emerald-500/20 flex items-center justify-center text-emerald-400">
-            <Users className="w-6 h-6" />
-          </div>
-          <div>
-            <div className="text-2xl font-black text-white">{totalBeneficiaries.toLocaleString('fr-FR')}+</div>
-            <div className="text-xs text-white/60 font-semibold uppercase tracking-wider">Vies impactées au total</div>
-          </div>
-        </div>
       </div>
 
       {/* Filters Bar */}
@@ -307,7 +282,7 @@ export default function ImpactMap() {
               {/* Tooltip on hover */}
               <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:flex flex-col items-center pointer-events-none z-30">
                 <div className="px-3 py-1.5 rounded-xl bg-gray-900/95 text-white text-xs font-bold whitespace-nowrap shadow-2xl border border-white/15 backdrop-blur-md">
-                  {loc.name} · <span className="text-emerald-400">{loc.beneficiaries}+ aidés</span>
+                  {loc.name}
                 </div>
                 <div className="w-2 h-2 bg-gray-900 rotate-45 -mt-1" />
               </div>
@@ -346,9 +321,6 @@ export default function ImpactMap() {
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold uppercase">
                     {activePin.country === 'tchad' ? '🇹🇩 Tchad' : '🇨🇦 Canada'} · {activePin.year}
-                  </span>
-                  <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-white text-xs font-medium">
-                    {activePin.statLabel}
                   </span>
                   <span className="ml-auto text-xs text-emerald-400 font-bold flex items-center gap-1">
                     <CheckCircle2 className="w-4 h-4" /> Projet Déployé
