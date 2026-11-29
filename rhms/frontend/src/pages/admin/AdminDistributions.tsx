@@ -391,7 +391,8 @@ export default function AdminDistributions() {
                   required
                 >
                   <option value="">Sélectionner un bénéficiaire...</option>
-                  {beneficiaries.map((b) => (
+                  {/* Un bénéficiaire anonymisé ne peut plus recevoir de distribution. */}
+                  {beneficiaries.filter((b) => !b.anonymise).map((b) => (
                     <option key={b.id} value={b.id}>
                       {b.prenom} {b.nom} ({b.type_aide || 'Bénéficiaire'}) — {b.telephone || b.adresse}
                     </option>

@@ -53,11 +53,15 @@ class Distribution(models.Model):
                 old = Distribution.objects.select_for_update().filter(pk=self.pk).first()
 
             # Stock visé : celui choisi, ou l'unique stock du produit (sinon erreur explicite).
+            # On ne distribue plus à un bénéficiaire anonymisé (création ou réaffectation).
+            if self.beneficiaire.anonymise and (old is None or old.beneficiaire_id != self.beneficiaire_id):
+                raise ValidationError({'beneficiaire': "Ce bénéficiaire a été anonymisé : impossible de lui attribuer une distribution."})
+
             target = resolve_stock(self.produit, self.stock)
             self.stock = target
             is_new = old is None
             super().save(*args, **kwargs)
-            motif = f"Distribution à {self.beneficiaire} ({self.lieu or 'Terrain'})"
+            motif = f"Distribution au bénéficiaire #{self.beneficiaire_id} ({self.lieu or 'Terrain'})"
 
             if is_new:
                 self._record(target, 'sortie', self.quantite, motif)
@@ -83,6 +87,6 @@ class Distribution(models.Model):
         with transaction.atomic():
             stock = Stock.objects.select_for_update().filter(pk=self.stock_id).first() if self.stock_id else None
             if stock:
-                self._record(stock, 'retour', self.quantite, f"Annulation distribution à {self.beneficiaire}",
+                self._record(stock, 'retour', self.quantite, f"Annulation distribution (bénéficiaire #{self.beneficiaire_id})",
                              reference=f"DIST-CANCEL-{self.pk}")
             return super().delete(*args, **kwargs)
