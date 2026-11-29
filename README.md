@@ -1,5 +1,6 @@
 # RoBomed RHMS — Système de Gestion Humanitaire Intégré
 
+[![CI](https://github.com/nouserrrx/Robomed/actions/workflows/ci.yml/badge.svg)](https://github.com/nouserrrx/Robomed/actions/workflows/ci.yml)
 [![Django](https://img.shields.io/badge/Django-6.0-green.svg)](https://www.djangoproject.com/)
 [![React](https://img.shields.io/badge/React-19-blue.svg)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue.svg)](https://www.typescriptlang.org/)
