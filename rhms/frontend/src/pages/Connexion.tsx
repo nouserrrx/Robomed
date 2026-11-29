@@ -3,8 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
 import { 
   LogIn, UserPlus, Mail, Lock, User, Phone,
-  AlertCircle, Sparkles, Eye, EyeOff, ArrowRight 
-} from 'lucide-react'
+  AlertCircle, Sparkles, Eye, EyeOff, ArrowRight, Handshake, HeartHandshake, UserRound } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { usersAPI } from '../services/api'
 import PasswordResetModal from '../components/shared/PasswordResetModal'
@@ -319,13 +318,13 @@ export default function Connexion() {
                           }`}
                         >
                           <div className="flex items-center justify-between mb-1">
-                            <span className="text-base">🤝</span>
-                            <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-200/60 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200">
+                            <Handshake className="w-4 h-4 text-emerald-600" />
+                            <span className="text-xs font-bold px-1.5 py-0.5 rounded-lg bg-emerald-200/60 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200">
                               Terrain
                             </span>
                           </div>
                           <span className="font-extrabold text-xs">Bénévole</span>
-                          <span className="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5 font-normal">
+                          <span className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 font-normal">
                             Participer aux actions & distributions
                           </span>
                         </button>
@@ -340,14 +339,14 @@ export default function Connexion() {
                           }`}
                         >
                           <div className="flex items-center justify-between mb-1">
-                            <span className="text-base">💚</span>
-                            <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-200/60 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200">
+                            <HeartHandshake className="w-4 h-4 text-emerald-600" />
+                            <span className="text-xs font-bold px-1.5 py-0.5 rounded-lg bg-emerald-200/60 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200">
                               Soutien
                             </span>
                           </div>
                           <span className="font-extrabold text-xs">Donateur</span>
-                          <span className="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5 font-normal">
-                            Suivre mes dons & recibos fiscaux
+                          <span className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 font-normal">
+                            Suivre mes dons & reçus fiscaux
                           </span>
                         </button>
 
@@ -361,13 +360,13 @@ export default function Connexion() {
                           }`}
                         >
                           <div className="flex items-center justify-between mb-1">
-                            <span className="text-base">👤</span>
-                            <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300">
+                            <UserRound className="w-4 h-4 text-gray-500" />
+                            <span className="text-xs font-bold px-1.5 py-0.5 rounded-lg bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300">
                               Visiteur
                             </span>
                           </div>
                           <span className="font-extrabold text-xs">Membre</span>
-                          <span className="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5 font-normal">
+                          <span className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 font-normal">
                             Suivre l'actualité des projets
                           </span>
                         </button>

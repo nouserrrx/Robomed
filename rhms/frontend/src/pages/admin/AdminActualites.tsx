@@ -286,10 +286,10 @@ export default function AdminActualites() {
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                     <div className="absolute top-3 left-3 flex gap-2">
-                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-secondary text-white shadow">
+                      <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-secondary text-white shadow">
                         {item.categorie}
                       </span>
-                      <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                      <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
                         item.statut === 'publie' ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-white'
                       }`}>
                         {item.statut === 'publie' ? 'Publié' : 'Brouillon'}
@@ -299,7 +299,7 @@ export default function AdminActualites() {
 
                   {/* Body text */}
                   <div className="p-4 space-y-2">
-                    <div className="flex items-center gap-1.5 text-[11px] text-gray-400">
+                    <div className="flex items-center gap-1.5 text-xs text-gray-400">
                       <Calendar className="w-3.5 h-3.5" />
                       {item.date_publication ? new Date(item.date_publication).toLocaleDateString('fr-FR') : 'Récemment'}
                     </div>
@@ -314,7 +314,7 @@ export default function AdminActualites() {
 
                 {/* Footer action buttons */}
                 <div className="px-4 py-3 border-t border-gray-100 dark:border-gray-700 flex items-center justify-between bg-gray-50/50 dark:bg-gray-900/30">
-                  <span className="text-[11px] text-gray-400 flex items-center gap-1">
+                  <span className="text-xs text-gray-400 flex items-center gap-1">
                     <Eye className="w-3.5 h-3.5" /> {item.vues || 0} vues
                   </span>
 
@@ -422,7 +422,7 @@ export default function AdminActualites() {
                       <span className="text-xs font-semibold text-gray-700 dark:text-gray-300">
                         Glissez une image ou cliquez pour parcourir
                       </span>
-                      <span className="text-[10px] text-gray-400">JPG, PNG, WebP (max 10 Mo)</span>
+                      <span className="text-xs text-gray-400">JPG, PNG, WebP (max 10 Mo)</span>
                       <input
                         type="file"
                         accept="image/*"
@@ -435,7 +435,7 @@ export default function AdminActualites() {
               </div>
 
               <div>
-                <label className="font-bold text-gray-700 dark:text-gray-300 block mb-1 text-[11px]">
+                <label className="font-bold text-gray-700 dark:text-gray-300 block mb-1 text-xs">
                   Ou entrez directement une URL d'image externe
                 </label>
                 <input

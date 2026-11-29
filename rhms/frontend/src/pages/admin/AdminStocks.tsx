@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Package, Plus, Search, AlertTriangle, CheckCircle, Trash2, Download, RefreshCw, Loader2, PenLine } from 'lucide-react'
+import { Package, Plus, Search, AlertTriangle, CheckCircle, Trash2, Download, RefreshCw, Loader2, PenLine, MapPin } from 'lucide-react'
 import { exportToCSV } from '../../utils/exportCsv'
 import { stocksAPI, apiErrorMessage } from '../../services/api'
 import { useToast } from '../../context/ToastContext'
@@ -303,21 +303,21 @@ export default function AdminStocks() {
           onClick={() => setActiveTab('inventory')}
           className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
             activeTab === 'inventory'
-              ? 'bg-[#0B2447] text-white shadow-sm'
+              ? 'bg-primary text-white shadow-sm'
               : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
           }`}
         >
-          📦 Inventaire Actuel ({stocks.length})
+          Inventaire Actuel ({stocks.length})
         </button>
         <button
           onClick={() => setActiveTab('movements')}
           className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
             activeTab === 'movements'
-              ? 'bg-[#0B2447] text-white shadow-sm'
+              ? 'bg-primary text-white shadow-sm'
               : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
           }`}
         >
-          📑 Traçabilité & Mouvements ({movements.length})
+          Traçabilité & Mouvements ({movements.length})
         </button>
       </div>
 
@@ -330,7 +330,7 @@ export default function AdminStocks() {
           <div>
             <p className="text-slate-400 text-xs font-medium">Total Références</p>
             <h3 className="text-2xl font-extrabold text-slate-900 dark:text-white">{stocks.length} articles</h3>
-            <p className="text-emerald-600 dark:text-emerald-400 text-[10px] font-semibold mt-0.5">En inventaire</p>
+            <p className="text-emerald-600 dark:text-emerald-400 text-xs font-semibold mt-0.5">En inventaire</p>
           </div>
         </div>
 
@@ -347,23 +347,23 @@ export default function AdminStocks() {
           </div>
           <div>
             <p className="text-slate-400 text-xs font-medium flex items-center gap-1">
-              Alerte Réapprovisionnement {onlyAlerts && <span className="text-[10px] text-amber-500 font-bold">(Filtre actif)</span>}
+              Alerte Réapprovisionnement {onlyAlerts && <span className="text-xs text-amber-500 font-bold">(Filtre actif)</span>}
             </p>
             <h3 className="text-2xl font-extrabold text-slate-900 dark:text-white">{lowStockCount} article(s)</h3>
-            <p className={`${lowStockCount > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-blue-600'} text-[10px] font-semibold mt-0.5`}>
+            <p className={`${lowStockCount > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-blue-600'} text-xs font-semibold mt-0.5`}>
               {lowStockCount > 0 ? 'Cliquez pour filtrer les alertes' : 'Stock optimal'}
             </p>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-800/90 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-700/60 shadow-sm flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold text-xl shrink-0">
-            📍
+          <div className="w-12 h-12 rounded-2xl bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
+            <MapPin className="w-5 h-5" />
           </div>
           <div>
             <p className="text-slate-400 text-xs font-medium">Entrepôts & Dépôts</p>
             <h3 className="text-2xl font-extrabold text-slate-900 dark:text-white">2 Centres</h3>
-            <p className="text-purple-600 dark:text-purple-400 text-[10px] font-semibold mt-0.5">N'Djamena & Montréal</p>
+            <p className="text-purple-600 dark:text-purple-400 text-xs font-semibold mt-0.5">N'Djamena & Montréal</p>
           </div>
         </div>
       </div>
@@ -403,7 +403,7 @@ export default function AdminStocks() {
               <div className="flex items-center rounded-lg border border-slate-200 dark:border-slate-700 p-0.5 bg-slate-50 dark:bg-slate-800">
                 <button
                   onClick={() => setLocationFilter('Tous')}
-                  className={`px-2.5 py-1 text-[11px] font-bold rounded-md transition-all cursor-pointer ${
+                  className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer ${
                     locationFilter === 'Tous'
                       ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
                       : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-200'
@@ -413,7 +413,7 @@ export default function AdminStocks() {
                 </button>
                 <button
                   onClick={() => setLocationFilter('tchad')}
-                  className={`px-2.5 py-1 text-[11px] font-bold rounded-md transition-all cursor-pointer ${
+                  className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer ${
                     locationFilter === 'tchad'
                       ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
                       : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-200'
@@ -423,7 +423,7 @@ export default function AdminStocks() {
                 </button>
                 <button
                   onClick={() => setLocationFilter('canada')}
-                  className={`px-2.5 py-1 text-[11px] font-bold rounded-md transition-all cursor-pointer ${
+                  className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer ${
                     locationFilter === 'canada'
                       ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
                       : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-200'
@@ -440,7 +440,7 @@ export default function AdminStocks() {
                   onClick={() => setCatFilter(cat)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border shrink-0 cursor-pointer ${
                     catFilter === cat
-                      ? 'bg-[#0B2447] text-white border-[#0B2447]'
+                      ? 'bg-primary text-white border-primary'
                       : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/60'
                   }`}
                 >
@@ -455,7 +455,7 @@ export default function AdminStocks() {
             <div className="overflow-x-auto">
               <table className="w-full text-left">
                 <thead className="bg-slate-50 dark:bg-slate-700/50 border-b border-slate-100 dark:border-slate-700">
-                  <tr className="text-[10px] font-bold text-slate-400 dark:text-slate-300 uppercase tracking-wider">
+                  <tr className="text-xs font-bold text-slate-400 dark:text-slate-300 uppercase tracking-wider">
                     <th className="px-5 py-3.5">Article</th>
                     <th className="px-5 py-3.5">Catégorie</th>
                     <th className="px-5 py-3.5">Quantité disponible</th>
@@ -488,7 +488,7 @@ export default function AdminStocks() {
                             {s.nom}
                           </td>
                           <td className="px-5 py-4">
-                            <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200">
+                            <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200">
                               {s.categorie}
                             </span>
                           </td>
@@ -498,11 +498,11 @@ export default function AdminStocks() {
                           <td className="px-5 py-4 text-slate-600 dark:text-slate-300">
                             {s.location}
                           </td>
-                          <td className="px-5 py-4 text-slate-400 font-mono text-[11px]">
+                          <td className="px-5 py-4 text-slate-400 font-mono text-xs">
                             {s.dateMiseAJour}
                           </td>
                           <td className="px-5 py-4">
-                            <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold border ${
+                            <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold border ${
                               isLow
                                 ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800'
                                 : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
@@ -557,14 +557,14 @@ export default function AdminStocks() {
             <p className="text-xs font-bold text-gray-700">
               Journal d'audit des flux (Entrées, Distributions, Pertes & Inventaires)
             </p>
-            <span className="text-[11px] text-gray-400 font-mono">
+            <span className="text-xs text-gray-400 font-mono">
               {movements.length} événement(s) enregistré(s)
             </span>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left">
               <thead className="bg-slate-50 border-b border-gray-100">
-                <tr className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+                <tr className="text-xs font-bold text-gray-400 uppercase tracking-wider">
                   <th className="px-5 py-3.5">Date & Heure</th>
                   <th className="px-5 py-3.5">Type de mouvement</th>
                   <th className="px-5 py-3.5">Article</th>
@@ -599,14 +599,14 @@ export default function AdminStocks() {
                     }
                     return (
                       <tr key={m.id} className="hover:bg-slate-50/60 transition-colors">
-                        <td className="px-5 py-4 text-gray-500 font-mono text-[11px]">
+                        <td className="px-5 py-4 text-gray-500 font-mono text-xs">
                           {new Date(m.date_mouvement).toLocaleString('fr-FR', {
                             dateStyle: 'short',
                             timeStyle: 'short'
                           })}
                         </td>
                         <td className="px-5 py-4">
-                          <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold border ${badgeStyles[m.type_mouvement] || 'bg-slate-100 text-slate-700 border-slate-200'}`}>
+                          <span className={`px-2.5 py-1 rounded-full text-xs font-bold border ${badgeStyles[m.type_mouvement] || 'bg-slate-100 text-slate-700 border-slate-200'}`}>
                             {badgeLabels[m.type_mouvement] || m.type_mouvement}
                           </span>
                         </td>
@@ -616,7 +616,7 @@ export default function AdminStocks() {
                         <td className="px-5 py-4 font-extrabold text-sm text-gray-900">
                           {m.type_mouvement === 'sortie' || m.type_mouvement === 'perte' ? '-' : '+'}{m.quantite} <span className="text-gray-400 text-xs font-normal">{m.unite_mesure}</span>
                         </td>
-                        <td className="px-5 py-4 font-mono text-[11px] text-gray-600">
+                        <td className="px-5 py-4 font-mono text-xs text-gray-600">
                           {m.stock_avant} → <span className="font-bold text-gray-900">{m.stock_apres}</span>
                         </td>
                         <td className="px-5 py-4 text-gray-600">
@@ -625,7 +625,7 @@ export default function AdminStocks() {
                         <td className="px-5 py-4 text-gray-500">
                           <div>{m.motif || '—'}</div>
                           {m.reference_document && (
-                            <div className="text-[10px] text-gray-400 font-mono">Doc: {m.reference_document}</div>
+                            <div className="text-xs text-gray-400 font-mono">Doc: {m.reference_document}</div>
                           )}
                         </td>
                       </tr>

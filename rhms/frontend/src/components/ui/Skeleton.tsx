@@ -18,7 +18,7 @@ export default function Skeleton({
   const baseClasses = 'animate-pulse bg-gray-200/80 dark:bg-gray-800/80'
 
   const variantClasses = {
-    text: 'h-4 rounded-md my-1',
+    text: 'h-4 rounded-lg my-1',
     rectangular: 'rounded-2xl',
     circular: 'rounded-full',
   }

@@ -74,12 +74,12 @@ export default function Contact() {
   return (
     <div className="bg-slate-50 min-h-screen">
       {/* ──────────────── HERO ──────────────── */}
-      <section className="relative overflow-hidden bg-[#0B2447] text-white py-20 lg:py-28">
+      <section className="relative overflow-hidden bg-primary text-white py-20 lg:py-28">
         <div 
           className="absolute inset-0 opacity-20 bg-cover bg-center"
           style={{ backgroundImage: "url('https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=1400&q=80')" }}
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#0B2447]/90 via-[#0B2447] to-slate-50/10" />
+        <div className="absolute inset-0 bg-gradient-to-b from-primary/90 via-primary to-slate-50/10" />
         
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <motion.div
@@ -117,11 +117,11 @@ export default function Contact() {
             <div>
               <div className="flex items-center gap-2 mb-1">
                 <h3 className="font-bold text-gray-900 text-base">{t('countryCanada')}</h3>
-                <span className="text-[10px] bg-red-100 text-red-700 px-2 py-0.5 rounded-full font-medium">{t('contactStudentsCount')}</span>
+                <span className="text-xs bg-red-100 text-red-700 px-2 py-0.5 rounded-full font-medium">{t('contactStudentsCount')}</span>
               </div>
               <p className="text-gray-500 text-xs mb-3">{t('branchCanadaSub')}</p>
               <div className="space-y-1.5 text-xs text-gray-600">
-                <p className="flex items-center gap-2"><Phone className="w-3.5 h-3.5 text-secondary" /> +1 (514) 819-4823</p>
+                <p className="flex items-center gap-2"><Phone className="w-3.5 h-3.5 text-secondary" /> +1 (514) 781-5268</p>
                 <p className="flex items-center gap-2"><Mail className="w-3.5 h-3.5 text-secondary" /> canada@robomed.org</p>
                 <p className="flex items-center gap-2"><Globe className="w-3.5 h-3.5 text-secondary" /> Réseau d'ambassadeurs</p>
               </div>
@@ -141,13 +141,13 @@ export default function Contact() {
             <div>
               <div className="flex items-center gap-2 mb-1">
                 <h3 className="font-bold text-gray-900 text-base">{t('countryChad')}</h3>
-                <span className="text-[10px] bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-medium">{t('contactStudentsCount')}</span>
+                <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-medium">{t('contactStudentsCount')}</span>
               </div>
               <p className="text-gray-500 text-xs mb-3">{t('branchChadSub')}</p>
               <div className="space-y-1.5 text-xs text-gray-600">
-                <p className="flex items-center gap-2"><Phone className="w-3.5 h-3.5 text-[#0284C7]" /> +235 60 90 90 92 / +235 91 59 98 27</p>
-                <p className="flex items-center gap-2"><Mail className="w-3.5 h-3.5 text-[#0284C7]" /> tchad@robomed.org</p>
-                <p className="flex items-center gap-2"><MapPin className="w-3.5 h-3.5 text-[#0284C7]" /> N'Djamena, Tchad</p>
+                <p className="flex items-center gap-2"><Phone className="w-3.5 h-3.5 text-accent-blue" /> +235 60 90 90 92 / +235 91 59 98 27</p>
+                <p className="flex items-center gap-2"><Mail className="w-3.5 h-3.5 text-accent-blue" /> tchad@robomed.org</p>
+                <p className="flex items-center gap-2"><MapPin className="w-3.5 h-3.5 text-accent-blue" /> N'Djamena, Tchad</p>
               </div>
             </div>
           </motion.div>
@@ -169,8 +169,8 @@ export default function Contact() {
                 <p className="flex items-center gap-2"><Mail className="w-3.5 h-3.5 text-emerald-600" /> robomedx@gmail.com</p>
                 <div className="flex items-start gap-2">
                   <Phone className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
-                  <div className="flex flex-col text-[11px] leading-tight">
-                    <span>🇨🇦 <strong>Canada :</strong> +1 (514) 819-4823</span>
+                  <div className="flex flex-col text-xs leading-tight">
+                    <span>🇨🇦 <strong>Canada :</strong> +1 (514) 781-5268</span>
                     <span>🇹🇩 <strong>Tchad :</strong> +235 60 90 90 92 / +235 91 59 98 27</span>
                   </div>
                 </div>
@@ -260,7 +260,7 @@ export default function Contact() {
                         {...register('name')}
                       />
                     </div>
-                    {errors.name && <p className="mt-1 text-[11px] text-red-500">{errors.name.message}</p>}
+                    {errors.name && <p className="mt-1 text-xs text-red-500">{errors.name.message}</p>}
                   </div>
 
                   {/* Email */}
@@ -275,7 +275,7 @@ export default function Contact() {
                         {...register('email')}
                       />
                     </div>
-                    {errors.email && <p className="mt-1 text-[11px] text-red-500">{errors.email.message}</p>}
+                    {errors.email && <p className="mt-1 text-xs text-red-500">{errors.email.message}</p>}
                   </div>
                 </div>
 
@@ -288,7 +288,7 @@ export default function Contact() {
                     className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs focus:ring-2 focus:ring-secondary/40 focus:border-secondary transition-all outline-none"
                     {...register('subject')}
                   />
-                  {errors.subject && <p className="mt-1 text-[11px] text-red-500">{errors.subject.message}</p>}
+                  {errors.subject && <p className="mt-1 text-xs text-red-500">{errors.subject.message}</p>}
                 </div>
 
                 {/* Message */}
@@ -300,7 +300,7 @@ export default function Contact() {
                     className="w-full p-4 rounded-xl border border-gray-200 text-xs focus:ring-2 focus:ring-secondary/40 focus:border-secondary transition-all outline-none resize-none"
                     {...register('message')}
                   />
-                  {errors.message && <p className="mt-1 text-[11px] text-red-500">{errors.message.message}</p>}
+                  {errors.message && <p className="mt-1 text-xs text-red-500">{errors.message.message}</p>}
                 </div>
 
                 <Button type="submit" variant="secondary" size="lg" disabled={isSubmitting} className="w-full justify-center">
@@ -322,22 +322,22 @@ export default function Contact() {
               className="lg:col-span-5 space-y-6"
             >
               {/* Carte Recrutement Ambassadeurs */}
-              <div className="bg-[#0B2447] text-white rounded-[32px] p-6 sm:p-8 shadow-xl relative overflow-hidden">
+              <div className="bg-primary text-white rounded-[32px] p-6 sm:p-8 shadow-xl relative overflow-hidden">
                 <div className="absolute top-0 right-0 p-8 opacity-10">
                   <GraduationCap className="w-32 h-32 text-white" />
                 </div>
-                <span className="text-secondary text-[10px] font-bold uppercase tracking-widest block mb-2">{t('contactOpportunityTag')}</span>
+                <span className="text-secondary text-xs font-bold uppercase tracking-widest block mb-2">{t('contactOpportunityTag')}</span>
                 <h3 className="text-xl font-bold mb-3">{t('contactOpportunityTitle')}</h3>
                 <p className="text-white/70 text-xs leading-relaxed mb-6">
                   {t('contactOpportunityDesc')}
                 </p>
                 <div className="space-y-2 text-xs text-white/80 mb-6">
                   <div className="flex items-center gap-2">
-                    <span className="w-4 h-4 rounded-full bg-secondary/20 text-secondary flex items-center justify-center text-[10px] font-bold">✓</span>
+                    <span className="w-4 h-4 rounded-full bg-secondary/20 text-secondary flex items-center justify-center text-xs font-bold">✓</span>
                     {t('contactVolethumanitarian')}
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="w-4 h-4 rounded-full bg-secondary/20 text-secondary flex items-center justify-center text-[10px] font-bold">✓</span>
+                    <span className="w-4 h-4 rounded-full bg-secondary/20 text-secondary flex items-center justify-center text-xs font-bold">✓</span>
                     {t('contactVoleteducational')}
                   </div>
                 </div>
@@ -359,17 +359,17 @@ export default function Contact() {
                     </div>
                     <div>
                       <h4 className="font-semibold text-gray-900 text-xs">{t('contactWhyDonationTitle')}</h4>
-                      <p className="text-gray-500 text-[11px] leading-relaxed">{t('contactWhyDonationDesc')}</p>
+                      <p className="text-gray-500 text-xs leading-relaxed">{t('contactWhyDonationDesc')}</p>
                     </div>
                   </div>
 
                   <div className="flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-full bg-blue-50 text-[#0284C7] flex items-center justify-center shrink-0 mt-0.5">
+                    <div className="w-8 h-8 rounded-full bg-blue-50 text-accent-blue flex items-center justify-center shrink-0 mt-0.5">
                       <Building2 className="w-4 h-4" />
                     </div>
                     <div>
                       <h4 className="font-semibold text-gray-900 text-xs">{t('contactWhyPartnershipTitle')}</h4>
-                      <p className="text-gray-500 text-[11px] leading-relaxed">{t('contactWhyPartnershipDesc')}</p>
+                      <p className="text-gray-500 text-xs leading-relaxed">{t('contactWhyPartnershipDesc')}</p>
                     </div>
                   </div>
                 </div>

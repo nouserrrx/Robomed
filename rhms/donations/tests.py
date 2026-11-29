@@ -98,9 +98,9 @@ class DonationCampaignTests(TestCase):
         self.assertEqual(len(mail.outbox), 1)
         email = mail.outbox[0]
         self.assertIn('jean.dupont@example.com', email.to)
-        self.assertIn('Reçu Fiscal n° RBM-EMAIL-TEST-1', email.subject)
+        self.assertIn('Reçu de don n° RBM-EMAIL-TEST-1', email.subject)
         self.assertEqual(len(email.attachments), 1)
-        self.assertEqual(email.attachments[0][0], 'Recu_Fiscal_RBM-EMAIL-TEST-1.pdf')
+        self.assertEqual(email.attachments[0][0], 'Recu_Don_RBM-EMAIL-TEST-1.pdf')
 
 
 
@@ -206,3 +206,68 @@ class DonationSecurityTests(TestCase):
             self.client.force_authenticate(user=user)
             res = self.client.get(f'/api/donations/{don.id}/recu/')
             self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST, user.username)
+
+
+class DeviseEtRecuTests(TestCase):
+    """La devise est un vrai champ, et le reçu ne promet aucun avantage fiscal
+    (RoBomed n'est pas un organisme de bienfaisance enregistré)."""
+
+    def setUp(self):
+        self.client = APIClient()
+
+    def _pdf_text(self, don):
+        from reportlab import rl_config
+        from reports.generators import build_tax_receipt_pdf
+        old = rl_config.pageCompression
+        rl_config.pageCompression = 0  # texte lisible dans le PDF pour le test
+        try:
+            return build_tax_receipt_pdf(don).read()
+        finally:
+            rl_config.pageCompression = old
+
+    def test_public_donation_stores_currency(self):
+        for devise in ('CAD', 'EUR', 'XAF'):
+            res = self.client.post('/api/donations/', {'montant': 20, 'devise': devise})
+            self.assertEqual(res.status_code, status.HTTP_201_CREATED, res.data)
+            self.assertEqual(Don.objects.get(pk=res.data['id']).devise, devise)
+
+    def test_unknown_currency_rejected(self):
+        res = self.client.post('/api/donations/', {'montant': 20, 'devise': 'BTC'})
+        self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_amount_formatting_per_currency(self):
+        from donations.formatting import format_montant
+        from decimal import Decimal
+        self.assertEqual(format_montant(Decimal('1234.5'), 'EUR'), '1 234,50 €')
+        self.assertEqual(format_montant(Decimal('1234.5'), 'CAD'), '1 234,50 $ CA')
+        self.assertEqual(format_montant(Decimal('5000'), 'XAF'), '5 000 FCFA')
+
+    def test_email_uses_the_donation_currency_and_makes_no_tax_promise(self):
+        from django.core import mail
+        from backend.emails import send_donation_receipt_email
+        don = Don.objects.create(montant=50, devise='CAD', statut='confirme', reference='RBM-CAD-1',
+                                 email_donateur='don@example.org', nom_donateur='Awa')
+        self.assertTrue(send_donation_receipt_email(don))
+        email = mail.outbox[-1]
+        html = email.alternatives[0][0]
+        self.assertIn('50,00 $ CA', html)
+        self.assertNotIn('€', html)
+        for promesse in ('fiscal', 'Fiscal', '66 %', '66%', 'déduction', "crédit d'impôt"):
+            self.assertNotIn(promesse, email.subject + html, promesse)
+        self.assertEqual(email.attachments[0][0], 'Recu_Don_RBM-CAD-1.pdf')
+
+    def test_receipt_pdf_is_a_donation_receipt_not_a_tax_receipt(self):
+        don = Don.objects.create(montant=5000, devise='XAF', statut='confirme', reference='RBM-XAF-1')
+        pdf = self._pdf_text(don)
+        self.assertIn(b'5 000 FCFA', pdf)
+        self.assertIn(b'U DE DON', pdf)          # « REÇU DE DON »
+        self.assertNotIn(b'FISCAL', pdf.upper())
+        self.assertNotIn(b'DEDUCTION', pdf.upper().replace(b'\xc9', b'E'))
+
+    def test_activity_report_totals_are_split_by_currency(self):
+        from reports.generators import totaux_par_devise
+        Don.objects.create(montant=100, devise='CAD', statut='confirme', reference='T1')
+        Don.objects.create(montant=50, devise='CAD', statut='confirme', reference='T2')
+        Don.objects.create(montant=5000, devise='XAF', statut='confirme', reference='T3')
+        Don.objects.create(montant=999, devise='EUR', statut='en_attente', reference='T4')
+        self.assertEqual(totaux_par_devise(), '150,00 $ CA · 5 000 FCFA')

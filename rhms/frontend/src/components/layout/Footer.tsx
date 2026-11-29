@@ -86,7 +86,7 @@ export default function Footer() {
   ]
 
   return (
-    <footer className="bg-[#050D1A] text-gray-300 border-t border-white/10 relative overflow-hidden">
+    <footer className="bg-navy-950 text-gray-300 border-t border-white/10 relative overflow-hidden">
       {/* Glow background accent */}
       <div className="absolute bottom-0 right-0 w-96 h-96 bg-emerald-500/5 rounded-full blur-3xl pointer-events-none" />
 
@@ -96,7 +96,7 @@ export default function Footer() {
           {/* Brand column */}
           <div className="space-y-4">
             <div className="flex items-center gap-2">
-              <LogoSVG className="h-11 w-auto text-white" />
+              <LogoSVG variant="light" className="h-11 w-auto" />
             </div>
             <p className="text-xs leading-relaxed text-gray-400 font-medium">
               {t('footerSlogan')}
@@ -172,7 +172,7 @@ export default function Footer() {
               <li className="flex items-start gap-2.5">
                 <Phone className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                 <div className="flex flex-col gap-0.5 text-xs">
-                  <span>🇨🇦 <strong>Canada :</strong> +1 (514) 819-4823</span>
+                  <span>🇨🇦 <strong>Canada :</strong> +1 (514) 781-5268</span>
                   <span>🇹🇩 <strong>Tchad :</strong> +235 60 90 90 92 / +235 91 59 98 27</span>
                 </div>
               </li>
@@ -217,6 +217,7 @@ export default function Footer() {
           <div className="flex items-center gap-5 text-xs font-semibold text-gray-500">
             <Link to="/mentions-legales" className="hover:text-gray-300 transition-colors">{t('legalNotice')}</Link>
             <Link to="/mentions-legales" className="hover:text-gray-300 transition-colors">{t('privacyPolicy')}</Link>
+            <Link to="/verifier" className="hover:text-gray-300 transition-colors">Vérifier un certificat</Link>
             <Link to="/blog" className="hover:text-gray-300 transition-colors">{t('blogNav')}</Link>
           </div>
         </div>

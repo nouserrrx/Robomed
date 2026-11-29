@@ -13,6 +13,7 @@ import Button from '../components/ui/Button'
 import Input from '../components/ui/Input'
 import { useLanguage } from '../context/LanguageContext'
 import { useToast } from '../context/ToastContext'
+import { DEVISE_DEPUIS_LIBELLE } from '../utils/money'
 import { api, campaignsAPI } from '../services/api'
 import { useAuth } from '../context/AuthContext'
 
@@ -100,7 +101,8 @@ export default function Don() {
       nom_donateur: `${data.prenom} ${data.nom}`.trim(),
       email_donateur: data.email,
       telephone_donateur: data.telephone || '',
-      message: `Don ${frequency === 'monthly' ? '[MENSUEL]' : '[UNIQUE]'} — ${project} [${currency}] via ${paymentMethod}`,
+      devise: DEVISE_DEPUIS_LIBELLE[currency] || 'CAD',
+      message: `Don ${frequency === 'monthly' ? '[MENSUEL]' : '[UNIQUE]'} — ${project} via ${paymentMethod}`,
     }
     if (matchedCampagne) {
       payload.campagne = matchedCampagne.id
@@ -140,13 +142,12 @@ export default function Don() {
   }
 
   const currentImpact = getImpactDescription(amount, currency)
-  const afterTaxCost = currency === '€' ? Math.round(amount * 0.34) : currency === 'CAD' ? Math.round(amount * 0.5) : null
 
   return (
-    <div className="bg-slate-50 dark:bg-[#080D18] transition-colors min-h-screen">
+    <div className="bg-slate-50 dark:bg-navy-950 transition-colors min-h-screen">
       
       {/* ──────────────── HERO BANNER ──────────────── */}
-      <section className="relative bg-gradient-to-br from-[#0B2447] via-[#0A3663] to-[#041D3B] text-white py-16 lg:py-24 overflow-hidden border-b border-white/10">
+      <section className="relative bg-gradient-to-br from-primary via-navy-700 to-navy-900 text-white py-16 lg:py-24 overflow-hidden border-b border-white/10">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-emerald-500/20 via-transparent to-transparent pointer-events-none" />
         <div className="absolute -bottom-24 -left-24 w-96 h-96 bg-secondary/10 rounded-full blur-3xl pointer-events-none" />
 
@@ -165,18 +166,14 @@ export default function Don() {
               {t('donateHeroDesc')}
             </p>
 
-            <div className="pt-6 grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-6 max-w-2xl mx-auto text-left">
-              <div className="bg-white/5 border border-white/10 rounded-2xl p-3.5 backdrop-blur-sm">
-                <p className="text-2xl font-extrabold text-emerald-400">{t('donateStat1Value')}</p>
-                <p className="text-[11px] text-white/70 font-medium">{t('donateStat1Label')}</p>
-              </div>
+            <div className="pt-6 grid grid-cols-2 gap-3 sm:gap-6 max-w-xl mx-auto text-left">
               <div className="bg-white/5 border border-white/10 rounded-2xl p-3.5 backdrop-blur-sm">
                 <p className="text-2xl font-extrabold text-teal-300">{t('donateStat2Value')}</p>
-                <p className="text-[11px] text-white/70 font-medium">{t('donateStat2Label')}</p>
+                <p className="text-xs text-white/70 font-medium">{t('donateStat2Label')}</p>
               </div>
-              <div className="col-span-2 sm:col-span-1 bg-white/5 border border-white/10 rounded-2xl p-3.5 backdrop-blur-sm">
+              <div className="bg-white/5 border border-white/10 rounded-2xl p-3.5 backdrop-blur-sm">
                 <p className="text-2xl font-extrabold text-amber-300">🇨🇦 🇹🇩</p>
-                <p className="text-[11px] text-white/70 font-medium">{t('donateStat3Label')}</p>
+                <p className="text-xs text-white/70 font-medium">{t('donateStat3Label')}</p>
               </div>
             </div>
           </div>
@@ -223,19 +220,6 @@ export default function Don() {
                 </div>
               </motion.div>
 
-              {/* Fiscal Deduction Pill */}
-              {afterTaxCost !== null && (
-                <div className="bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-2xl p-4 flex items-start gap-3 text-amber-900 dark:text-amber-200 text-xs">
-                  <FileText className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-                  <div>
-                    <p className="font-bold text-sm">{t('donateTaxTitle')}</p>
-                    <p className="mt-0.5 text-amber-800 dark:text-amber-300">
-                      {t('donateTaxDesc1')} <strong>{amount} {currency}</strong> {t('donateTaxDesc2')} <strong>{afterTaxCost} {currency}</strong>.
-                    </p>
-                  </div>
-                </div>
-              )}
-
               {/* Quick Link to Donor Portal */}
               <div className="p-5 rounded-3xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 flex items-center justify-between">
                 <div>
@@ -265,7 +249,7 @@ export default function Don() {
                     <Lock className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                     <div>
                       <strong className="block text-gray-900 dark:text-white font-semibold">{t('donateGuarantee1Title')}</strong>
-                      <span className="text-gray-500 dark:text-gray-400 text-[11px]">{t('donateGuarantee1Desc')}</span>
+                      <span className="text-gray-500 dark:text-gray-400 text-xs">{t('donateGuarantee1Desc')}</span>
                     </div>
                   </div>
 
@@ -273,7 +257,7 @@ export default function Don() {
                     <FileText className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0 mt-0.5" />
                     <div>
                       <strong className="block text-gray-900 dark:text-white font-semibold">{t('donateGuarantee2Title')}</strong>
-                      <span className="text-gray-500 dark:text-gray-400 text-[11px]">{t('donateGuarantee2Desc')}</span>
+                      <span className="text-gray-500 dark:text-gray-400 text-xs">{t('donateGuarantee2Desc')}</span>
                     </div>
                   </div>
                 </div>
@@ -300,7 +284,7 @@ export default function Don() {
                     </p>
                   </div>
                   <span className="text-xs font-bold text-secondary bg-secondary/10 px-3 py-1 rounded-full border border-secondary/20 hidden sm:inline-block">
-                    🔒 SSL Chiffré 256-bit
+                    Aucune donnée bancaire collectée
                   </span>
                 </div>
 
@@ -320,11 +304,11 @@ export default function Don() {
                             {t('donateSuccessMsg')} {lastSubmission.amount.toLocaleString('fr-FR')} {lastSubmission.currency} ({lastSubmission.frequency}) !
                           </p>
                           <p className="text-emerald-700 dark:text-emerald-300 text-xs">
-                            Votre promesse de don est enregistrée. Votre reçu fiscal vous sera envoyé par email dès que votre paiement aura été confirmé par notre équipe.
+                            Votre promesse de don est enregistrée. Votre reçu de don vous sera envoyé par email dès que votre paiement aura été confirmé par notre équipe.
                           </p>
                         </div>
                       </div>
-                      <div className="flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-emerald-800 dark:text-emerald-200 bg-emerald-100 dark:bg-emerald-900/50 rounded-xl px-3 py-2 font-mono">
+                      <div className="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-emerald-800 dark:text-emerald-200 bg-emerald-100 dark:bg-emerald-900/50 rounded-xl px-3 py-2 font-mono">
                         <span>Réf : {lastSubmission.ref}</span>
                       </div>
                     </motion.div>
@@ -343,7 +327,7 @@ export default function Don() {
                           : 'text-gray-600 dark:text-gray-400 hover:text-gray-900'
                       }`}
                     >
-                      <span>💝 Don Unique</span>
+                      <span>Don Unique</span>
                     </button>
                     <button
                       type="button"
@@ -355,7 +339,7 @@ export default function Don() {
                       }`}
                     >
                       <RefreshCw className="w-3.5 h-3.5" />
-                      <span>🔄 Don Mensuel (Régulier)</span>
+                      <span>Don Mensuel (Régulier)</span>
                     </button>
                   </div>
                 </div>
@@ -461,14 +445,14 @@ export default function Don() {
                   <label className="block text-xs font-bold text-gray-700 dark:text-gray-200 mb-2">
                     Comment souhaitez-vous régler ?
                   </label>
-                  <p className="text-[11px] text-gray-500 dark:text-gray-400 mb-2">
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">
                     Aucun paiement n'est prélevé sur ce site. Après l'envoi du formulaire, effectuez votre don
-                    avec le moyen choisi ; votre reçu fiscal vous est envoyé par email dès réception.
+                    avec le moyen choisi ; votre reçu de don vous est envoyé par email dès réception.
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     {[
-                      { id: 'mobile' as const, name: 'Mobile Money (Afrique)', icon: '📱', desc: 'Airtel, Moov, Wave' },
-                      { id: 'bank' as const, name: 'Virement / Interac', icon: '🏛️', desc: 'Canada & Europe' },
+                      { id: 'mobile' as const, name: 'Mobile Money (Afrique)', icon: Smartphone, desc: 'Airtel, Moov, Wave' },
+                      { id: 'bank' as const, name: 'Virement / Interac', icon: Building, desc: 'Canada & Europe' },
                     ].map(method => (
                       <button
                         key={method.id}
@@ -481,12 +465,12 @@ export default function Don() {
                         }`}
                       >
                         <div className="flex items-center justify-between mb-1">
-                          <span className="text-lg">{method.icon}</span>
-                          <span className="text-[10px] font-semibold text-gray-400 bg-white dark:bg-gray-700 px-1.5 py-0.5 rounded-md">
+                          <method.icon className="w-5 h-5" />
+                          <span className="text-xs font-semibold text-gray-400 bg-white dark:bg-gray-700 px-1.5 py-0.5 rounded-lg">
                             {method.desc}
                           </span>
                         </div>
-                        <span className="text-[11px] font-bold leading-snug">{method.name}</span>
+                        <span className="text-xs font-bold leading-snug">{method.name}</span>
                       </button>
                     ))}
                   </div>
@@ -520,7 +504,7 @@ export default function Don() {
                         Wave
                       </button>
                     </div>
-                    <div className="text-[11px] text-amber-800 dark:text-amber-300 font-mono bg-white/60 dark:bg-gray-900/60 p-2 rounded-xl border border-amber-200/60 dark:border-amber-800/60">
+                    <div className="text-xs text-amber-800 dark:text-amber-300 font-mono bg-white/60 dark:bg-gray-900/60 p-2 rounded-xl border border-amber-200/60 dark:border-amber-800/60">
                       Numéro officiel RoBomed : <strong>{simulatedMobileOperator === 'airtel' ? '+235 60 90 90 92' : simulatedMobileOperator === 'moov' ? '+235 91 59 98 27' : 'Scan QR Wave disponible'}</strong>
                     </div>
                   </div>
@@ -531,17 +515,17 @@ export default function Don() {
                     <p className="font-bold flex items-center gap-1.5">
                       <Building className="w-4 h-4" /> Virement Bancaire & Virement Interac (Canada)
                     </p>
-                    <p className="text-[11px] text-blue-700 dark:text-blue-300">
-                      Pour le Canada, envoyez votre virement Interac à <strong>robomedx@gmail.com</strong> (Dépôt direct sans question de sécurité). Le reçu fiscal officiel vous sera envoyé par email dès réception du virement.
+                    <p className="text-xs text-blue-700 dark:text-blue-300">
+                      Pour le Canada, envoyez votre virement Interac à <strong>robomedx@gmail.com</strong> (Dépôt direct sans question de sécurité). Votre reçu de don vous sera envoyé par email dès réception du virement.
                     </p>
-                    <p className="text-[11px] text-blue-700 dark:text-blue-300">
-                      🇨🇦 Contact et coordination Canada : <strong>+1 (514) 819-4823</strong>
+                    <p className="text-xs text-blue-700 dark:text-blue-300">
+                      🇨🇦 Contact et coordination Canada : <strong>+1 (514) 781-5268</strong>
                     </p>
                   </div>
                 )}
 
                 {/* 4. Total Summary Box */}
-                <div className="text-center mb-6 bg-gradient-to-r from-slate-900 to-[#0B2447] text-white p-5 rounded-2xl shadow-inner space-y-1">
+                <div className="text-center mb-6 bg-gradient-to-r from-slate-900 to-primary text-white p-5 rounded-2xl shadow-inner space-y-1">
                   <span className="text-xs text-white/70 font-semibold uppercase tracking-wider">{t('donateTotalLabel')}</span>
                   <div className="text-3xl font-extrabold text-emerald-400">
                     {amount.toLocaleString('fr-FR')} <span className="text-xl text-white font-bold">{currency}</span> {frequency === 'monthly' && <span className="text-xs text-emerald-300 font-normal">/ mois</span>}
@@ -565,12 +549,12 @@ export default function Don() {
                           {t('email')}
                         </label>
                         {isEmailValid ? (
-                          <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 rounded-full flex items-center gap-1 border border-emerald-200 dark:border-emerald-800">
+                          <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 rounded-full flex items-center gap-1 border border-emerald-200 dark:border-emerald-800">
                             ✓ E-mail valide
                           </span>
                         ) : currentEmail ? (
-                          <span className="text-[11px] font-semibold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/50 px-2 py-0.5 rounded-full flex items-center gap-1 border border-amber-200 dark:border-amber-800">
-                            ⚠ Syntaxe incomplète
+                          <span className="text-xs font-semibold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/50 px-2 py-0.5 rounded-full flex items-center gap-1 border border-amber-200 dark:border-amber-800">
+                            Syntaxe incomplète
                           </span>
                         ) : null}
                       </div>
@@ -592,7 +576,7 @@ export default function Don() {
                         <p className="mt-1 text-sm text-red-500">{errors.email.message}</p>
                       ) : currentEmail && !isEmailValid ? (
                         <p className="mt-1 text-xs text-amber-600 dark:text-amber-400 font-medium">
-                          Syntaxe attendue : ex. contact@domaine.com (reçu fiscal envoyé ici)
+                          Syntaxe attendue : ex. contact@domaine.com (reçu de don envoyé ici)
                         </p>
                       ) : null}
                     </div>
@@ -616,7 +600,7 @@ export default function Don() {
                     )}
                   </button>
 
-                  <p className="text-center text-[11px] text-gray-400 dark:text-gray-500 pt-2 flex items-center justify-center gap-1.5">
+                  <p className="text-center text-xs text-gray-400 dark:text-gray-500 pt-2 flex items-center justify-center gap-1.5">
                     <Lock className="w-3.5 h-3.5 text-secondary" />
                     <span>{t('donateSecureNote')}</span>
                   </p>

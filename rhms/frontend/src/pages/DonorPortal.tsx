@@ -1,13 +1,11 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  Heart, Download, ShieldCheck, CheckCircle2,
-  ArrowRight, Droplet, HeartPulse,
-  DollarSign, Award
+  Heart, Download, ShieldCheck, CheckCircle2, ArrowRight, Award, Clock,
 } from 'lucide-react'
 import Button from '../components/ui/Button'
 import { useAuth } from '../context/AuthContext'
-import { generateTaxReceiptPDF } from '../utils/taxReceiptPdf'
+import { formatMontant, totauxParDevise } from '../utils/money'
 import { api, donationsAPI } from '../services/api'
 import { useToast } from '../context/ToastContext'
 import Skeleton from '../components/ui/Skeleton'
@@ -47,8 +45,8 @@ export default function DonorPortal() {
             id: d.id || idx + 1,
             reference: d.reference || `RBM-${d.id || idx + 1}`,
             montant: parseFloat(d.montant) || 0,
-            currency: d.montant > 500 ? 'FCFA' : '€',
-            project: d.campagne_titre || d.message?.split('—')[1]?.trim() || "Puits d'eau potable Tchad",
+            currency: d.devise || 'CAD',
+            project: d.campagne_titre || 'Fonds général RoBomed',
             date_don: d.date_don || new Date().toISOString(),
             statut: d.statut || 'en_attente',
             recurrent: false,
@@ -64,44 +62,29 @@ export default function DonorPortal() {
       .finally(() => setLoading(false))
   }, [user])
 
-  // Seuls les dons confirmés ouvrent droit à un reçu ou à une attestation fiscale.
-  const totalDonatedEUR = donations
-    .filter((d) => d.statut === 'confirme' && (d.currency === '€' || !d.currency))
-    .reduce((s, d) => s + d.montant, 0)
-
-  const taxDeductionEUR = Math.round(totalDonatedEUR * 0.66)
+  // Seuls les dons confirmés donnent lieu à un reçu ; les totaux restent séparés par devise.
+  const donsConfirmes = donations.filter((d) => d.statut === 'confirme')
+  const totalConfirme = totauxParDevise(donsConfirmes.map((d) => ({ montant: d.montant, devise: d.currency })))
+  const nbEnAttente = donations.filter((d) => d.statut === 'en_attente').length
 
   const handleDownloadReceipt = async (don: DonationRecord) => {
     if (don.statut !== 'confirme') {
-      toast.error('Reçu indisponible', 'Le reçu fiscal sera disponible dès que votre don aura été confirmé.')
+      toast.error('Reçu indisponible', 'Le reçu sera disponible dès que votre don aura été confirmé.')
       return
     }
     try {
       await donationsAPI.openReceipt(don.id)
     } catch {
-      toast.error('Erreur', 'Impossible de télécharger le reçu fiscal pour le moment.')
+      toast.error('Erreur', 'Impossible de télécharger le reçu pour le moment.')
     }
   }
 
-  const handleDownloadAnnualCertificate = () => {
-    if (totalDonatedEUR <= 0) return
-    generateTaxReceiptPDF({
-      reference: `RBM-ANNUEL-2025-${Date.now().toString().slice(-4)}`,
-      donorName: user?.name || 'Donateur Solidaire RoBomed',
-      donorEmail: user?.email || 'donateur@robomed.org',
-      amount: totalDonatedEUR,
-      currency: '€',
-      project: 'Attestation Fiscale Annuelle Consolidée (2025)',
-      date: new Date().toISOString(),
-    })
-  }
-
   return (
-    <div className="bg-slate-50 dark:bg-[#080D18] min-h-screen py-10 transition-colors">
+    <div className="bg-slate-50 dark:bg-navy-950 min-h-screen py-10 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
 
         {/* ──────────────── PORTAL HEADER BANNER ──────────────── */}
-        <div className="relative rounded-3xl bg-gradient-to-r from-[#0B2447] via-[#09315D] to-[#041D3B] text-white p-8 sm:p-10 overflow-hidden shadow-2xl border border-white/10">
+        <div className="relative rounded-3xl bg-gradient-to-r from-primary via-navy-700 to-navy-900 text-white p-8 sm:p-10 overflow-hidden shadow-2xl border border-white/10">
           <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
           
           <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -113,21 +96,11 @@ export default function DonorPortal() {
                 Bienvenue, {user?.name || 'Généreux Donateur'}
               </h1>
               <p className="text-white/70 text-sm sm:text-base max-w-xl">
-                Suivez en toute transparence l'utilisation de vos contributions humanitaires au Canada et au Tchad, et téléchargez vos reçus fiscaux certifiés.
+                Suivez en toute transparence l'utilisation de vos contributions humanitaires au Canada et au Tchad, et téléchargez vos reçus de don.
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              {donations.length > 0 && (
-                <Button
-                  variant="secondary"
-                  size="md"
-                  onClick={handleDownloadAnnualCertificate}
-                  className="gap-2 shadow-lg shadow-emerald-500/20"
-                >
-                  <Download className="w-4 h-4" /> Reçu Annuel Consolidé (PDF)
-                </Button>
-              )}
               <Link to="/faire-un-don">
                 <Button variant="secondary" size="md" className="gap-2 shadow-lg shadow-emerald-500/20">
                   <Heart className="w-4 h-4 text-white fill-white" /> Faire un Don
@@ -137,82 +110,49 @@ export default function DonorPortal() {
           </div>
         </div>
 
-        {/* ──────────────── SUMMARY KPI CARDS ──────────────── */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {/* Total Donated */}
+        {/* ──────────────── RÉSUMÉ (montants par devise, jamais additionnés entre devises) ──────────────── */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
           <div className="p-6 rounded-3xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-sm space-y-2">
             <div className="flex items-center justify-between text-gray-500 dark:text-gray-400">
-              <span className="text-xs font-bold uppercase tracking-wider">Total des dons</span>
+              <span className="text-xs font-bold uppercase tracking-wider">Total confirmé</span>
               <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 flex items-center justify-center">
                 <Heart className="w-4 h-4" />
               </div>
             </div>
-            <div className="text-3xl font-black text-gray-900 dark:text-white">
-              {totalDonatedEUR > 0 ? `${totalDonatedEUR.toLocaleString('fr-FR')} €` : '0 €'}
-            </div>
-            <div className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
-              <CheckCircle2 className="w-3.5 h-3.5" /> 100% alloué aux projets terrain
-            </div>
+            <div className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white">{loading ? '…' : totalConfirme}</div>
+            <div className="text-xs text-gray-500 dark:text-gray-400 font-medium">Dons reçus et confirmés par RoBomed</div>
           </div>
-
-          {/* Tax Deduction */}
           <div className="p-6 rounded-3xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-sm space-y-2">
             <div className="flex items-center justify-between text-gray-500 dark:text-gray-400">
-              <span className="text-xs font-bold uppercase tracking-wider">Économie d'impôt (66%)</span>
+              <span className="text-xs font-bold uppercase tracking-wider">Dons confirmés</span>
               <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 flex items-center justify-center">
-                <DollarSign className="w-4 h-4" />
+                <CheckCircle2 className="w-4 h-4" />
               </div>
             </div>
-            <div className="text-3xl font-black text-blue-600 dark:text-blue-400">
-              {taxDeductionEUR > 0 ? `${taxDeductionEUR} €` : '0 €'}
-            </div>
-            <div className="text-xs text-gray-500 dark:text-gray-400 font-medium">
-              Coût réel net après impôt : <strong>{totalDonatedEUR > 0 ? `${totalDonatedEUR - taxDeductionEUR} €` : '0 €'}</strong>
-            </div>
+            <div className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white">{loading ? '…' : donsConfirmes.length}</div>
+            <div className="text-xs text-gray-500 dark:text-gray-400 font-medium">Chacun avec son reçu de don</div>
           </div>
-
-          {/* Water impact */}
           <div className="p-6 rounded-3xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-sm space-y-2">
             <div className="flex items-center justify-between text-gray-500 dark:text-gray-400">
-              <span className="text-xs font-bold uppercase tracking-wider">Impact Eau Potable</span>
-              <div className="w-9 h-9 rounded-xl bg-cyan-50 dark:bg-cyan-950/50 text-cyan-600 flex items-center justify-center">
-                <Droplet className="w-4 h-4" />
+              <span className="text-xs font-bold uppercase tracking-wider">En attente</span>
+              <div className="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-600 flex items-center justify-center">
+                <Clock className="w-4 h-4" />
               </div>
             </div>
-            <div className="text-3xl font-black text-gray-900 dark:text-white">
-              {totalDonatedEUR > 0 ? `${Math.round(totalDonatedEUR * 40)} L` : '0 L'}
-            </div>
-            <div className="text-xs text-gray-500 dark:text-gray-400 font-medium">
-              Eau propre fournie aux villageois au Tchad
-            </div>
-          </div>
-
-          {/* Comfort impact */}
-          <div className="p-6 rounded-3xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-sm space-y-2">
-            <div className="flex items-center justify-between text-gray-500 dark:text-gray-400">
-              <span className="text-xs font-bold uppercase tracking-wider">Soutien Hospitalier</span>
-              <div className="w-9 h-9 rounded-xl bg-purple-50 dark:bg-purple-950/50 text-purple-600 flex items-center justify-center">
-                <HeartPulse className="w-4 h-4" />
-              </div>
-            </div>
-            <div className="text-3xl font-black text-gray-900 dark:text-white">
-              {totalDonatedEUR > 0 ? `${Math.max(1, Math.round(totalDonatedEUR / 15))} Kits` : '0 Kit'}
-            </div>
-            <div className="text-xs text-gray-500 dark:text-gray-400 font-medium">
-              Remis aux enfants en oncologie (Montréal)
-            </div>
+            <div className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white">{loading ? '…' : nbEnAttente}</div>
+            <div className="text-xs text-gray-500 dark:text-gray-400 font-medium">En cours de confirmation par l'équipe</div>
           </div>
         </div>
 
-        {/* ──────────────── DONATIONS HISTORY & TAX RECEIPTS TABLE ──────────────── */}
+        {/* ──────────────── HISTORIQUE DES DONS ET REÇUS ──────────────── */}
         <div className="rounded-3xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-sm overflow-hidden">
           <div className="p-6 sm:p-8 border-b border-gray-100 dark:border-gray-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 className="text-xl sm:text-2xl font-black text-gray-900 dark:text-white">
-                Historique de vos Dons & Reçus Fiscaux
+                Historique de vos dons & reçus
               </h2>
               <p className="text-gray-500 dark:text-gray-400 text-xs sm:text-sm mt-1">
-                Tous vos versements sont certifiés conformes et prêts pour votre déclaration fiscale.
+                Le reçu de chaque don est disponible dès que l'équipe l'a confirmé.
               </p>
             </div>
           </div>
@@ -232,7 +172,7 @@ export default function DonorPortal() {
                 Aucun don enregistré pour le moment
               </h3>
               <p className="text-gray-500 dark:text-gray-400 text-xs sm:text-sm max-w-md mx-auto mb-6 leading-relaxed">
-                Vous n'avez pas encore effectué de don avec ce compte. Dès votre premier versement solidaire, vos reçus fiscaux officiels (avec déduction fiscale de 66%) seront automatiquement générés et téléchargeables ici.
+                Vous n'avez pas encore effectué de don avec ce compte. Dès votre premier don confirmé, votre reçu de don sera disponible ici.
               </p>
               <Link to="/faire-un-don">
                 <Button variant="secondary" size="md" className="gap-2 shadow-lg shadow-secondary/20">
@@ -250,7 +190,7 @@ export default function DonorPortal() {
                     <th className="px-6 py-4">Projet Affecté</th>
                     <th className="px-6 py-4">Montant</th>
                     <th className="px-6 py-4">Statut</th>
-                    <th className="px-6 py-4 text-right">Reçu Fiscal</th>
+                    <th className="px-6 py-4 text-right">Reçu</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
@@ -266,12 +206,21 @@ export default function DonorPortal() {
                         {d.project}
                       </td>
                       <td className="px-6 py-4 font-black text-gray-900 dark:text-white">
-                        {d.montant.toLocaleString('fr-FR')} {d.currency || '€'}
+                        {formatMontant(d.montant, d.currency || 'CAD')}
                       </td>
                       <td className="px-6 py-4">
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 text-xs font-bold border border-emerald-200 dark:border-emerald-800">
-                          <CheckCircle2 className="w-3.5 h-3.5" /> Confirmé
-                        </span>
+                        {/* Le statut réel du don (il était toujours affiché « Confirmé ») */}
+                        {d.statut === 'confirme' ? (
+                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 text-xs font-bold border border-emerald-200 dark:border-emerald-800">
+                            <CheckCircle2 className="w-3.5 h-3.5" /> Confirmé
+                          </span>
+                        ) : d.statut === 'annule' ? (
+                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-50 dark:bg-red-950/60 text-red-600 dark:text-red-400 text-xs font-bold border border-red-200 dark:border-red-800">Annulé</span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 text-xs font-bold border border-amber-200 dark:border-amber-800">
+                            <Clock className="w-3.5 h-3.5" /> En attente
+                          </span>
+                        )}
                       </td>
                       <td className="px-6 py-4 text-right">
                         <Button

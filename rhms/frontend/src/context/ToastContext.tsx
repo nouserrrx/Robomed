@@ -53,22 +53,22 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           {toasts.map(t => {
             const config = {
               success: {
-                bg: 'bg-[#0B2447] border-emerald-500/50 text-white',
+                bg: 'bg-primary border-emerald-500/50 text-white',
                 iconBg: 'bg-emerald-500/20 text-emerald-400',
                 icon: CheckCircle2,
               },
               error: {
-                bg: 'bg-[#0B2447] border-rose-500/50 text-white',
+                bg: 'bg-primary border-rose-500/50 text-white',
                 iconBg: 'bg-rose-500/20 text-rose-400',
                 icon: AlertCircle,
               },
               info: {
-                bg: 'bg-[#0B2447] border-blue-500/50 text-white',
+                bg: 'bg-primary border-blue-500/50 text-white',
                 iconBg: 'bg-blue-500/20 text-blue-400',
                 icon: Info,
               },
               warning: {
-                bg: 'bg-[#0B2447] border-amber-500/50 text-white',
+                bg: 'bg-primary border-amber-500/50 text-white',
                 iconBg: 'bg-amber-500/20 text-amber-400',
                 icon: AlertTriangle,
               },
@@ -90,11 +90,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 </div>
                 <div className="flex-1 min-w-0 pt-0.5">
                   <h4 className="font-extrabold text-xs sm:text-sm tracking-tight leading-snug">{t.title}</h4>
-                  {t.message && <p className="text-white/70 text-[11px] mt-0.5 leading-relaxed">{t.message}</p>}
+                  {t.message && <p className="text-white/70 text-xs mt-0.5 leading-relaxed">{t.message}</p>}
                 </div>
                 <button
                   onClick={() => removeToast(t.id)}
-                  className="text-white/40 hover:text-white transition-colors p-1 rounded-lg shrink-0"
+                  className="text-white/50 hover:text-white transition-colors p-1 rounded-lg shrink-0"
                 >
                   <X className="w-4 h-4" />
                 </button>

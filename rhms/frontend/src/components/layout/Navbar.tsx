@@ -157,7 +157,7 @@ export default function Navbar() {
 
             {/* Login / Auth Button */}
             <Link to="/connexion">
-              <button className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold bg-[#0B2447] text-white hover:bg-emerald-600 border border-[#0B2447] hover:border-emerald-600 shadow-md hover:shadow-emerald-500/20 transition-all duration-200 cursor-pointer shrink-0">
+              <button className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold bg-primary text-white hover:bg-emerald-600 border border-primary hover:border-emerald-600 shadow-md hover:shadow-emerald-500/20 transition-all duration-200 cursor-pointer shrink-0">
                 <User className="w-3.5 h-3.5" />
                 <span>{t('login')}</span>
               </button>
@@ -173,7 +173,7 @@ export default function Navbar() {
                 <button
                   key={l.id}
                   onClick={() => setLanguage(l.id)}
-                  className={`px-2 py-1 rounded-lg text-[10px] font-extrabold transition-all ${
+                  className={`px-2 py-1 rounded-lg text-xs font-extrabold transition-all ${
                     language === l.id
                       ? 'bg-secondary text-white shadow-sm'
                       : 'text-gray-500 dark:text-gray-400'
@@ -184,13 +184,15 @@ export default function Navbar() {
               ))}
             </div>
 
-            {/* Theme toggle */}
-            <button
-              onClick={toggleTheme}
-              className="p-2 rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-amber-400 border border-gray-200 dark:border-gray-700"
+            {/* Bouton de don toujours visible sur mobile (le thème est dans le menu) */}
+            <Link
+              to="/faire-un-don"
+              aria-label={t('donate')}
+              title={t('donate')}
+              className="p-2 rounded-xl bg-secondary text-white shadow-md shadow-emerald-500/25 hover:bg-secondary-dark transition-colors"
             >
-              {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-            </button>
+              <Heart className="w-4 h-4 fill-current" />
+            </Link>
 
             {/* Burger toggle */}
             <button
@@ -240,11 +242,18 @@ export default function Navbar() {
                   </Button>
                 </Link>
                 <Link to="/connexion" onClick={() => setMenuOpen(false)}>
-                  <button className="w-full py-3 rounded-2xl text-xs font-extrabold bg-[#0B2447] text-white hover:bg-secondary transition-all flex items-center justify-center gap-2">
+                  <button className="w-full py-3 rounded-2xl text-xs font-extrabold bg-primary text-white hover:bg-secondary transition-all flex items-center justify-center gap-2">
                     <User className="w-4 h-4" />
                     <span>{t('login')}</span>
                   </button>
                 </Link>
+                <button
+                  onClick={toggleTheme}
+                  className="w-full py-3 rounded-2xl text-xs font-bold bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-700 flex items-center justify-center gap-2"
+                >
+                  {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
+                  <span>{theme === 'dark' ? t('themeLight') : t('themeDark')}</span>
+                </button>
               </div>
             </div>
           </motion.div>

@@ -5,8 +5,11 @@ import { ThemeProvider } from './context/ThemeContext'
 import { LanguageProvider } from './context/LanguageContext'
 import { ToastProvider } from './context/ToastContext'
 
-const Navbar = React.lazy(() => import('./components/layout/Navbar'))
-const Footer = React.lazy(() => import('./components/layout/Footer'))
+// Barre de navigation et pied de page : présents sur toutes les pages publiques, chargés immédiatement
+// (en chargement différé, la page s'affichait d'abord sans navigation).
+import Navbar from './components/layout/Navbar'
+import Footer from './components/layout/Footer'
+import PageLoader from './components/shared/PageLoader'
 const Home = React.lazy(() => import('./pages/Home'))
 const About = React.lazy(() => import('./pages/About'))
 const Actions = React.lazy(() => import('./pages/Actions'))
@@ -21,6 +24,7 @@ const VolunteerPortal = React.lazy(() => import('./pages/VolunteerPortal'))
 const Blog = React.lazy(() => import('./pages/Blog'))
 const Legal = React.lazy(() => import('./pages/Legal'))
 const NotFound = React.lazy(() => import('./pages/NotFound'))
+const Verifier = React.lazy(() => import('./pages/Verifier'))
 
 // Admin Components
 const AdminLayout = React.lazy(() => import('./pages/admin/AdminLayout'))
@@ -42,6 +46,7 @@ const AdminDistributions = React.lazy(() => import('./pages/admin/AdminDistribut
 const AdminCampagnes = React.lazy(() => import('./pages/admin/AdminCampagnes'))
 const AdminBenevoles = React.lazy(() => import('./pages/admin/AdminBenevoles'))
 const AdminRapports = React.lazy(() => import('./pages/admin/AdminRapports'))
+const AdminCertificats = React.lazy(() => import('./pages/admin/AdminCertificats'))
 
 
 class ErrorBoundary extends Component<{children: ReactNode}, {hasError: boolean, error: any}> {
@@ -73,7 +78,7 @@ class ErrorBoundary extends Component<{children: ReactNode}, {hasError: boolean,
             </button>
             {/* Détails techniques uniquement en développement : jamais exposés aux visiteurs. */}
             {import.meta.env.DEV && this.state.error && (
-              <pre className="text-left text-xs bg-red-50 text-red-900 p-3 rounded border border-red-200 overflow-auto">
+              <pre className="text-left text-xs bg-red-50 text-red-900 p-3 rounded-lg border border-red-200 overflow-auto">
                 {String(this.state.error)}
                 {'\n'}
                 {this.state.error.stack}
@@ -92,20 +97,16 @@ function PublicLayout() {
   return (
     <div className="min-h-screen flex flex-col bg-light dark:bg-gray-900 transition-colors">
       <ErrorBoundary>
-        <Suspense fallback={<div />}>
-          <Navbar />
-        </Suspense>
+        <Navbar />
       </ErrorBoundary>
       <main className="flex-1">
         <ErrorBoundary>
-          <Suspense fallback={<div className="p-10 text-2xl">Chargement...</div>}>
+          <Suspense fallback={<PageLoader />}>
             <Outlet />
           </Suspense>
         </ErrorBoundary>
       </main>
-      <Suspense fallback={<div />}>
-        <Footer />
-      </Suspense>
+      <Footer />
     </div>
   )
 }
@@ -117,7 +118,7 @@ function App() {
         <LanguageProvider>
           <AuthProvider>
             <ToastProvider>
-              <Suspense fallback={<div className="p-10 text-2xl">Chargement...</div>}>
+              <Suspense fallback={<PageLoader variant="screen" />}>
                 <Routes>
                   {/* ── Admin Login Route ── */}
                   <Route path="/admin/login" element={<AdminLogin />} />
@@ -141,6 +142,7 @@ function App() {
                       <Route path="utilisateurs" element={<AdminUtilisateurs />} />
                       <Route path="profil" element={<AdminProfil />} />
                       <Route path="logs" element={<AdminLogs />} />
+                      <Route path="certificats" element={<AdminCertificats />} />
                     </Route>
                   </Route>
 
@@ -160,6 +162,8 @@ function App() {
                     <Route path="/blog" element={<Blog />} />
                     <Route path="/transparence" element={<Navigate to="/blog" replace />} />
                     <Route path="/mentions-legales" element={<Legal />} />
+                    <Route path="/verifier" element={<Verifier />} />
+                    <Route path="/verifier/:code" element={<Verifier />} />
                     <Route path="*" element={<NotFound />} />
                   </Route>
                 </Routes>

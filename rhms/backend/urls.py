@@ -17,6 +17,7 @@ urlpatterns = [
     path('api/gallery/', include('gallery.urls')),
     path('api/reports/', include('reports.urls')),
     path('api/contacts/', include('contacts.urls')),
+    path('api/certificats/', include('certificats.urls')),
 ]
 
 if settings.DEBUG:

@@ -64,7 +64,7 @@ export default function Galerie() {
           className="absolute inset-0 bg-cover bg-center"
           style={{ backgroundImage: "url('https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=1400&q=80')" }}
         />
-        <div className="absolute inset-0 bg-[#0B2447]/80" />
+        <div className="absolute inset-0 bg-primary/80" />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="max-w-2xl">
             <div className="flex items-center gap-2 text-xs text-white/60 mb-2">
@@ -200,7 +200,7 @@ export default function Galerie() {
                         {item.type === 'video' ? (
                           <div className="w-full h-full flex items-center justify-center bg-gray-900 text-white relative">
                             <Video className="w-12 h-12 text-blue-400" />
-                            <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-600 text-white uppercase">
+                            <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-600 text-white uppercase">
                               Vidéo
                             </span>
                           </div>
@@ -218,7 +218,7 @@ export default function Galerie() {
                         </div>
 
                         <div className="absolute bottom-4 left-4 right-4 text-white">
-                          <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-white/20 backdrop-blur-sm text-white mb-1.5">
+                          <span className="inline-block px-2 py-0.5 rounded-lg text-xs font-bold bg-white/20 backdrop-blur-sm text-white mb-1.5">
                             {item.categorie}
                           </span>
                           <h3 className="font-bold text-sm leading-tight">{item.titre}</h3>
@@ -255,7 +255,7 @@ export default function Galerie() {
                       <span className="flex items-center gap-2">
                         <Layers className="w-3.5 h-3.5" /> Tous les médias
                       </span>
-                      <span className="bg-gray-100 px-2 py-0.5 rounded-full text-[10px] text-gray-600">
+                      <span className="bg-gray-100 px-2 py-0.5 rounded-full text-xs text-gray-600">
                         {medias.length}
                       </span>
                     </button>
@@ -275,7 +275,7 @@ export default function Galerie() {
                           }`}
                         >
                           <span className="truncate">{cat}</span>
-                          <span className="bg-gray-100 px-2 py-0.5 rounded-full text-[10px] text-gray-600 shrink-0">
+                          <span className="bg-gray-100 px-2 py-0.5 rounded-full text-xs text-gray-600 shrink-0">
                             {count}
                           </span>
                         </button>

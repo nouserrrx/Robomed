@@ -1,16 +1,11 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import {
-  Users, Award, MapPin, Clock, CheckCircle2,
-  Send, Download, ArrowRight, Sparkles, Star,
-  Globe, Heart, ShieldCheck, Phone, Mail,
-  Lock
-} from 'lucide-react'
+import { Users, Award, MapPin, Clock, CheckCircle2, Send, Download, ArrowRight, Sparkles, Star, Globe, Heart, Phone, Mail, Lock } from 'lucide-react'
 import Button from '../components/ui/Button'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
-import CertificateModal from '../components/CertificateModal'
+import CommunityStats from '../components/shared/CommunityStats'
 import { api, missionsAPI, candidaturesAPI, apiErrorMessage } from '../services/api'
 
 interface Mission {
@@ -97,7 +92,6 @@ export default function VolunteerPortal() {
   const [missionsList, setMissionsList] = useState<Mission[]>(openMissions)
   const [selectedFilter, setSelectedFilter] = useState<'all' | 'tchad' | 'canada' | 'remote'>('all')
   const [selectedMission, setSelectedMission] = useState<Mission | null>(null)
-  const [showCertModal, setShowCertModal] = useState(false)
   const [appliedMissions, setAppliedMissions] = useState<string[]>([])
   const [userCandidatures, setUserCandidatures] = useState<any[]>([])
   const [submittingApply, setSubmittingApply] = useState(false)
@@ -198,16 +192,8 @@ export default function VolunteerPortal() {
     }
   }
 
-  const handleCertificateClick = () => {
-    if (!user) {
-      toast.error('Connexion requise', 'Connectez-vous à votre espace bénévole pour générer votre certificat officiel.')
-      return
-    }
-    setShowCertModal(true)
-  }
-
   return (
-    <div className="bg-slate-50 dark:bg-[#080D18] min-h-screen py-10 transition-colors">
+    <div className="bg-slate-50 dark:bg-navy-950 min-h-screen py-10 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
 
         {!isApprovedAmbassador ? (
@@ -216,7 +202,7 @@ export default function VolunteerPortal() {
              ════════════════════════════════════════════════════════════════════════ */
           <>
             {/* ── 1. Hero Showcase ── */}
-            <div className="relative rounded-3xl bg-gradient-to-r from-[#061B36] via-[#092B54] to-[#04162C] text-white p-8 sm:p-12 overflow-hidden shadow-2xl border border-white/10">
+            <div className="relative rounded-3xl bg-gradient-to-r from-navy-900 via-navy-700 to-navy-900 text-white p-8 sm:p-12 overflow-hidden shadow-2xl border border-white/10">
               <div className="absolute top-0 right-0 w-96 h-96 bg-secondary/15 rounded-full blur-3xl pointer-events-none" />
               
               <div className="relative z-10 max-w-3xl space-y-4">
@@ -254,56 +240,8 @@ export default function VolunteerPortal() {
               </div>
             </div>
 
-            {/* ── 2. Statistique des ambassadeurs déjà engagés auprès de nous ── */}
-            <div>
-              <div className="text-center max-w-2xl mx-auto mb-8 space-y-2">
-                <span className="text-xs font-bold uppercase tracking-widest text-secondary">Notre Communauté en Chiffres</span>
-                <h2 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white">
-                  Les Ambassadeurs Déjà Engagés Auprès de Nous
-                </h2>
-                <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
-                  Une force vive 100% jeunesse qui agit sans intermédiaire pour apporter un secours concret.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                <div className="p-6 rounded-3xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-sm space-y-1">
-                  <div className="flex items-center justify-between text-gray-500 dark:text-gray-400">
-                    <span className="text-xs font-bold uppercase tracking-wider">Jeunes Mobilisés</span>
-                    <Users className="w-4 h-4 text-emerald-500" />
-                  </div>
-                  <div className="text-3xl font-black text-gray-900 dark:text-white">120+ Ambassadeurs</div>
-                  <div className="text-xs text-emerald-600 font-semibold">Canada 🇨🇦 & Tchad 🇹🇩</div>
-                </div>
-
-                <div className="p-6 rounded-3xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-sm space-y-1">
-                  <div className="flex items-center justify-between text-gray-500 dark:text-gray-400">
-                    <span className="text-xs font-bold uppercase tracking-wider">Établissements</span>
-                    <Globe className="w-4 h-4 text-blue-500" />
-                  </div>
-                  <div className="text-3xl font-black text-blue-600">14+ Campus & Lycées</div>
-                  <div className="text-xs text-gray-500">Réseau scolaire & universitaire</div>
-                </div>
-
-                <div className="p-6 rounded-3xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-sm space-y-1">
-                  <div className="flex items-center justify-between text-gray-500 dark:text-gray-400">
-                    <span className="text-xs font-bold uppercase tracking-wider">Bénévolat Réalisé</span>
-                    <Clock className="w-4 h-4 text-amber-500" />
-                  </div>
-                  <div className="text-3xl font-black text-amber-600">1 420 Heures</div>
-                  <div className="text-xs text-gray-500">Comptabilisées en 2025-2026</div>
-                </div>
-
-                <div className="p-6 rounded-3xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-sm space-y-1">
-                  <div className="flex items-center justify-between text-gray-500 dark:text-gray-400">
-                    <span className="text-xs font-bold uppercase tracking-wider">Missions Réalisées</span>
-                    <ShieldCheck className="w-4 h-4 text-emerald-500" />
-                  </div>
-                  <div className="text-3xl font-black text-emerald-600">18 Missions</div>
-                  <div className="text-xs text-gray-500">100% d'impact direct sans frais</div>
-                </div>
-              </div>
-            </div>
+            {/* ── 2. Chiffres réels de la communauté (masqués tant qu'il n'y a pas de données) ── */}
+            <CommunityStats withHeading />
 
             {/* ── 3. Les Avantages pour les Ambassadeurs ── */}
             <div className="space-y-6">
@@ -392,7 +330,7 @@ export default function VolunteerPortal() {
 
                     <div className="flex flex-wrap gap-1.5 pt-2 border-t border-gray-100 dark:border-gray-800">
                       {m.skills.map((s) => (
-                        <span key={s} className="px-2.5 py-0.5 rounded-lg bg-gray-100 dark:bg-gray-800 text-[10px] font-bold text-gray-600 dark:text-gray-300">
+                        <span key={s} className="px-2.5 py-0.5 rounded-lg bg-gray-100 dark:bg-gray-800 text-xs font-bold text-gray-600 dark:text-gray-300">
                           #{s}
                         </span>
                       ))}
@@ -403,7 +341,7 @@ export default function VolunteerPortal() {
             </div>
 
             {/* ── 5. Message Chaleureux & Invitation à Postuler ── */}
-            <div className="rounded-3xl bg-gradient-to-br from-[#0B2447] via-[#0A3663] to-[#041D3B] text-white p-8 sm:p-12 shadow-xl border border-white/10 relative overflow-hidden">
+            <div className="rounded-3xl bg-gradient-to-br from-primary via-navy-700 to-navy-900 text-white p-8 sm:p-12 shadow-xl border border-white/10 relative overflow-hidden">
               <div className="absolute top-0 right-0 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
 
               <div className="relative z-10 max-w-3xl mx-auto text-center space-y-6">
@@ -423,7 +361,7 @@ export default function VolunteerPortal() {
                 {/* Direct Contacts Canada & Tchad */}
                 <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-white/90 font-medium py-2">
                   <span className="flex items-center gap-1.5 bg-white/10 px-3.5 py-2 rounded-xl backdrop-blur-sm border border-white/10">
-                    <Phone className="w-3.5 h-3.5 text-secondary" /> 🇨🇦 Canada : <strong>+1 (514) 819-4823</strong>
+                    <Phone className="w-3.5 h-3.5 text-secondary" /> 🇨🇦 Canada : <strong>+1 (514) 781-5268</strong>
                   </span>
                   <span className="flex items-center gap-1.5 bg-white/10 px-3.5 py-2 rounded-xl backdrop-blur-sm border border-white/10">
                     <Phone className="w-3.5 h-3.5 text-secondary" /> 🇹🇩 Tchad : <strong>+235 60 90 90 92 / +235 91 59 98 27</strong>
@@ -454,55 +392,38 @@ export default function VolunteerPortal() {
              ════════════════════════════════════════════════════════════════════════ */
           <>
             {/* ──────────────── PORTAL HERO BANNER ──────────────── */}
-            <div className="relative rounded-3xl bg-gradient-to-r from-[#061B36] via-[#092B54] to-[#04162C] text-white p-8 sm:p-10 overflow-hidden shadow-2xl border border-white/10">
+            <div className="relative rounded-3xl bg-gradient-to-r from-navy-900 via-navy-700 to-navy-900 text-white p-8 sm:p-10 overflow-hidden shadow-2xl border border-white/10">
               <div className="absolute top-0 right-0 w-96 h-96 bg-secondary/15 rounded-full blur-3xl pointer-events-none" />
 
               <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
                 <div className="space-y-2">
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-bold uppercase tracking-wider">
-                    <Award className="w-3.5 h-3.5" /> Ambassadeur Officiel Certifié
+                    <Award className="w-3.5 h-3.5" /> Espace ambassadeur
                   </div>
                   <h1 className="text-3xl sm:text-4xl font-extrabold text-white">
                     Bienvenue, {user?.name || 'Cher Ambassadeur'}
                   </h1>
                   <p className="text-white/70 text-sm sm:text-base max-w-xl">
-                    Accédez à vos missions terrain prioritaires, suivez vos heures d'engagement citoyen et téléchargez vos attestations officielles certifiées par RoBomed.
+                    Accédez à vos missions terrain prioritaires, suivez vos heures d'engagement citoyen et téléchargez les attestations de vos missions terminées, vérifiables par QR code.
                   </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
-                  <Button
-                    variant="secondary"
-                    size="md"
-                    onClick={handleCertificateClick}
-                    className="gap-2 shadow-lg shadow-emerald-500/20"
-                  >
-                    <Award className="w-4 h-4" /> Générer mon Certificat Officiel (PDF)
-                  </Button>
+                  {/* Les attestations sont émises par RoBomed pour chaque mission terminée (voir plus bas) */}
+                  <a href="#mes-attestations">
+                    <Button variant="secondary" size="md" className="gap-2 shadow-lg shadow-emerald-500/20">
+                      <Award className="w-4 h-4" /> Mes attestations
+                    </Button>
+                  </a>
                 </div>
               </div>
             </div>
 
-            {/* ──────────────── VOLUNTEER METRICS ──────────────── */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-              <div className="p-6 rounded-3xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-sm space-y-1">
-                <div className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Réseau d'Ambassadeurs</div>
-                <div className="text-3xl font-black text-gray-900 dark:text-white">120+ Ambassadeurs</div>
-                <div className="text-xs text-emerald-600 font-semibold">100% Jeunesse · Canada 🇨🇦 & Tchad 🇹🇩</div>
-              </div>
-              <div className="p-6 rounded-3xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-sm space-y-1">
-                <div className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Heures de Bénévolat</div>
-                <div className="text-3xl font-black text-blue-600">1 420 Heures</div>
-                <div className="text-xs text-gray-500">Comptabilisées en 2025-2026</div>
-              </div>
-              <div className="p-6 rounded-3xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-sm space-y-1">
-                <div className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Missions Réalisées</div>
-                <div className="text-3xl font-black text-emerald-600">18 Missions</div>
-                <div className="text-xs text-gray-500">100% à impact direct</div>
-              </div>
-            </div>
+            {/* ──────────────── CHIFFRES RÉELS DU BÉNÉVOLAT ──────────────── */}
+            <CommunityStats />
 
             {/* ──────────────── MES CANDIDATURES & ATTESTATIONS ──────────────── */}
+            <div id="mes-attestations" className="scroll-mt-24" />
             {user && userCandidatures.length > 0 && (
               <div className="bg-white dark:bg-gray-900 rounded-3xl p-6 sm:p-8 border border-gray-100 dark:border-gray-800 shadow-sm space-y-4">
                 <div className="flex items-center justify-between">
@@ -544,7 +465,7 @@ export default function VolunteerPortal() {
                           </p>
                           {cand.heures_validees > 0 && (
                             <p className="text-xs text-emerald-600 font-bold mt-1">
-                              🎖️ {cand.heures_validees} heures de bénévolat validées
+                              {cand.heures_validees} heures de bénévolat validées
                             </p>
                           )}
                         </div>
@@ -622,7 +543,7 @@ export default function VolunteerPortal() {
                         : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700'
                     }`}
                   >
-                    🌐 Campus / Distance (1)
+                    Campus / Distance (1)
                   </button>
                 </div>
               </div>
@@ -670,7 +591,7 @@ export default function VolunteerPortal() {
                         {/* Skill Tags */}
                         <div className="flex flex-wrap gap-1.5 pt-2">
                           {m.skills.map((s) => (
-                            <span key={s} className="px-2.5 py-1 rounded-lg bg-gray-100 dark:bg-gray-800 text-[11px] font-semibold text-gray-700 dark:text-gray-300">
+                            <span key={s} className="px-2.5 py-1 rounded-lg bg-gray-100 dark:bg-gray-800 text-xs font-semibold text-gray-700 dark:text-gray-300">
                               #{s}
                             </span>
                           ))}
@@ -793,14 +714,6 @@ export default function VolunteerPortal() {
           )}
         </AnimatePresence>
 
-        {/* ──────────────── OFFICIAL CERTIFICATE MODAL ──────────────── */}
-        <CertificateModal
-          isOpen={showCertModal}
-          onClose={() => setShowCertModal(false)}
-          recipientName={user?.name || 'Ambassadeur RoBomed'}
-          role="Bénévole & Ambassadeur Solidaire"
-          location="Canada 🇨🇦 & Tchad 🇹🇩"
-        />
 
       </div>
     </div>

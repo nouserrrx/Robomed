@@ -189,7 +189,7 @@ export default function AdminBenevoles() {
               : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
           }`}
         >
-          👥 Bénévoles Enregistrés ({volunteers.length})
+          Bénévoles Enregistrés ({volunteers.length})
         </button>
         <button
           onClick={() => setActiveTab('candidatures')}
@@ -199,7 +199,7 @@ export default function AdminBenevoles() {
               : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
           }`}
         >
-          🎯 Candidatures aux Missions ({candidatures.length})
+          Candidatures aux Missions ({candidatures.length})
         </button>
       </div>
 
@@ -276,7 +276,7 @@ export default function AdminBenevoles() {
                             </div>
                             <div>
                               <div className="font-bold text-gray-900 dark:text-white">{v.nom}</div>
-                              <div className="text-[10px] text-gray-400 font-mono">
+                              <div className="text-xs text-gray-400 font-mono">
                                 Inscrit le {v.date_inscription ? v.date_inscription.split('T')[0] : 'N/A'}
                               </div>
                             </div>
@@ -307,11 +307,11 @@ export default function AdminBenevoles() {
                         </td>
                         <td className="py-3.5 px-4">
                           {v.statut ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400">
                               <CheckCircle2 className="w-3 h-3" /> Approuvé
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-400">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-400">
                               <Clock className="w-3 h-3" /> En attente
                             </span>
                           )}
@@ -394,18 +394,18 @@ export default function AdminBenevoles() {
                       <tr key={c.id} className="hover:bg-gray-50/80 dark:hover:bg-gray-700/30 transition">
                         <td className="py-3.5 px-4">
                           <div className="font-bold text-gray-900 dark:text-white">{c.mission_titre}</div>
-                          <div className="text-[10px] text-gray-400">Projet : {c.projet_titre}</div>
+                          <div className="text-xs text-gray-400">Projet : {c.projet_titre}</div>
                         </td>
                         <td className="py-3.5 px-4">
                           <div className="font-semibold text-gray-900 dark:text-white">{c.benevole_nom}</div>
-                          <div className="text-[10px] text-gray-400">{c.benevole_email}</div>
+                          <div className="text-xs text-gray-400">{c.benevole_email}</div>
                         </td>
                         <td className="py-3.5 px-4 max-w-xs">
                           <div className="line-clamp-2 text-gray-800 dark:text-gray-200">{c.motivation || '—'}</div>
-                          {c.disponibilites && <div className="text-[10px] text-blue-600 mt-0.5">Dispo : {c.disponibilites}</div>}
+                          {c.disponibilites && <div className="text-xs text-blue-600 mt-0.5">Dispo : {c.disponibilites}</div>}
                         </td>
                         <td className="py-3.5 px-4">
-                          <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${statusBadge[c.statut] || 'bg-slate-100'}`}>
+                          <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold border ${statusBadge[c.statut] || 'bg-slate-100'}`}>
                             {statusText[c.statut] || c.statut}
                           </span>
                         </td>

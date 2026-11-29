@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import {
@@ -10,10 +10,22 @@ import {
 import Button from '../components/ui/Button'
 import { useLanguage } from '../context/LanguageContext'
 import ImpactMap from '../components/shared/ImpactMap'
+import { teamAPI } from '../services/api'
 
 export default function Home() {
   const { t } = useLanguage()
   const [activeImpactTab, setActiveImpactTab] = useState<'tchad' | 'canada'>('tchad')
+  const [teamStats, setTeamStats] = useState<{ total: number; canada: number; tchad: number } | null>(null)
+
+  useEffect(() => {
+    teamAPI.getAll()
+      .then((data: any) => {
+        const list: any[] = Array.isArray(data) ? data : (data?.results || [])
+        const tchad = list.filter((m) => /tchad|td/i.test(m.branch || '')).length
+        setTeamStats({ total: list.length, tchad, canada: list.length - tchad })
+      })
+      .catch(() => setTeamStats(null))
+  }, [])
 
   const quickNav = [
     {
@@ -50,12 +62,12 @@ export default function Home() {
   return (
     <>
       {/* ──────────────── HERO SECTION ──────────────── */}
-      <section className="relative bg-[#071325] text-white overflow-hidden py-20 lg:py-32">
+      <section className="relative bg-navy-900 text-white overflow-hidden py-20 lg:py-32">
         {/* Background glow effects & decorative grid */}
         <div className="absolute inset-0 opacity-30 bg-cover bg-center mix-blend-overlay" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=1400&q=80')" }} />
         <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-secondary/15 rounded-full blur-[120px] pointer-events-none" />
         <div className="absolute bottom-0 left-0 w-[450px] h-[450px] bg-blue-500/15 rounded-full blur-[100px] pointer-events-none" />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#071325]/80 via-[#071325]/95 to-[#071325]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-navy-900/80 via-navy-900/95 to-navy-900" />
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
@@ -104,7 +116,7 @@ export default function Home() {
                 </Link>
               </div>
 
-              <div className="pt-8 border-t border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs font-semibold text-white/80">
+              <div className="pt-8 border-t border-white/10 hidden sm:grid sm:grid-cols-3 gap-4 text-xs font-semibold text-white/80">
                 <div className="flex items-center gap-2.5 bg-white/5 p-3 rounded-2xl border border-white/5">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
                   <span>{t('heroCheck3')}</span>
@@ -125,7 +137,7 @@ export default function Home() {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.7, delay: 0.2 }}
-              className="lg:col-span-5 hidden lg:block"
+              className="lg:col-span-5"
             >
               <div className="relative bg-white/10 backdrop-blur-2xl rounded-3xl p-6 border border-white/20 shadow-2xl space-y-4">
                 <div className="aspect-[4/3] rounded-2xl overflow-hidden relative shadow-inner">
@@ -134,9 +146,9 @@ export default function Home() {
                     alt={t('heroActionLabel')}
                     className="w-full h-full object-cover transform hover:scale-105 transition-transform duration-700"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#071325] via-transparent to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-navy-900 via-transparent to-transparent" />
                   <div className="absolute bottom-4 left-4 right-4 text-white">
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider bg-emerald-500 text-white px-3 py-1 rounded-full mb-1.5 inline-block shadow-md">
+                    <span className="text-xs font-extrabold uppercase tracking-wider bg-emerald-500 text-white px-3 py-1 rounded-full mb-1.5 inline-block shadow-md">
                       🇹🇩 {t('heroActionTitle')}
                     </span>
                     <h3 className="font-extrabold text-base leading-snug">{t('heroActionLabel')}</h3>
@@ -144,16 +156,13 @@ export default function Home() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 text-center">
-                  <div className="bg-white/10 backdrop-blur-md p-3.5 rounded-2xl border border-white/10">
-                    <div className="text-2xl font-black text-white">{t('heroStatValue1')}</div>
-                    <div className="text-[11px] text-white/70 font-semibold">{t('heroStatLabel1')}</div>
+                {/* Effectif réel de l'équipe (liste publique des membres actifs) */}
+                {teamStats && teamStats.total > 0 && (
+                  <div className="bg-white/10 backdrop-blur-md p-3.5 rounded-2xl border border-white/10 text-center">
+                    <div className="text-xl sm:text-2xl font-black text-emerald-400 whitespace-nowrap">{teamStats.total} {t('heroMembers')}</div>
+                    <div className="text-xs text-white/70 font-semibold">Canada ({teamStats.canada}) & Tchad ({teamStats.tchad})</div>
                   </div>
-                  <div className="bg-white/10 backdrop-blur-md p-3.5 rounded-2xl border border-white/10">
-                    <div className="text-2xl font-black text-emerald-400">{t('heroStatValue2')}</div>
-                    <div className="text-[11px] text-white/70 font-semibold">{t('heroStatLabel2')}</div>
-                  </div>
-                </div>
+                )}
               </div>
             </motion.div>
 
@@ -223,7 +232,7 @@ export default function Home() {
               <div className="w-14 h-14 rounded-2xl bg-emerald-500 text-white flex items-center justify-center mb-5 group-hover:scale-110 transition-transform shadow-lg shadow-emerald-500/30">
                 <Heart className="w-7 h-7 fill-white" />
               </div>
-              <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-950/80 px-2.5 py-1 rounded-lg">
+              <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-950/80 px-2.5 py-1 rounded-lg">
                 {t('branchLabel')} 01
               </span>
               <h3 className="text-xl font-extrabold text-gray-900 dark:text-white mt-3 mb-2">
@@ -239,10 +248,10 @@ export default function Home() {
               whileHover={{ y: -5 }}
               className="p-7 rounded-3xl bg-gradient-to-b from-blue-500/10 via-blue-500/5 to-transparent dark:from-blue-950/40 border border-blue-200/60 dark:border-blue-800/40 shadow-sm hover:shadow-xl transition-all group"
             >
-              <div className="w-14 h-14 rounded-2xl bg-[#0B4F9C] text-white flex items-center justify-center mb-5 group-hover:scale-110 transition-transform shadow-lg shadow-blue-500/30">
+              <div className="w-14 h-14 rounded-2xl bg-navy-600 text-white flex items-center justify-center mb-5 group-hover:scale-110 transition-transform shadow-lg shadow-blue-500/30">
                 <GraduationCap className="w-7 h-7" />
               </div>
-              <span className="text-[10px] font-extrabold uppercase tracking-wider text-blue-600 dark:text-blue-400 bg-blue-100 dark:bg-blue-950/80 px-2.5 py-1 rounded-lg">
+              <span className="text-xs font-extrabold uppercase tracking-wider text-blue-600 dark:text-blue-400 bg-blue-100 dark:bg-blue-950/80 px-2.5 py-1 rounded-lg">
                 {t('branchLabel')} 02
               </span>
               <h3 className="text-xl font-extrabold text-gray-900 dark:text-white mt-3 mb-2">
@@ -261,7 +270,7 @@ export default function Home() {
               <div className="w-14 h-14 rounded-2xl bg-amber-500 text-white flex items-center justify-center mb-5 group-hover:scale-110 transition-transform shadow-lg shadow-amber-500/30">
                 <Cpu className="w-7 h-7" />
               </div>
-              <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-950/80 px-2.5 py-1 rounded-lg">
+              <span className="text-xs font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-950/80 px-2.5 py-1 rounded-lg">
                 {t('branchLabel')} 03
               </span>
               <h3 className="text-xl font-extrabold text-gray-900 dark:text-white mt-3 mb-2">
@@ -279,14 +288,14 @@ export default function Home() {
 
 
       {/* ──────────────── INTERACTIVE IMPACT MAP SECTION ──────────────── */}
-      <section className="py-16 bg-slate-50 dark:bg-[#070E1A]">
+      <section className="py-16 bg-slate-50 dark:bg-navy-950">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <ImpactMap />
         </div>
       </section>
 
       {/* ──────────────── TRANSPARENCY & USER PORTALS BANNER ──────────────── */}
-      <section className="py-14 bg-gradient-to-r from-[#0B2447] via-[#08305C] to-[#041D3B] text-white">
+      <section className="py-14 bg-gradient-to-r from-primary via-navy-700 to-navy-900 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             
@@ -343,7 +352,7 @@ export default function Home() {
       </section>
 
       {/* ──────────────── INTERACTIVE COUNTRY IMPACT SWITCHER ──────────────── */}
-      <section className="py-20 bg-[#071325] text-white relative overflow-hidden">
+      <section className="py-20 bg-navy-900 text-white relative overflow-hidden">
         <div className="absolute top-1/2 left-0 w-96 h-96 bg-secondary/10 rounded-full blur-3xl pointer-events-none" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           
@@ -403,20 +412,6 @@ export default function Home() {
                   <p className="text-white/80 text-xs sm:text-sm leading-relaxed">
                     {t('impactChadText')}
                   </p>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">
-                    <div className="p-3 bg-white/5 rounded-2xl border border-white/10">
-                      <div className="text-xl font-black text-emerald-400">12 500+</div>
-                      <div className="text-[10px] text-white/60 font-semibold">{t('impactChadStat1Label')}</div>
-                    </div>
-                    <div className="p-3 bg-white/5 rounded-2xl border border-white/10">
-                      <div className="text-xl font-black text-blue-400">8 Puits</div>
-                      <div className="text-[10px] text-white/60 font-semibold">{t('impactChadStat2Label')}</div>
-                    </div>
-                    <div className="p-3 bg-white/5 rounded-2xl border border-white/10">
-                      <div className="text-xl font-black text-amber-400">1 200</div>
-                      <div className="text-[10px] text-white/60 font-semibold">{t('impactChadStat3Label')}</div>
-                    </div>
-                  </div>
                 </div>
 
                 <div className="lg:col-span-5">
@@ -447,20 +442,6 @@ export default function Home() {
                   <p className="text-white/80 text-xs sm:text-sm leading-relaxed">
                     {t('impactCanadaText')}
                   </p>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">
-                    <div className="p-3 bg-white/5 rounded-2xl border border-white/10">
-                      <div className="text-xl font-black text-red-400">45</div>
-                      <div className="text-[10px] text-white/60 font-semibold">{t('impactCanadaStat1Label')}</div>
-                    </div>
-                    <div className="p-3 bg-white/5 rounded-2xl border border-white/10">
-                      <div className="text-xl font-black text-pink-400">350+</div>
-                      <div className="text-[10px] text-white/60 font-semibold">{t('impactCanadaStat2Label')}</div>
-                    </div>
-                    <div className="p-3 bg-white/5 rounded-2xl border border-white/10">
-                      <div className="text-xl font-black text-purple-400">12 Hôpitaux</div>
-                      <div className="text-[10px] text-white/60 font-semibold">{t('impactCanadaStat3Label')}</div>
-                    </div>
-                  </div>
                 </div>
 
                 <div className="lg:col-span-5">
@@ -503,11 +484,11 @@ export default function Home() {
       </section>
 
       {/* ──────────────── AMBASSADOR RECRUITMENT ──────────────── */}
-      <section className="py-20 bg-[#071325] text-white">
+      <section className="py-20 bg-navy-900 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="bg-gradient-to-r from-emerald-500/20 via-blue-500/10 to-transparent p-8 sm:p-14 rounded-3xl border border-white/10 flex flex-col lg:flex-row items-center justify-between gap-8 shadow-2xl">
             <div className="space-y-3 max-w-2xl text-left">
-              <span className="px-3.5 py-1 bg-secondary text-white text-[10px] font-extrabold uppercase tracking-widest rounded-full shadow-md">
+              <span className="px-3.5 py-1 bg-secondary text-white text-xs font-extrabold uppercase tracking-widest rounded-full shadow-md">
                 {t('ambassadorTag')}
               </span>
               <h2 className="text-3xl sm:text-4xl font-black tracking-tight">

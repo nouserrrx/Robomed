@@ -32,3 +32,6 @@ dist-ssr/
 # OS
 .DS_Store
 Thumbs.db
+
+# Signature scannée des certificats : à déposer sur le serveur, jamais dans git
+rhms/certificats/assets/signature.png

@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     'gallery',
     'reports',
     'contacts',
+    'certificats',
 ]
 
 MIDDLEWARE = [
@@ -197,5 +198,12 @@ if SECURE_SSL:
     # Commencer prudemment (30 jours), puis passer à 31536000 une fois le HTTPS stable.
     SECURE_HSTS_SECONDS = config('SECURE_HSTS_SECONDS', default=2592000, cast=int)
     SECURE_HSTS_INCLUDE_SUBDOMAINS = config('SECURE_HSTS_INCLUDE_SUBDOMAINS', default=False, cast=bool)
+
+# ── Certificats ──
+# Adresse publique du site : le QR code des certificats pointe vers {PUBLIC_SITE_URL}/verifier/<code>.
+PUBLIC_SITE_URL = config('PUBLIC_SITE_URL', default='http://localhost:5173').rstrip('/')
+CERT_SIGNATAIRE_NOM = config('CERT_SIGNATAIRE_NOM', default='Aïcha Baradine')
+CERT_SIGNATAIRE_TITRE = config('CERT_SIGNATAIRE_TITRE', default='Présidente & Fondatrice')
+CERT_LIEU = config('CERT_LIEU', default='Montréal')
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'

@@ -8,7 +8,8 @@ logger = logging.getLogger(__name__)
 
 def send_donation_receipt_email(don, recipient_email: str | None = None, recipient_name: str | None = None) -> bool:
     """
-    Envoie un email de remerciement au donateur avec son Reçu Fiscal officiel en pièce jointe (PDF).
+    Envoie un email de remerciement au donateur avec son reçu de don en pièce jointe (PDF).
+    RoBomed n'étant pas un organisme de bienfaisance enregistré, aucun avantage fiscal n'est promis.
     """
     to_email = recipient_email
     name = recipient_name or "Généreux Donateur"
@@ -29,10 +30,11 @@ def send_donation_receipt_email(don, recipient_email: str | None = None, recipie
         logger.info("Aucune adresse email trouvée pour le don %s, envoi de reçu ignoré.", don.reference)
         return False
 
-    montant_str = f"{don.montant:,.2f} €".replace(',', ' ')
+    from donations.formatting import format_montant
+    montant_str = format_montant(don.montant, don.devise)
     campagne_nom = don.campagne.titre if don.campagne else "Fonds d'Urgence et Actions Générales"
 
-    subject = f"Merci pour votre don à RoBomed — Reçu Fiscal n° {don.reference}"
+    subject = f"Merci pour votre don à RoBomed — Reçu de don n° {don.reference}"
     
     safe_name = escape(name)
     safe_ref = escape(don.reference)
@@ -62,7 +64,7 @@ def send_donation_receipt_email(don, recipient_email: str | None = None, recipie
     <body>
       <div class="card">
         <div class="header">
-          <h1>RoBomed — Reçu Fiscal Officiel</h1>
+          <h1>RoBomed — Reçu de don</h1>
           <p>Association Humanitaire Internationale • Rép. du Tchad & International</p>
         </div>
         <div class="content">
@@ -77,8 +79,8 @@ def send_donation_receipt_email(don, recipient_email: str | None = None, recipie
             <div class="details-row"><span class="label">Statut :</span> <span class="badge">Confirmé</span></div>
           </div>
 
-          <p><strong>📎 Reçu Fiscal en pièce jointe :</strong><br>
-          Votre reçu fiscal officiel au format PDF est joint à cet e-mail. Il atteste de votre don et vous permet de bénéficier d'une déduction fiscale légale de <strong>66 %</strong> du montant donné (dans la limite de 20 % de votre revenu imposable).</p>
+          <p><strong>📎 Reçu de don en pièce jointe :</strong><br>
+          Votre reçu au format PDF est joint à cet e-mail. Il atteste la réception de votre don par RoBomed.</p>
 
           <p>Grâce à votre geste, nos forages solaires, nos kits scolaires et nos soins pédiatriques sauvent et transforment des vies chaque jour.</p>
 
@@ -87,7 +89,7 @@ def send_donation_receipt_email(don, recipient_email: str | None = None, recipie
         </div>
         <div class="footer">
           RoBomed — Association à but non lucratif • robomedx@gmail.com • www.robomed.org<br>
-          Ce reçu a été édité automatiquement par la plateforme RoBomed RHMS.
+          Reçu édité automatiquement par la plateforme RoBomed RHMS.
         </div>
       </div>
     </body>
@@ -101,17 +103,17 @@ def send_donation_receipt_email(don, recipient_email: str | None = None, recipie
         msg = EmailMultiAlternatives(subject, text_content, from_email, [to_email])
         msg.attach_alternative(html_content, "text/html")
 
-        # Génération du PDF du reçu fiscal officiel
+        # Reçu de don au format PDF
         from reports.generators import build_tax_receipt_pdf
         pdf_buffer = build_tax_receipt_pdf(don)
         pdf_data = pdf_buffer.getvalue()
-        msg.attach(f"Recu_Fiscal_{don.reference}.pdf", pdf_data, "application/pdf")
+        msg.attach(f"Recu_Don_{don.reference}.pdf", pdf_data, "application/pdf")
 
         msg.send(fail_silently=False)
-        logger.info("Reçu fiscal pour le don %s envoyé avec succès à %s", don.reference, to_email)
+        logger.info("Reçu du don %s envoyé avec succès à %s", don.reference, to_email)
         return True
     except Exception as e:
-        logger.warning("Échec d'envoi du reçu fiscal par email pour le don %s à %s : %s", don.reference, to_email, e)
+        logger.warning("Échec d'envoi du reçu du don %s à %s : %s", don.reference, to_email, e)
         return False
 
 

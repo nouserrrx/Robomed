@@ -5,7 +5,7 @@ export default function Legal() {
   const [activeSection, setActiveSection] = useState<'mentions' | 'privacy' | 'dons'>('mentions')
 
   return (
-    <div className="bg-slate-50 dark:bg-[#080D18] min-h-screen py-10 transition-colors">
+    <div className="bg-slate-50 dark:bg-navy-950 min-h-screen py-10 transition-colors">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
 
         {/* ──────────────── HEADER ──────────────── */}
@@ -103,14 +103,13 @@ export default function Legal() {
 
           {activeSection === 'dons' && (
             <div className="space-y-6">
-              <h2 className="text-xl font-bold text-gray-900 dark:text-white">1. Nature des Versements & Déductibilité Fiscale</h2>
+              <h2 className="text-xl font-bold text-gray-900 dark:text-white">1. Nature des dons et reçus</h2>
               <p>
-                Tous les dons réalisés sur RoBomed sont des contributions bénévoles et désintéressées destinées exclusivement au financement des actions d'aide humanitaire, d'accès à l'eau potable, de soutien aux enfants malades et d'éducation.
+                Les dons faits à RoBomed sont des contributions volontaires, sans contrepartie, destinées au financement de ses actions humanitaires et éducatives (accès à l'eau potable, soutien aux enfants malades, éducation).
               </p>
               <ul className="list-disc pl-5 space-y-1 text-xs sm:text-sm">
-                <li><strong>France / Union Européenne :</strong> Déduction d'impôt estimative de 66% du montant du don dans la limite des plafonds légaux.</li>
-                <li><strong>Canada :</strong> Crédit d'impôt pour don de bienfaisance admissible au fédéral et au provincial.</li>
-                <li><strong>Reçu immédiat :</strong> Un reçu fiscal officiel avec numéro de référence unique est généré et téléchargeable dès validation du versement.</li>
+                <li><strong>Reçu de don :</strong> chaque don confirmé donne lieu à un reçu de don, avec un numéro de référence unique, envoyé par email et téléchargeable depuis l'espace donateur.</li>
+                <li><strong>Pas d'avantage fiscal :</strong> RoBomed n'est pas un organisme de bienfaisance enregistré. Ses reçus ne sont pas des reçus officiels aux fins de l'impôt et n'ouvrent droit à aucune déduction ni à aucun crédit d'impôt, au Canada comme ailleurs.</li>
               </ul>
 
               <h2 className="text-xl font-bold text-gray-900 dark:text-white pt-4">2. Sécurité des Paiements</h2>
@@ -120,6 +119,12 @@ export default function Legal() {
             </div>
           )}
 
+          {/* Crédit requis par la licence CC-BY 4.0 de la police des drapeaux */}
+          <p className="mt-10 pt-4 border-t border-gray-100 dark:border-gray-800 text-xs text-gray-500 dark:text-gray-400">
+            Drapeaux : <a href="https://github.com/twitter/twemoji" target="_blank" rel="noreferrer" className="underline">Twemoji</a>
+            {' '}(Twitter, Inc. et contributeurs), licence{' '}
+            <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer" className="underline">CC-BY 4.0</a>.
+          </p>
         </div>
 
       </div>

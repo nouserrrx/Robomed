@@ -239,7 +239,7 @@ export default function AdminCampagnes() {
               >
                 <div>
                   <div className="flex items-start justify-between gap-2 mb-3">
-                    <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${badge.color}`}>
+                    <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full border ${badge.color}`}>
                       {badge.label}
                     </span>
                     <div className="flex items-center gap-1">
@@ -279,14 +279,14 @@ export default function AdminCampagnes() {
                         style={{ width: `${pct}%` }}
                       />
                     </div>
-                    <div className="flex justify-between text-[11px] text-gray-400 font-medium">
+                    <div className="flex justify-between text-xs text-gray-400 font-medium">
                       <span>{pct}% collectés</span>
                       <span>{c.nb_dons ?? 0} dons</span>
                     </div>
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-gray-100 dark:border-gray-700 flex items-center justify-between text-[11px] text-gray-400">
+                <div className="pt-3 border-t border-gray-100 dark:border-gray-700 flex items-center justify-between text-xs text-gray-400">
                   <span className="flex items-center gap-1">
                     <Calendar className="w-3 h-3" /> {c.date_debut}
                   </span>

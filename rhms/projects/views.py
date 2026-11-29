@@ -139,13 +139,12 @@ class MissionCandidatureViewSet(ModelViewSet):
     @action(detail=True, methods=['get'], permission_classes=[IsAuthenticated])
     def attestation(self, request, pk=None):
         """Attestation PDF officielle : uniquement pour une mission terminée dont les heures sont certifiées."""
-        from reports.generators import build_volunteer_certificate_pdf
+        from certificats.services import attestation_benevolat
+        from certificats.views import pdf_response
         cand = self.get_object()
         if cand.statut != 'terminee' or cand.heures_validees <= 0:
             return Response({'error': "L'attestation est disponible une fois la mission terminée et les heures certifiées."},
                             status=status.HTTP_400_BAD_REQUEST)
-        pdf_buffer = build_volunteer_certificate_pdf(cand)
-        resp = HttpResponse(pdf_buffer.read(), content_type='application/pdf')
-        resp['Content-Disposition'] = f'inline; filename="Attestation_Benevolat_RoBomed_{cand.id}.pdf"'
-        return resp
+        # Attestation inscrite au registre (numéro + QR code de vérification), émise une seule fois.
+        return pdf_response(attestation_benevolat(cand))
 

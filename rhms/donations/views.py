@@ -56,7 +56,7 @@ class DonViewSet(ModelViewSet):
 
         don = serializer.save(**extra)
 
-        # Si le don est confirmé, mettre à jour la collecte de la campagne et envoyer le reçu fiscal par email
+        # Si le don est confirmé, mettre à jour la collecte de la campagne et envoyer le reçu de don par email
         if don.statut == 'confirme':
             if don.campagne:
                 self.update_campagne_collecte(don.campagne)
@@ -83,7 +83,7 @@ class DonViewSet(ModelViewSet):
 
     @action(detail=True, methods=['get'], permission_classes=[IsAuthenticated])
     def recu(self, request, pk=None):
-        """Génère et télécharge le reçu fiscal PDF officiel pour ce don (accès sécurisé propriétaire ou admin)."""
+        """Génère et télécharge le reçu de don (PDF) pour ce don (accès sécurisé propriétaire ou admin)."""
         from django.http import HttpResponse
         from reports.generators import build_tax_receipt_pdf
 
@@ -91,12 +91,12 @@ class DonViewSet(ModelViewSet):
         don = self.get_object()
         if don.statut != 'confirme':
             return Response(
-                {'error': "Le reçu fiscal n'est disponible qu'une fois le don confirmé."},
+                {'error': "Le reçu de don n'est disponible qu'une fois le don confirmé."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
         pdf_buffer = build_tax_receipt_pdf(don)
         response = HttpResponse(pdf_buffer.read(), content_type='application/pdf')
-        response['Content-Disposition'] = f'inline; filename="Recu_Fiscal_{don.reference}.pdf"'
+        response['Content-Disposition'] = f'inline; filename="Recu_Don_{don.reference}.pdf"'
         return response
 

@@ -230,7 +230,7 @@ export const donationsAPI = {
     const res = await api.delete(`/donations/${id}/`)
     return res.data
   },
-  /** Ouvre le reçu fiscal officiel généré par le serveur (dons confirmés uniquement).
+  /** Ouvre le reçu de don généré par le serveur (dons confirmés uniquement).
    *  Passe par axios pour envoyer le jeton : un simple window.open recevrait un 401. */
   openReceipt: async (id: number) => {
     const res = await api.get(`/donations/${id}/recu/`, { responseType: 'blob' })
@@ -297,6 +297,33 @@ export const distributionsAPI = {
   },
   delete: async (id: number) => {
     const res = await api.delete(`/distributions/${id}/`)
+    return res.data
+  },
+}
+
+/** Registre des certificats (administrateurs) et vérification publique. */
+export const certificatsAPI = {
+  getAll: async () => {
+    const res = await api.get('/certificats/')
+    return res.data
+  },
+  /** Émet l'attestation d'engagement d'un membre (ou renvoie celle déjà valide). */
+  emettreEngagement: async (membreId: number) => {
+    const res = await api.post('/certificats/', { type: 'engagement', membre: membreId })
+    return res.data
+  },
+  openPdf: async (id: number) => {
+    const res = await api.get(`/certificats/${id}/pdf/`, { responseType: 'blob' })
+    const url = URL.createObjectURL(res.data)
+    window.open(url, '_blank')
+    setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  },
+  revoquer: async (id: number, motif: string) => {
+    const res = await api.post(`/certificats/${id}/revoquer/`, { motif })
+    return res.data
+  },
+  verifier: async (code: string) => {
+    const res = await api.get(`/certificats/verifier/${encodeURIComponent(code.trim())}/`)
     return res.data
   },
 }

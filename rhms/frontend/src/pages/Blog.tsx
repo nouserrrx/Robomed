@@ -35,7 +35,7 @@ export default function Blog() {
     <div className="min-h-screen bg-slate-50 dark:bg-gray-950 text-gray-900 dark:text-gray-100 pb-16 transition-colors duration-200">
 
       {/* ──────────────── HERO BANNER ──────────────── */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#0B2447] via-[#09355E] to-[#041D3B] text-white py-14 lg:py-20 border-b border-white/10">
+      <section className="relative overflow-hidden bg-gradient-to-br from-primary via-navy-700 to-navy-900 text-white py-14 lg:py-20 border-b border-white/10">
         <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 left-0 w-80 h-80 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
 
@@ -131,7 +131,7 @@ export default function Blog() {
               <span className="w-3 h-3 rounded-full bg-red-400/80 inline-block" />
               <span className="w-3 h-3 rounded-full bg-amber-400/80 inline-block" />
               <span className="w-3 h-3 rounded-full bg-emerald-400/80 inline-block" />
-              <span className="ml-2 font-mono text-[11px] text-gray-500 dark:text-gray-400 truncate max-w-xs sm:max-w-md">
+              <span className="ml-2 font-mono text-xs text-gray-500 dark:text-gray-400 truncate max-w-xs sm:max-w-md">
                 {BLOG_EXTERNAL_URL}
               </span>
             </div>
