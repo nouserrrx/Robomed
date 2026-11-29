@@ -3,6 +3,7 @@ import { Search, Filter, Trash2, Edit3, Mail, UserPlus, Award, Upload, UserRound
 import { useToast } from '../../context/ToastContext'
 import { loadTeamMembers, saveTeamMembers, type TeamMember } from '../../data/team'
 import { teamAPI, certificatsAPI, apiErrorMessage } from '../../services/api'
+import { useAuth } from '../../context/AuthContext'
 
 
 interface Membre {
@@ -36,6 +37,9 @@ export default function AdminEquipe() {
   const [editingMember, setEditingMember] = useState<Membre | null>(null)
   const [saving, setSaving] = useState(false)
   const { success, error: toastError } = useToast()
+  const { user } = useAuth()
+  // Les certificats portent la signature de la Présidente : émission réservée aux superadmins.
+  const canIssueCertificates = user?.role === 'superadmin' || !!user?.is_superuser
 
   const refreshTeam = useCallback(async () => {
     try {
@@ -336,14 +340,16 @@ export default function AdminEquipe() {
             )}
 
             <div className="pt-2 border-t border-gray-100 dark:border-slate-700 w-full flex items-center justify-center gap-2 mt-auto">
-              <button
-                onClick={() => issueCertificate(m)}
-                disabled={issuingId === Number(m.id)}
-                className="px-2.5 py-1 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/50 border border-amber-200 dark:border-amber-800/60 rounded-lg text-xs font-bold transition-all inline-flex items-center gap-1"
-                title="Émettre l'attestation d'engagement (PDF vérifiable)"
-              >
-                <Award className="w-3 h-3 text-amber-600 dark:text-amber-300" /> Certificat PDF
-              </button>
+              {canIssueCertificates && (
+                <button
+                  onClick={() => issueCertificate(m)}
+                  disabled={issuingId === Number(m.id)}
+                  className="px-2.5 py-1 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/50 border border-amber-200 dark:border-amber-800/60 rounded-lg text-xs font-bold transition-all inline-flex items-center gap-1"
+                  title="Émettre l'attestation d'engagement (PDF vérifiable)"
+                >
+                  <Award className="w-3 h-3 text-amber-600 dark:text-amber-300" /> Certificat PDF
+                </button>
+              )}
               <button
                 onClick={() => openEditModal(m)}
                 className="p-1.5 text-gray-400 dark:text-slate-400 hover:text-gray-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-700/70 rounded-lg transition-colors"

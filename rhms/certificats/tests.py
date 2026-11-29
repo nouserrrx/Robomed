@@ -12,7 +12,11 @@ from certificats.models import Certificat
 class CertificatTests(TestCase):
     def setUp(self):
         self.client = APIClient()
+        # Les certificats portent la signature de la Présidente : seuls les superadmins les gèrent.
         self.admin = CustomUser.objects.create_user(
+            username='sa_cert', email='sa_cert@robomed.org', password='Password123!xyz',
+            role='superadmin', is_approved=True)
+        self.administrateur = CustomUser.objects.create_user(
             username='adm_cert', email='adm_cert@robomed.org', password='Password123!xyz',
             role='administrateur', is_approved=True)
         self.coord = CustomUser.objects.create_user(
@@ -44,7 +48,8 @@ class CertificatTests(TestCase):
         self.assertEqual(res.data['id'], first)
         self.assertEqual(Certificat.objects.count(), 1)
 
-    def test_only_admins_issue_certificates(self):
+    def test_only_superadmins_issue_certificates(self):
+        self.assertEqual(self.emettre(user=self.administrateur).status_code, status.HTTP_403_FORBIDDEN)
         self.assertEqual(self.emettre(user=self.coord).status_code, status.HTTP_403_FORBIDDEN)
         self.client.force_authenticate(user=None)
         res = self.client.post('/api/certificats/', {'type': 'engagement', 'membre': self.membre.pk}, format='json')
@@ -95,11 +100,13 @@ class CertificatTests(TestCase):
         self.assertEqual(res.status_code, status.HTTP_201_CREATED)
         self.assertNotEqual(res.data['id'], cert_id)
 
-    def test_only_admins_revoke(self):
+    def test_only_superadmins_list_or_revoke(self):
         cert_id = self.emettre().data['id']
-        self.client.force_authenticate(user=self.coord)
-        res = self.client.post(f'/api/certificats/{cert_id}/revoquer/', {}, format='json')
-        self.assertEqual(res.status_code, status.HTTP_403_FORBIDDEN)
+        for user in (self.administrateur, self.coord):
+            self.client.force_authenticate(user=user)
+            self.assertEqual(self.client.get('/api/certificats/').status_code, status.HTTP_403_FORBIDDEN)
+            res = self.client.post(f'/api/certificats/{cert_id}/revoquer/', {}, format='json')
+            self.assertEqual(res.status_code, status.HTTP_403_FORBIDDEN)
         self.assertFalse(Certificat.objects.get(pk=cert_id).revoque)
 
 

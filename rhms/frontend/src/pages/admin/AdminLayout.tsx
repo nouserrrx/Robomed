@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useMemo } from 'react'
+import { useState, useRef, useEffect, useMemo, useCallback } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard,
@@ -47,6 +47,7 @@ interface NavItem {
   icon: any
   exact?: boolean
   adminOnly?: boolean
+  superadminOnly?: boolean
   badgeKey?: string
 }
 
@@ -93,7 +94,7 @@ const navSections: NavSection[] = [
     title: 'ADMINISTRATION',
     items: [
       { to: '/admin/utilisateurs', label: 'Utilisateurs & Rôles', icon: UserCog, adminOnly: true },
-      { to: '/admin/certificats', label: 'Certificats', icon: Award, adminOnly: true },
+      { to: '/admin/certificats', label: 'Certificats', icon: Award, superadminOnly: true },
       { to: '/admin/logs', label: 'Logs & Incidents', icon: Shield, adminOnly: true },
     ],
   },
@@ -140,6 +141,14 @@ export default function AdminLayout() {
   const location = useLocation()
   const navigate = useNavigate()
   const { user, logout } = useAuth()
+  const isSuperadmin = user?.role === 'superadmin' || !!user?.is_superuser
+  const isCoordinator = user?.role === 'coordinateur'
+  // adminOnly : masqué aux coordinateurs ; superadminOnly : réservé aux super administrateurs
+  const isNavItemVisible = useCallback(
+    (item: { adminOnly?: boolean; superadminOnly?: boolean }) =>
+      item.superadminOnly ? isSuperadmin : (!item.adminOnly || !isCoordinator),
+    [isSuperadmin, isCoordinator],
+  )
 
   const isActive = (path: string, exact = false) =>
     exact ? location.pathname === path : location.pathname === path
@@ -229,13 +238,13 @@ export default function AdminLayout() {
     const items: NavItem[] = []
     navSections.forEach((sec) => {
       sec.items.forEach((item) => {
-        if (!item.adminOnly || user?.role !== 'coordinateur') {
+        if (isNavItemVisible(item)) {
           items.push(item)
         }
       })
     })
     return items
-  }, [user?.role])
+  }, [isNavItemVisible])
 
   const filteredCommands = useMemo(() => {
     if (!searchQuery.trim()) return allNavItems
@@ -304,7 +313,7 @@ export default function AdminLayout() {
       <nav className="flex-1 px-3 py-4 space-y-5 overflow-y-auto scrollbar-thin">
         {navSections.map((section, sIdx) => {
           const visibleItems = section.items.filter(
-            (item) => !item.adminOnly || user?.role !== 'coordinateur'
+            (item) => isNavItemVisible(item)
           )
           if (visibleItems.length === 0) return null
 

@@ -8,7 +8,7 @@ from rest_framework.views import APIView
 from rest_framework.viewsets import GenericViewSet
 
 from accounts.models import IncidentLog
-from accounts.permissions import IsAdmin
+from accounts.permissions import IsSuperAdmin
 from .models import Certificat
 from .pdf import build_certificate_pdf
 from .serializers import CertificatSerializer, VerificationSerializer
@@ -22,10 +22,11 @@ def pdf_response(certificat: Certificat) -> HttpResponse:
 
 
 class CertificatViewSet(mixins.CreateModelMixin, mixins.ListModelMixin, mixins.RetrieveModelMixin, GenericViewSet):
-    """Registre des certificats (administrateurs). Un certificat ne se supprime pas : il se révoque."""
+    """Registre des certificats, réservé aux superadmins (les certificats portent la signature de la
+    Présidente). Un certificat ne se supprime pas : il se révoque."""
     queryset = Certificat.objects.select_related('emis_par')
     serializer_class = CertificatSerializer
-    permission_classes = [IsAdmin]
+    permission_classes = [IsSuperAdmin]
 
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)

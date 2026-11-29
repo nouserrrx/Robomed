@@ -42,6 +42,12 @@ class IsAdmin(BasePermission):
         return is_admin(request.user)
 
 
+class IsSuperAdmin(BasePermission):
+    """Super administrateurs uniquement (ex. certificats signés par la Présidente)."""
+    def has_permission(self, request, view):
+        return is_superadmin(request.user)
+
+
 class IsAdminOrCoordinator(BasePermission):
     """Toute l'équipe : administrateurs, superadmins et coordinateurs."""
     def has_permission(self, request, view):
