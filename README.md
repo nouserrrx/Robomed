@@ -81,7 +81,10 @@ docker compose up -d --build
 - `docker compose` refuse de démarrer si `SECRET_KEY`, `POSTGRES_PASSWORD` ou `ALLOWED_HOSTS` manquent.
 - **HTTPS** : déposer `fullchain.pem` et `privkey.pem` dans `rhms/certs/`, puis `NGINX_CONF=https.conf`
   et `SECURE_SSL=True`. Si le HTTPS est assuré en amont (Cloudflare, Caddy…) : `SECURE_SSL=True` et `NUM_PROXIES=2`.
-- Vérifier la configuration nginx : `docker compose build frontend && docker compose run --rm frontend nginx -t`.
+- Vérifier la configuration nginx (le backend doit tourner, nginx résout son nom au démarrage) :
+  `docker compose up -d --build && docker compose exec frontend nginx -t`.
+- `SECRET_KEY` et `POSTGRES_PASSWORD` : générer avec `python3 -c 'import secrets; print(secrets.token_urlsafe(50))'`
+  (éviter `$` et `#`, interprétés par Docker Compose dans `.env`).
 
 ---
 
