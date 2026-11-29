@@ -132,3 +132,52 @@ class AccountsAuthTests(TestCase):
         res_after = self.client.get('/api/accounts/me/')
         self.assertIn(res_after.status_code, [status.HTTP_401_UNAUTHORIZED, status.HTTP_403_FORBIDDEN])
 
+
+
+class EmailUniquenessTests(TestCase):
+    """Deux comptes ne peuvent pas partager un email (connexion et réinitialisation se font par email)."""
+
+    def setUp(self):
+        from django.core.cache import cache
+        cache.clear()  # remet à zéro le throttling de connexion (10/min) partagé entre tests
+        self.client = APIClient()
+        self.victim = CustomUser.objects.create_user(
+            username='victime', email='victime@example.org',
+            password='VictimPassword123!', role='donateur', is_approved=True,
+        )
+        self.attacker = CustomUser.objects.create_user(
+            username='attaquant', email='attaquant@example.org',
+            password='AttackPassword123!', role='donateur', is_approved=True,
+        )
+
+    def test_registration_with_existing_email_rejected_case_insensitive(self):
+        res = self.client.post('/api/accounts/users/', {
+            'username': 'clone', 'email': 'VICTIME@example.org',
+            'password': 'ClonePassword123!',
+        })
+        self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('email', res.data)
+
+    def test_user_cannot_take_another_users_email_via_me(self):
+        self.client.force_authenticate(user=self.attacker)
+        res = self.client.patch('/api/accounts/me/', {'email': 'victime@example.org'}, format='json')
+        self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
+        self.attacker.refresh_from_db()
+        self.assertEqual(self.attacker.email, 'attaquant@example.org')
+
+    def test_user_cannot_take_another_users_email_via_users_endpoint(self):
+        self.client.force_authenticate(user=self.attacker)
+        res = self.client.patch(f'/api/accounts/users/{self.attacker.id}/', {'email': 'victime@example.org'}, format='json')
+        self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_user_can_keep_own_email_on_update(self):
+        self.client.force_authenticate(user=self.attacker)
+        res = self.client.patch('/api/accounts/me/', {'email': 'attaquant@example.org', 'phone': '123'}, format='json')
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+
+    def test_login_email_is_case_insensitive(self):
+        res = self.client.post('/api/accounts/login/', {
+            'email': 'Victime@Example.org', 'password': 'VictimPassword123!',
+        })
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertIn('token', res.data)

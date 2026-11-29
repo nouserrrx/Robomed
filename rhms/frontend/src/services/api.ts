@@ -239,6 +239,14 @@ export const donationsAPI = {
     const res = await api.delete(`/donations/${id}/`)
     return res.data
   },
+  /** Ouvre le reçu fiscal officiel généré par le serveur (dons confirmés uniquement).
+   *  Passe par axios pour envoyer le jeton : un simple window.open recevrait un 401. */
+  openReceipt: async (id: number) => {
+    const res = await api.get(`/donations/${id}/recu/`, { responseType: 'blob' })
+    const url = URL.createObjectURL(res.data)
+    window.open(url, '_blank')
+    setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  },
 }
 
 export const teamAPI = {

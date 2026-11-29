@@ -90,7 +90,8 @@ class DonationCampaignTests(TestCase):
             montant=200,
             statut='confirme',
             reference='RBM-EMAIL-TEST-1',
-            message='Don de Jean Dupont (jean.dupont@example.com)'
+            nom_donateur='Jean Dupont',
+            email_donateur='jean.dupont@example.com',
         )
         success = send_donation_receipt_email(don)
         self.assertTrue(success)
@@ -101,3 +102,107 @@ class DonationCampaignTests(TestCase):
         self.assertEqual(len(email.attachments), 1)
         self.assertEqual(email.attachments[0][0], 'Recu_Fiscal_RBM-EMAIL-TEST-1.pdf')
 
+
+
+class DonationSecurityTests(TestCase):
+    """Failles du lot 1 : identité du donateur, champs forcés côté serveur, reçus fiscaux."""
+
+    def setUp(self):
+        self.client = APIClient()
+        self.victim = CustomUser.objects.create_user(
+            username='victime', email='victime@example.org',
+            password='VictimPassword123!', role='donateur', is_approved=True,
+        )
+        self.attacker = CustomUser.objects.create_user(
+            username='attaquant', email='attaquant@example.org',
+            password='AttackPassword123!', role='donateur', is_approved=True,
+        )
+        self.admin = CustomUser.objects.create_superuser(
+            username='admin_dons', email='admin_dons@robomed.org',
+            password='AdminPassword123!', role='administrateur', is_approved=True,
+        )
+
+    def test_email_in_message_does_not_grant_access(self):
+        """Un email présent dans le message ne donne accès ni au don ni au reçu."""
+        don = Don.objects.create(
+            montant=80, statut='confirme', reference='RBM-MSG-1',
+            message='Don de X (attaquant@example.org)',
+        )
+        self.client.force_authenticate(user=self.attacker)
+        res = self.client.get('/api/donations/')
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(res.data), 0)
+        res_recu = self.client.get(f'/api/donations/{don.id}/recu/')
+        self.assertEqual(res_recu.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_email_donateur_does_not_grant_access(self):
+        """Même un email donateur correspondant ne suffit pas : seul le lien de compte compte."""
+        Don.objects.create(
+            montant=80, statut='confirme', reference='RBM-MAIL-1',
+            email_donateur='attaquant@example.org',
+        )
+        self.client.force_authenticate(user=self.attacker)
+        res = self.client.get('/api/donations/')
+        self.assertEqual(len(res.data), 0)
+
+    def test_anonymous_cannot_attribute_donation_to_another_user(self):
+        res = self.client.post('/api/donations/', {
+            'montant': 10, 'donateur': self.victim.id,
+        })
+        self.assertEqual(res.status_code, status.HTTP_201_CREATED)
+        self.assertIsNone(Don.objects.get(pk=res.data['id']).donateur)
+
+    def test_logged_in_donor_cannot_attribute_donation_to_another_user(self):
+        self.client.force_authenticate(user=self.attacker)
+        res = self.client.post('/api/donations/', {
+            'montant': 10, 'donateur': self.victim.id,
+        })
+        self.assertEqual(res.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(Don.objects.get(pk=res.data['id']).donateur, self.attacker)
+
+    def test_public_cannot_choose_reference_status_or_upload_receipt(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        res = self.client.post('/api/donations/', {
+            'montant': 10,
+            'reference': 'RBM-CHOISIE',
+            'statut': 'confirme',
+            'recu_pdf': SimpleUploadedFile('x.html', b'<script>alert(1)</script>', content_type='text/html'),
+        }, format='multipart')
+        self.assertEqual(res.status_code, status.HTTP_201_CREATED)
+        don = Don.objects.get(pk=res.data['id'])
+        self.assertNotEqual(don.reference, 'RBM-CHOISIE')
+        self.assertEqual(don.statut, 'en_attente')
+        self.assertFalse(don.recu_pdf)
+        self.assertEqual(res.data['reference'], don.reference)
+
+    def test_public_donation_stores_donor_identity_fields(self):
+        res = self.client.post('/api/donations/', {
+            'montant': 25,
+            'nom_donateur': 'Awa Mahamat',
+            'email_donateur': 'awa@example.org',
+            'telephone_donateur': '+235 66 00 00 00',
+        })
+        self.assertEqual(res.status_code, status.HTTP_201_CREATED)
+        don = Don.objects.get(pk=res.data['id'])
+        self.assertEqual(don.email_donateur, 'awa@example.org')
+        self.assertEqual(don.nom_donateur, 'Awa Mahamat')
+        self.assertEqual(res.data['donateur_nom'], 'Awa Mahamat')
+
+    def test_admin_can_still_link_donation_to_a_donor(self):
+        self.client.force_authenticate(user=self.admin)
+        res = self.client.post('/api/donations/', {
+            'montant': 50, 'donateur': self.victim.id, 'statut': 'confirme',
+        })
+        self.assertEqual(res.status_code, status.HTTP_201_CREATED)
+        don = Don.objects.get(pk=res.data['id'])
+        self.assertEqual(don.donateur, self.victim)
+        self.assertEqual(don.statut, 'confirme')
+
+    def test_no_tax_receipt_for_unconfirmed_donation(self):
+        don = Don.objects.create(
+            donateur=self.victim, montant=40, statut='en_attente', reference='RBM-PEND-1',
+        )
+        for user in (self.victim, self.admin):
+            self.client.force_authenticate(user=user)
+            res = self.client.get(f'/api/donations/{don.id}/recu/')
+            self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST, user.username)

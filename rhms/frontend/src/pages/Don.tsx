@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import {
   Heart, CreditCard, CheckCircle2, ShieldCheck,
   Sparkles, FileText,
-  Lock, ArrowRight, Download, Smartphone, Building, RefreshCw
+  Lock, ArrowRight, Smartphone, Building, RefreshCw
 } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -12,7 +12,7 @@ import { Link } from 'react-router-dom'
 import Button from '../components/ui/Button'
 import Input from '../components/ui/Input'
 import { useLanguage } from '../context/LanguageContext'
-import { generateTaxReceiptPDF } from '../utils/taxReceiptPdf'
+import { useToast } from '../context/ToastContext'
 import { api, campaignsAPI } from '../services/api'
 import { useAuth } from '../context/AuthContext'
 
@@ -36,6 +36,7 @@ type DonForm = z.infer<typeof donSchema>
 export default function Don() {
   const { t } = useLanguage()
   const { user } = useAuth()
+  const toast = useToast()
   const [frequency, setFrequency] = useState<'once' | 'monthly'>('once')
   const [currency, setCurrency] = useState('€')
   const [amount, setAmount] = useState<number>(50)
@@ -126,35 +127,35 @@ export default function Don() {
   const isEmailValid = EMAIL_REGEX.test(currentEmail || '')
 
   const onSubmit = async (data: DonForm) => {
-    const ref = `RBM-${Date.now().toString().slice(-8)}`
-    setLastSubmission({
-      ref,
-      name: `${data.prenom} ${data.nom}`,
-      email: data.email,
-      amount,
-      currency,
-      project,
-      frequency: frequency === 'monthly' ? 'Mensuel' : 'Ponctuel',
-    })
-
     const matchedCampagne = liveCampaigns.find((c: any) => c.titre === project)
+    // L'identité du donateur va dans des champs dédiés ; la référence et le statut
+    // sont fixés par le serveur (un don public reste « en attente » jusqu'à confirmation).
     const payload: any = {
       montant: amount,
-      message: `Don ${frequency === 'monthly' ? '[MENSUEL]' : '[UNIQUE]'} de ${data.prenom} ${data.nom} (${data.email}${data.telephone ? ', Tel: ' + data.telephone : ''}) — ${project} [${currency}] via ${paymentMethod}`,
-      statut: 'confirme',
-      reference: ref,
+      nom_donateur: `${data.prenom} ${data.nom}`.trim(),
+      email_donateur: data.email,
+      telephone_donateur: data.telephone || '',
+      message: `Don ${frequency === 'monthly' ? '[MENSUEL]' : '[UNIQUE]'} — ${project} [${currency}] via ${paymentMethod}`,
     }
     if (matchedCampagne) {
       payload.campagne = matchedCampagne.id
     }
 
     try {
-      await api.post('/donations/', payload)
-    } catch {
-      // Fallback si l'API est indisponible
-    } finally {
+      const res = await api.post('/donations/', payload)
+      setLastSubmission({
+        ref: res.data?.reference || '',
+        name: payload.nom_donateur,
+        email: data.email,
+        amount,
+        currency,
+        project,
+        frequency: frequency === 'monthly' ? 'Mensuel' : 'Ponctuel',
+      })
       setSubmitted(true)
       reset()
+    } catch {
+      toast.error('Don non enregistré', "Le serveur n'a pas pu enregistrer votre don. Merci de réessayer dans quelques instants.")
     }
   }
 
@@ -354,27 +355,12 @@ export default function Don() {
                             {t('donateSuccessMsg')} {lastSubmission.amount.toLocaleString('fr-FR')} {lastSubmission.currency} ({lastSubmission.frequency}) !
                           </p>
                           <p className="text-emerald-700 dark:text-emerald-300 text-xs">
-                            Votre soutien a été validé avec succès. Votre reçu fiscal est prêt.
+                            Votre promesse de don est enregistrée. Votre reçu fiscal vous sera envoyé par email dès que votre paiement aura été confirmé par notre équipe.
                           </p>
                         </div>
                       </div>
                       <div className="flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-emerald-800 dark:text-emerald-200 bg-emerald-100 dark:bg-emerald-900/50 rounded-xl px-3 py-2 font-mono">
                         <span>Réf : {lastSubmission.ref}</span>
-                        <button
-                          type="button"
-                          onClick={() => generateTaxReceiptPDF({
-                            reference: lastSubmission.ref,
-                            donorName: lastSubmission.name,
-                            donorEmail: lastSubmission.email,
-                            amount: lastSubmission.amount,
-                            currency: lastSubmission.currency,
-                            project: lastSubmission.project,
-                            date: new Date().toISOString(),
-                          })}
-                          className="flex items-center gap-1.5 px-3.5 py-1.5 bg-emerald-600 text-white rounded-lg font-bold font-sans hover:bg-emerald-700 transition-colors shadow-sm cursor-pointer"
-                        >
-                          <Download className="w-3.5 h-3.5" /> Télécharger mon Reçu Fiscal (PDF)
-                        </button>
                       </div>
                     </motion.div>
                   )}

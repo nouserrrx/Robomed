@@ -19,6 +19,17 @@ class CustomUserSerializer(serializers.ModelSerializer):
             'is_approved', 'date_creation', 'profile'
         ]
 
+    def validate_email(self, value):
+        """La connexion et la réinitialisation se font par email : il doit être unique (sans casse)."""
+        value = (value or '').strip()
+        if value:
+            others = CustomUser.objects.filter(email__iexact=value)
+            if self.instance is not None:
+                others = others.exclude(pk=self.instance.pk)
+            if others.exists():
+                raise serializers.ValidationError("Un compte utilise déjà cette adresse email.")
+        return value
+
 
 class IncidentLogSerializer(serializers.ModelSerializer):
     user_name = serializers.ReadOnlyField(source='user.username')

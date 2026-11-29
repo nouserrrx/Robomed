@@ -66,3 +66,51 @@ class VolunteerSecurityTests(TestCase):
         user.refresh_from_db()
         self.assertTrue(user.is_approved)
         self.assertEqual(user.role, 'benevole')
+
+
+class VolunteerIdentityTests(TestCase):
+    """Une candidature ne peut jamais être rattachée au compte de quelqu'un d'autre."""
+
+    def setUp(self):
+        self.client = APIClient()
+        self.donor = CustomUser.objects.create_user(
+            username='donateur_existant', email='donateur@example.org',
+            password='DonorPassword123!', role='donateur', is_approved=True,
+        )
+        self.user = CustomUser.objects.create_user(
+            username='candidat', email='candidat@example.org',
+            password='CandPassword123!', role='visiteur', is_approved=True,
+        )
+
+    def test_anonymous_application_with_existing_account_email_rejected(self):
+        res = self.client.post('/api/volunteers/', {
+            'applicant_email': 'DONATEUR@example.org',
+            'applicant_name': 'Usurpateur',
+        })
+        self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('applicant_email', res.data)
+        self.assertFalse(Benevole.objects.filter(utilisateur=self.donor).exists())
+
+    def test_anonymous_cannot_link_application_by_user_id(self):
+        res = self.client.post('/api/volunteers/', {
+            'utilisateur': self.donor.id,
+            'competences': 'x',
+        })
+        self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertFalse(Benevole.objects.filter(utilisateur=self.donor).exists())
+
+    def test_logged_in_user_cannot_apply_for_someone_else(self):
+        self.client.force_authenticate(user=self.user)
+        res = self.client.post('/api/volunteers/', {
+            'utilisateur': self.donor.id,
+            'competences': 'Logistique',
+        })
+        self.assertEqual(res.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(Benevole.objects.get(pk=res.data['id']).utilisateur, self.user)
+        self.assertFalse(Benevole.objects.filter(utilisateur=self.donor).exists())
+
+    def test_second_application_returns_400_not_500(self):
+        Benevole.objects.create(utilisateur=self.user, competences='déjà inscrit')
+        self.client.force_authenticate(user=self.user)
+        res = self.client.post('/api/volunteers/', {'competences': 'encore'})
+        self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)

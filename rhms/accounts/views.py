@@ -162,7 +162,7 @@ def api_login(request):
         return Response({'error': 'Email et mot de passe requis'}, status=status.HTTP_400_BAD_REQUEST)
 
     # Recherche de l'utilisateur par email ou username
-    user = CustomUser.objects.filter(email=email).first()
+    user = CustomUser.objects.filter(email__iexact=email).first()
     if not user:
         user = CustomUser.objects.filter(username=email).first()
 

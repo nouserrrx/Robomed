@@ -20,12 +20,10 @@ def send_donation_receipt_email(don, recipient_email: str | None = None, recipie
         elif hasattr(don.donateur, 'username'):
             name = don.donateur.username
 
-    # Si l'email n'est toujours pas trouvé, chercher dans le message (ex: "Nom (email@domain.com)")
-    if not to_email and don.message and '@' in don.message:
-        import re
-        match = re.search(r'[\w\.-]+@[\w\.-]+\.\w+', don.message)
-        if match:
-            to_email = match.group(0)
+    # Don sans compte : email et nom saisis dans le formulaire de don
+    if not to_email and don.email_donateur:
+        to_email = don.email_donateur
+        name = recipient_name or don.nom_donateur or name
 
     if not to_email:
         logger.info("Aucune adresse email trouvée pour le don %s, envoi de reçu ignoré.", don.reference)

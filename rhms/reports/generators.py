@@ -1,4 +1,5 @@
 import io
+from xml.sax.saxutils import escape as xml_escape
 from datetime import datetime
 from reportlab.lib.pagesizes import A4
 from reportlab.lib import colors
@@ -364,8 +365,14 @@ def build_tax_receipt_pdf(don: Don) -> io.BytesIO:
     story.append(Paragraph(f"RÉFÉRENCE : {don.reference}", ref_style))
     story.append(Spacer(1, 20))
 
-    donor_name = don.donateur.get_full_name() or don.donateur.username if don.donateur else "Donateur Bienfaiteur"
-    donor_email = don.donateur.email if don.donateur else "-"
+    if don.donateur:
+        donor_name = don.donateur.get_full_name() or don.donateur.username
+        donor_email = don.donateur.email or "-"
+    else:
+        donor_name = don.nom_donateur or "Donateur Bienfaiteur"
+        donor_email = don.email_donateur or "-"
+    # Les champs saisis par le donateur sont interprétés comme du balisage par ReportLab.
+    donor_name, donor_email = xml_escape(donor_name), xml_escape(donor_email)
     date_str = don.date_don.strftime("%d/%m/%Y") if don.date_don else datetime.now().strftime("%d/%m/%Y")
     campagne_name = don.campagne.titre if don.campagne else "Fonds Général de Solidarité"
 
@@ -375,7 +382,7 @@ def build_tax_receipt_pdf(don: Don) -> io.BytesIO:
         [Paragraph("<b>Courriel :</b>", body_bold), Paragraph(donor_email, body_style)],
         [Paragraph("<b>Affectation :</b>", body_bold), Paragraph(campagne_name, body_style)],
         [Paragraph("<b>Montant versé :</b>", body_bold), Paragraph(f"<b>{don.montant:,.2f}</b>", ParagraphStyle('M', parent=body_bold, fontSize=14, textColor=colors.HexColor('#16A34A')))],
-        [Paragraph("<b>Statut du règlement :</b>", body_bold), Paragraph(f"Confirmé ({don.get_statut_display()})", body_style)],
+        [Paragraph("<b>Statut du règlement :</b>", body_bold), Paragraph("Confirmé", body_style)],
     ]
 
     t = Table(table_data, colWidths=[150, 350])

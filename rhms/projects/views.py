@@ -6,7 +6,7 @@ from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from .models import Projet, Mission, MissionCandidature
 from .serializers import ProjetSerializer, MissionSerializer, MissionCandidatureSerializer
-from accounts.permissions import IsAdminOrReadOnly, IsAdminOrCoordinator
+from accounts.permissions import IsAdminOrReadOnly, IsAdminOrCoordinator, is_staff_member
 
 
 class ProjetViewSet(ModelViewSet):
@@ -74,7 +74,9 @@ class MissionCandidatureViewSet(ModelViewSet):
     serializer_class = MissionCandidatureSerializer
 
     def get_permissions(self):
-        if self.action in ['create', 'attestation']:
+        # La création directe est réservée à la coordination ; les bénévoles postulent
+        # via /missions/<id>/apply/, qui utilise toujours leur propre compte.
+        if self.action == 'attestation':
             return [AllowAny()]
         if self.action in ['list', 'retrieve']:
             return [IsAuthenticated()]
@@ -84,43 +86,14 @@ class MissionCandidatureViewSet(ModelViewSet):
         user = self.request.user
         if not user or not user.is_authenticated:
             return MissionCandidature.objects.none()
-        if user.role in ['administrateur', 'coordinateur'] or user.is_superuser or user.is_staff:
+        if is_staff_member(user):
             return MissionCandidature.objects.all().select_related('mission', 'benevole', 'benevole__utilisateur')
         if hasattr(user, 'benevole'):
             return MissionCandidature.objects.filter(benevole=user.benevole).select_related('mission')
         return MissionCandidature.objects.none()
 
     def perform_create(self, serializer):
-        user = self.request.user if (self.request.user and self.request.user.is_authenticated) else None
-        benevole = None
-        if user and hasattr(user, 'benevole'):
-            benevole = user.benevole
-        elif not user:
-            applicant_email = self.request.data.get('applicant_email')
-            applicant_name = self.request.data.get('applicant_name', 'Bénévole')
-            applicant_phone = self.request.data.get('applicant_phone', '')
-            if applicant_email:
-                from accounts.models import CustomUser
-                from volunteers.models import Benevole
-                import time
-                username = applicant_email.split('@')[0].lower().replace('.', '_')
-                user_obj, _ = CustomUser.objects.get_or_create(
-                    email=applicant_email,
-                    defaults={
-                        'username': f"{username}_{int(time.time())}",
-                        'first_name': applicant_name.split()[0] if applicant_name else '',
-                        'last_name': ' '.join(applicant_name.split()[1:]) if applicant_name else '',
-                        'phone': applicant_phone,
-                        'role': 'benevole',
-                        'is_approved': False,
-                    }
-                )
-                benevole, _ = Benevole.objects.get_or_create(utilisateur=user_obj, defaults={'statut': False})
-
-        if not benevole and serializer.validated_data.get('benevole'):
-            benevole = serializer.validated_data.get('benevole')
-
-        serializer.save(benevole=benevole, statut='en_attente')
+        serializer.save(statut='en_attente')
 
     @action(detail=True, methods=['post'], permission_classes=[IsAdminOrCoordinator])
     def validate(self, request, pk=None):

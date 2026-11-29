@@ -1,5 +1,15 @@
 from rest_framework.permissions import BasePermission, SAFE_METHODS
 
+STAFF_ROLES = ('administrateur', 'superadmin', 'coordinateur')
+
+
+def is_staff_member(user) -> bool:
+    """Vrai pour l'équipe RoBomed (administrateurs, superadmins, coordinateurs, comptes Django staff)."""
+    return bool(
+        user and user.is_authenticated and
+        (getattr(user, 'role', None) in STAFF_ROLES or user.is_superuser or user.is_staff)
+    )
+
 
 class IsAdmin(BasePermission):
     """
