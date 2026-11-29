@@ -1,0 +1,22 @@
+# Contexte de build Docker (backend ET frontend utilisent ce dossier comme contexte).
+# Ne jamais embarquer secrets, données locales ni dépendances compilées pour l'hôte.
+.env
+.env.*
+!.env.example
+db.sqlite3
+*.sqlite3
+media/
+staticfiles/
+certs/
+venv/
+env/
+.venv/
+**/__pycache__/
+**/*.py[cod]
+.vscode/
+.idea/
+*.log
+
+# Frontend : node_modules de l'hôte (glibc) incompatibles avec l'image Alpine ; reconstruits par npm ci.
+frontend/node_modules/
+frontend/dist/

@@ -7,6 +7,9 @@ db.sqlite3
 media/
 staticfiles/
 venv/
+# Certificats et clés TLS
+certs/
+*.pem
 env/
 .env
 cleanup_log.txt

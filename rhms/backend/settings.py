@@ -1,17 +1,31 @@
 from pathlib import Path
-from decouple import config
+from decouple import Csv, config
+from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = config('SECRET_KEY', default='django-insecure-dev-key-change-in-production')
-DEBUG = config('DEBUG', default=True, cast=bool)
+# ── Mode et secrets ──
+# Par défaut, on démarre en mode production (sûr). Le développement local active DEBUG=True dans .env.
+DEBUG = config('DEBUG', default=False, cast=bool)
 
-ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='*').split(',')
+SECRET_KEY = config('SECRET_KEY', default='')
+if not SECRET_KEY:
+    if not DEBUG:
+        raise ImproperlyConfigured("SECRET_KEY doit être défini (variable d'environnement ou .env) en production.")
+    SECRET_KEY = 'django-insecure-dev-only-key'
+elif not DEBUG and (SECRET_KEY.startswith('django-insecure') or 'change-me' in SECRET_KEY or len(SECRET_KEY) < 50):
+    raise ImproperlyConfigured(
+        "SECRET_KEY de production trop faible ou laissée par défaut. Générez-en une : "
+        "python -c \"from django.core.management.utils import get_random_secret_key as g; print(g())\""
+    )
 
-CORS_ALLOW_ALL_ORIGINS = config('CORS_ALLOW_ALL_ORIGINS', default=True, cast=bool)
-CORS_ALLOWED_ORIGINS = [
-    origin.strip() for origin in config('CORS_ALLOWED_ORIGINS', default='http://localhost:5173,http://127.0.0.1:5173').split(',') if origin.strip()
-]
+ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='localhost,127.0.0.1', cast=Csv())
+
+# ── CORS / CSRF ──
+CORS_ALLOW_ALL_ORIGINS = config('CORS_ALLOW_ALL_ORIGINS', default=False, cast=bool)
+CORS_ALLOWED_ORIGINS = config('CORS_ALLOWED_ORIGINS', default='http://localhost:5173,http://127.0.0.1:5173', cast=Csv())
+# Origines autorisées à soumettre des formulaires (admin Django derrière le proxy), ex. https://robomed.org
+CSRF_TRUSTED_ORIGINS = config('CSRF_TRUSTED_ORIGINS', default='', cast=Csv())
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -114,9 +128,6 @@ MEDIA_ROOT = BASE_DIR / 'media'
 
 AUTH_USER_MODEL = 'accounts.CustomUser'
 
-# CORS_ALLOW_ALL_ORIGINS controlled exclusively via .env (see line 11 above)
-# In production set CORS_ALLOW_ALL_ORIGINS=False and list origins in CORS_ALLOWED_ORIGINS
-
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'accounts.authentication.SimpleTokenAuthentication',
@@ -130,10 +141,15 @@ REST_FRAMEWORK = {
         'rest_framework.throttling.UserRateThrottle',
     ],
     'DEFAULT_THROTTLE_RATES': {
-        'anon': '100/day',
-        'user': '1000/day',
+        # Un visiteur fait plusieurs appels API par page : 100/jour bloquait de vrais visiteurs.
+        'anon': config('THROTTLE_ANON', default='2000/day'),
+        'user': config('THROTTLE_USER', default='10000/day'),
         'contact': '5/minute',
     },
+    # Nombre de proxys de confiance devant Django (nginx = 1 ; + CDN/terminaison TLS en amont = 2).
+    # DRF prend alors l'IP ajoutée par notre proxy dans X-Forwarded-For et ignore les valeurs
+    # injectées par le client : sans ce réglage, un en-tête falsifié contournait le throttling.
+    'NUM_PROXIES': config('NUM_PROXIES', default=1, cast=int),
     'DEFAULT_FILTER_BACKENDS': [
         'django_filters.rest_framework.DjangoFilterBackend',
     ],
@@ -155,10 +171,31 @@ EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD', default='')
 DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default='RoBomed <robomedx@gmail.com>')
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
 
-# ── HTTP Security Headers ──
-SECURE_BROWSER_XSS_FILTER = True
+# ── Cache (compteurs de throttling) ──
+# En production, gunicorn lance plusieurs processus : un cache en mémoire par processus multiplierait
+# les limites (10 connexions/min deviendraient 30). On partage donc les compteurs via la base.
+# La table est créée par `manage.py createcachetable` (lancé au démarrage du conteneur).
+if DEBUG:
+    CACHES = {'default': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache'}}
+else:
+    CACHES = {'default': {'BACKEND': 'django.core.cache.backends.db.DatabaseCache', 'LOCATION': 'rhms_cache'}}
+
+# ── Sécurité HTTP ──
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = 'DENY'
-SILENCED_SYSTEM_CHECKS = []
+SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
+
+# HTTPS : à activer (SECURE_SSL=True) dès que le site est servi en HTTPS (nginx-https.conf ou proxy TLS
+# en amont). Laisser à False sur un déploiement HTTP, sinon Django redirigerait en boucle vers https.
+SECURE_SSL = config('SECURE_SSL', default=False, cast=bool)
+if SECURE_SSL:
+    # nginx transmet le protocole d'origine ; Django sait ainsi que la requête est en HTTPS.
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    # Commencer prudemment (30 jours), puis passer à 31536000 une fois le HTTPS stable.
+    SECURE_HSTS_SECONDS = config('SECURE_HSTS_SECONDS', default=2592000, cast=int)
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = config('SECURE_HSTS_INCLUDE_SUBDOMAINS', default=False, cast=bool)
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'

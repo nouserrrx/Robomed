@@ -17,10 +17,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY requirements.txt /app/
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY . /app/
+# Le code tourne sous un utilisateur sans privilèges (le .dockerignore exclut .env, venv, base locale, médias).
+RUN useradd --create-home --uid 1000 rhms
+COPY --chown=rhms:rhms . /app/
+# Dossiers des volumes créés avec le bon propriétaire (un volume neuf en hérite).
+RUN mkdir -p /app/media /app/staticfiles && chown rhms:rhms /app/media /app/staticfiles
+USER rhms
 
-# Exposer le port de Gunicorn
 EXPOSE 8000
 
-# Script de démarrage : collecte statique + migrations + gunicorn
-CMD ["sh", "-c", "python manage.py collectstatic --noinput && python manage.py migrate --noinput && gunicorn backend.wsgi:application --bind 0.0.0.0:8000 --workers 3"]
+# Démarrage : fichiers statiques + migrations + table de cache (throttling partagé) + gunicorn
+CMD ["sh", "-c", "python manage.py collectstatic --noinput && python manage.py migrate --noinput && python manage.py createcachetable && gunicorn backend.wsgi:application --bind 0.0.0.0:8000 --workers 3"]

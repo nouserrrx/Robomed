@@ -9,6 +9,15 @@ sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'backend.settings')
 django.setup()
 
+import secrets
+from django.conf import settings
+
+
+def seed_password() -> str:
+    """Mot de passe des comptes de démo : SEED_PASSWORD si défini, sinon aléatoire (affiché en fin de création).
+    Aucun mot de passe n'est écrit dans le code : ce dépôt peut être lu par d'autres."""
+    return os.environ.get('SEED_PASSWORD') or secrets.token_urlsafe(12)
+
 from accounts.models import CustomUser
 from projects.models import Projet, Mission
 from campaigns.models import Campagne
@@ -39,7 +48,7 @@ def run_seed():
             'address': 'Montréal, QC, Canada',
             'is_staff': True,
             'is_superuser': True,
-            'password': 'RobomedAdmin2026!'
+            'password': seed_password()
         },
         {
             'username': 'sarah_coord',
@@ -51,7 +60,7 @@ def run_seed():
             'address': 'Montréal / N\'Djamena',
             'is_staff': False,
             'is_superuser': False,
-            'password': 'Coordinateur2026!'
+            'password': seed_password()
         },
         {
             'username': 'moussa_benevole',
@@ -63,7 +72,7 @@ def run_seed():
             'address': 'N\'Djamena, Tchad',
             'is_staff': False,
             'is_superuser': False,
-            'password': 'Benevole2026!'
+            'password': seed_password()
         },
         {
             'username': 'jeanmarc_donateur',
@@ -75,7 +84,7 @@ def run_seed():
             'address': 'Québec, QC, Canada',
             'is_staff': False,
             'is_superuser': False,
-            'password': 'Donateur2026!'
+            'password': seed_password()
         },
         {
             'username': 'awa_visiteur',
@@ -87,7 +96,7 @@ def run_seed():
             'address': 'Abéché, Tchad',
             'is_staff': False,
             'is_superuser': False,
-            'password': 'Visiteur2026!'
+            'password': seed_password()
         }
     ]
 
@@ -595,4 +604,8 @@ def run_seed():
 
 
 if __name__ == '__main__':
+    # Ce script crée des comptes de démonstration, dont un superutilisateur :
+    # il ne doit jamais tourner par erreur sur la base de production.
+    if not settings.DEBUG and '--force' not in sys.argv:
+        sys.exit("Refusé : DEBUG=False (production). Relancez avec --force si c'est vraiment voulu.")
     run_seed()

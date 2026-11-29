@@ -1,3 +1,7 @@
+# Déploiement de production. Toute la configuration vient de .env (voir .env.example).
+# Les variables marquées « :? » sont obligatoires : compose refuse de démarrer sans elles,
+# plutôt que de lancer l'application avec des secrets connus de tous.
+
 services:
   db:
     image: postgres:16-alpine
@@ -6,11 +10,16 @@ services:
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-robomed_db}
       POSTGRES_USER: ${POSTGRES_USER:-robomed_user}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-robomed_secure_pass_2026}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD doit être défini dans .env}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     ports:
       - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   backend:
     build:
@@ -19,15 +28,16 @@ services:
     container_name: robomed_backend
     restart: always
     depends_on:
-      - db
+      db:
+        condition: service_healthy
+    # Transmet SMTP, CORS, CSRF_TRUSTED_ORIGINS, SECURE_SSL, NUM_PROXIES… depuis .env
+    env_file: .env
     environment:
-      DEBUG: ${DEBUG:-False}
-      SECRET_KEY: ${SECRET_KEY:-django-insecure-production-key-change-me}
-      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1,backend}
-      DATABASE_URL: postgres://${POSTGRES_USER:-robomed_user}:${POSTGRES_PASSWORD:-robomed_secure_pass_2026}@db:5432/${POSTGRES_DB:-robomed_db}
-      CORS_ALLOW_ALL_ORIGINS: ${CORS_ALLOW_ALL_ORIGINS:-True}
-      DJANGO_EMAIL_BACKEND: ${DJANGO_EMAIL_BACKEND:-django.core.mail.backends.console.EmailBackend}
-      DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-contact@robomed.org}
+      # Le conteneur est toujours en production, même si .env sert aussi au développement (DEBUG=True).
+      DEBUG: "False"
+      SECRET_KEY: ${SECRET_KEY:?SECRET_KEY doit être défini dans .env}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:?ALLOWED_HOSTS doit lister vos domaines dans .env}
+      DATABASE_URL: postgres://${POSTGRES_USER:-robomed_user}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-robomed_db}
     volumes:
       - media_volume:/app/media
       - static_volume:/app/staticfiles
@@ -38,6 +48,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.frontend
+      args:
+        NGINX_CONF: ${NGINX_CONF:-http.conf}
     container_name: robomed_frontend
     restart: always
     depends_on:
@@ -45,8 +57,11 @@ services:
     volumes:
       - static_volume:/usr/share/nginx/staticfiles:ro
       - media_volume:/usr/share/nginx/media:ro
+      # Certificats TLS (utilisés seulement avec NGINX_CONF=https.conf)
+      - ./certs:/etc/nginx/certs:ro
     ports:
       - "80:80"
+      - "443:443"
 
 volumes:
   postgres_data:

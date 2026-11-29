@@ -311,3 +311,24 @@ class RoleHierarchyTests(TestCase):
         res = self.client.post('/api/accounts/login/', {'email': 'sa@robomed.org', 'password': 'Password123!xyz'})
         self.assertEqual(res.status_code, status.HTTP_200_OK)
         self.assertIn('is_superuser', res.data['user'])
+
+
+class LoginThrottleBehindProxyTests(TestCase):
+    """Derrière nginx, un X-Forwarded-For falsifié ne doit pas contourner la limite de 10 connexions/minute."""
+
+    def setUp(self):
+        from django.core.cache import cache
+        cache.clear()
+        self.client = APIClient()
+
+    def test_spoofed_forwarded_for_does_not_bypass_login_throttle(self):
+        codes = []
+        for i in range(12):
+            # Le client injecte une fausse IP ; nginx ajoute la vraie (203.0.113.7) en dernier.
+            res = self.client.post(
+                '/api/accounts/login/',
+                {'email': 'inconnu@example.org', 'password': 'mauvais'},
+                HTTP_X_FORWARDED_FOR=f'10.0.0.{i}, 203.0.113.7',
+            )
+            codes.append(res.status_code)
+        self.assertIn(status.HTTP_429_TOO_MANY_REQUESTS, codes)
