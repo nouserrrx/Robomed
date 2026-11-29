@@ -8,6 +8,8 @@ export const ar: Record<string, string> = {
   "contact": "اتصل بنا",
   "login": "تسجيل الدخول",
   "donate": "تبرع الآن",
+  "themeLight": "الوضع الفاتح",
+  "themeDark": "الوضع الداكن",
   "impactMapNav": "خريطة الأثر",
   "donorPortalNav": "بوابة المتبرعين",
   "volunteerPortalNav": "بوابة المتطوعين",

@@ -8,6 +8,8 @@ export const fr: Record<string, string> = {
   "contact": "Contact",
   "login": "Se connecter",
   "donate": "Faire un don",
+  "themeLight": "Thème clair",
+  "themeDark": "Thème sombre",
   "impactMapNav": "Carte d'Impact",
   "donorPortalNav": "Espace Donateur",
   "volunteerPortalNav": "Espace Bénévole",

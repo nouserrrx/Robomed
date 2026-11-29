@@ -104,7 +104,7 @@ export default function Home() {
                 </Link>
               </div>
 
-              <div className="pt-8 border-t border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs font-semibold text-white/80">
+              <div className="pt-8 border-t border-white/10 hidden sm:grid sm:grid-cols-3 gap-4 text-xs font-semibold text-white/80">
                 <div className="flex items-center gap-2.5 bg-white/5 p-3 rounded-2xl border border-white/5">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
                   <span>{t('heroCheck3')}</span>
@@ -125,7 +125,7 @@ export default function Home() {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.7, delay: 0.2 }}
-              className="lg:col-span-5 hidden lg:block"
+              className="lg:col-span-5"
             >
               <div className="relative bg-white/10 backdrop-blur-2xl rounded-3xl p-6 border border-white/20 shadow-2xl space-y-4">
                 <div className="aspect-[4/3] rounded-2xl overflow-hidden relative shadow-inner">
@@ -146,11 +146,11 @@ export default function Home() {
 
                 <div className="grid grid-cols-2 gap-3 text-center">
                   <div className="bg-white/10 backdrop-blur-md p-3.5 rounded-2xl border border-white/10">
-                    <div className="text-2xl font-black text-white">{t('heroStatValue1')}</div>
+                    <div className="text-xl sm:text-2xl font-black text-white whitespace-nowrap">{t('heroStatValue1')}</div>
                     <div className="text-xs text-white/70 font-semibold">{t('heroStatLabel1')}</div>
                   </div>
                   <div className="bg-white/10 backdrop-blur-md p-3.5 rounded-2xl border border-white/10">
-                    <div className="text-2xl font-black text-emerald-400">{t('heroStatValue2')}</div>
+                    <div className="text-xl sm:text-2xl font-black text-emerald-400 whitespace-nowrap">{t('heroStatValue2')}</div>
                     <div className="text-xs text-white/70 font-semibold">{t('heroStatLabel2')}</div>
                   </div>
                 </div>

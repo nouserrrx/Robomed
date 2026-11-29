@@ -5,8 +5,11 @@ import { ThemeProvider } from './context/ThemeContext'
 import { LanguageProvider } from './context/LanguageContext'
 import { ToastProvider } from './context/ToastContext'
 
-const Navbar = React.lazy(() => import('./components/layout/Navbar'))
-const Footer = React.lazy(() => import('./components/layout/Footer'))
+// Barre de navigation et pied de page : présents sur toutes les pages publiques, chargés immédiatement
+// (en chargement différé, la page s'affichait d'abord sans navigation).
+import Navbar from './components/layout/Navbar'
+import Footer from './components/layout/Footer'
+import PageLoader from './components/shared/PageLoader'
 const Home = React.lazy(() => import('./pages/Home'))
 const About = React.lazy(() => import('./pages/About'))
 const Actions = React.lazy(() => import('./pages/Actions'))
@@ -92,20 +95,16 @@ function PublicLayout() {
   return (
     <div className="min-h-screen flex flex-col bg-light dark:bg-gray-900 transition-colors">
       <ErrorBoundary>
-        <Suspense fallback={<div />}>
-          <Navbar />
-        </Suspense>
+        <Navbar />
       </ErrorBoundary>
       <main className="flex-1">
         <ErrorBoundary>
-          <Suspense fallback={<div className="p-10 text-2xl">Chargement...</div>}>
+          <Suspense fallback={<PageLoader />}>
             <Outlet />
           </Suspense>
         </ErrorBoundary>
       </main>
-      <Suspense fallback={<div />}>
-        <Footer />
-      </Suspense>
+      <Footer />
     </div>
   )
 }
@@ -117,7 +116,7 @@ function App() {
         <LanguageProvider>
           <AuthProvider>
             <ToastProvider>
-              <Suspense fallback={<div className="p-10 text-2xl">Chargement...</div>}>
+              <Suspense fallback={<PageLoader variant="screen" />}>
                 <Routes>
                   {/* ── Admin Login Route ── */}
                   <Route path="/admin/login" element={<AdminLogin />} />
