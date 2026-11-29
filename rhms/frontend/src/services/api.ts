@@ -134,6 +134,11 @@ export const beneficiariesAPI = {
     const res = await api.delete(`/beneficiaries/${id}/`)
     return res.data
   },
+  /** Droit à l'effacement : efface les données personnelles, conserve l'historique (administrateurs). */
+  anonymise: async (id: number) => {
+    const res = await api.post(`/beneficiaries/${id}/anonymiser/`)
+    return res.data
+  },
 }
 
 export const projectsAPI = {

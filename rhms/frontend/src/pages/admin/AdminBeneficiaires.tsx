@@ -17,11 +17,13 @@ import {
   GraduationCap,
   Heart,
   Home,
-  Utensils
+  Utensils,
+  EyeOff
 } from 'lucide-react'
 import { exportToCSV } from '../../utils/exportCsv'
 import { beneficiariesAPI, apiErrorMessage } from '../../services/api'
 import { useToast } from '../../context/ToastContext'
+import { useAuth } from '../../context/AuthContext'
 import {
   isOnline,
   enqueueOfflineAction,
@@ -41,6 +43,9 @@ interface Beneficiaire {
   date_enregistrement: string
   statut: boolean
   photo?: string | null
+  // Droit à l'effacement : données personnelles effacées, historique conservé
+  anonymise?: boolean
+  date_anonymisation?: string | null
 }
 
 const typeAideConfig: Record<string, { label: string; color: string; icon: any }> = {
@@ -60,6 +65,9 @@ export default function AdminBeneficiaires() {
   const [editingBen, setEditingBen] = useState<Beneficiaire | null>(null)
   const [saving, setSaving] = useState(false)
   const { success, error: toastError } = useToast()
+  const { user } = useAuth()
+  // L'anonymisation est réservée aux administrateurs (le serveur le vérifie aussi).
+  const isAdmin = user?.role === 'administrateur' || user?.role === 'superadmin' || !!user?.is_superuser
 
   // Form states
   const [formNom, setFormNom] = useState('')
@@ -218,13 +226,38 @@ export default function AdminBeneficiaires() {
     }
   }
 
-  const handleDelete = async (id: number) => {
+  const handleAnonymise = async (b: Beneficiaire, alreadyConfirmed = false) => {
+    if (!alreadyConfirmed && !window.confirm(
+      `Anonymiser ${b.prenom} ${b.nom} ?\n\n` +
+      "Nom, téléphone, email, adresse et photo seront définitivement effacés. " +
+      "L'historique des distributions est conservé sans donnée personnelle.\n\nCette action est irréversible."
+    )) return
+    try {
+      const updated = await beneficiariesAPI.anonymise(b.id)
+      setBeneficiaires(prev => prev.map(x => x.id === b.id ? { ...x, ...updated } : x))
+      success('Bénéficiaire anonymisé', 'Les données personnelles ont été effacées.')
+    } catch (err: any) {
+      toastError('Erreur', apiErrorMessage(err, "Impossible d'anonymiser ce dossier."))
+    }
+  }
+
+  const handleDelete = async (b: Beneficiaire) => {
     if (!window.confirm('Supprimer définitivement ce bénéficiaire ? Cette action est irréversible.')) return
     try {
-      await beneficiariesAPI.delete(id)
-      setBeneficiaires(prev => prev.filter(b => b.id !== id))
+      await beneficiariesAPI.delete(b.id)
+      setBeneficiaires(prev => prev.filter(x => x.id !== b.id))
       success('Bénéficiaire supprimé')
     } catch (err: any) {
+      // 409 : le bénéficiaire a un historique de distributions, qui doit être conservé.
+      if (err?.response?.status === 409 && isAdmin) {
+        if (window.confirm(
+          "Ce bénéficiaire a reçu des distributions : son dossier ne peut pas être supprimé sans effacer l'historique des stocks.\n\n" +
+          "Voulez-vous plutôt l'anonymiser ? Ses données personnelles (nom, téléphone, email, adresse, photo) seront définitivement effacées."
+        )) {
+          await handleAnonymise(b, true)
+        }
+        return
+      }
       toastError('Erreur', apiErrorMessage(err, 'Impossible de supprimer ce dossier.'))
     }
   }
@@ -405,14 +438,14 @@ export default function AdminBeneficiaires() {
                   const cfg = typeAideConfig[b.type_aide] || typeAideConfig.autre
                   const Icon = cfg.icon
                   return (
-                    <tr key={b.id} className="hover:bg-gray-50/60 transition-colors">
+                    <tr key={b.id} className={`hover:bg-gray-50/60 transition-colors ${b.anonymise ? 'opacity-70' : ''}`}>
                       <td className="py-3.5 px-4 font-semibold text-gray-900">
                         <div className="flex items-center gap-2.5">
                           <div className="w-8 h-8 rounded-full bg-primary/10 text-primary font-bold flex items-center justify-center text-xs shrink-0">
-                            {b.prenom?.[0]}{b.nom?.[0]}
+                            {b.anonymise ? '—' : <>{b.prenom?.[0]}{b.nom?.[0]}</>}
                           </div>
                           <div>
-                            <div>{b.prenom} {b.nom}</div>
+                            <div>{b.anonymise ? `Bénéficiaire #${b.id}` : `${b.prenom} ${b.nom}`}</div>
                             {b.email && <div className="text-[11px] font-normal text-gray-400">{b.email}</div>}
                           </div>
                         </div>
@@ -436,6 +469,15 @@ export default function AdminBeneficiaires() {
                         </div>
                       </td>
                       <td className="py-3.5 px-4">
+                        {b.anonymise ? (
+                          <span
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200"
+                            title={b.date_anonymisation ? `Anonymisé le ${new Date(b.date_anonymisation).toLocaleDateString('fr-FR')}` : 'Anonymisé'}
+                          >
+                            <EyeOff className="w-3 h-3" />
+                            Anonymisé
+                          </span>
+                        ) : (
                         <button
                           onClick={() => toggleStatut(b)}
                           className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium transition-all ${
@@ -456,8 +498,10 @@ export default function AdminBeneficiaires() {
                             </>
                           )}
                         </button>
+                        )}
                       </td>
                       <td className="py-3.5 px-4 text-right">
+                        {!b.anonymise && (
                         <div className="flex items-center justify-end gap-1.5">
                           <button
                             onClick={() => openEditModal(b)}
@@ -466,14 +510,24 @@ export default function AdminBeneficiaires() {
                           >
                             <Edit3 className="w-3.5 h-3.5" />
                           </button>
+                          {isAdmin && (
+                            <button
+                              onClick={() => handleAnonymise(b)}
+                              className="p-1.5 text-gray-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-all"
+                              title="Anonymiser (droit à l'effacement)"
+                            >
+                              <EyeOff className="w-3.5 h-3.5" />
+                            </button>
+                          )}
                           <button
-                            onClick={() => handleDelete(b.id)}
+                            onClick={() => handleDelete(b)}
                             className="p-1.5 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all"
                             title="Supprimer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         </div>
+                        )}
                       </td>
                     </tr>
                   )
